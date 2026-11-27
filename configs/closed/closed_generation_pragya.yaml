@@ -1,0 +1,43 @@
+# =============================================================================
+# Closed-Loop Generation Configuration — GPU Cluster
+# =============================================================================
+# Inherits from closed_generation.yaml (local PC defaults) and overrides paths
+# for the cluster filesystem.
+#
+# Primary use case: DOWNLOAD the closed-source extended videos (Wan-2.7 +
+# PixVerse) from Box folder <YOUR_BOX_FOLDER_ID> onto the cluster, into
+#   <output_dir>/{setting}/{model}/{dataset}/{video_id}_seg{N}.mp4
+# which mirrors ClosedVideoExtend/{setting}/{model}/{dataset} on Box and UTD.
+#
+# Box on the cluster is only reachable through the cluster HTTP proxy, and only from a
+# LOGIN node. box_proxy below is auto-exported by the sync script (via
+# scripts/box_sync_common.apply_proxy), so no manual `export https_proxy=...`
+# is needed. Run in an env that has boxsdk (e.g. `vgent`).
+#
+# Usage (on a cluster login node, in vgent):
+#   python scripts/sync_generation_closed_to_box.py \
+#       configs/closed/closed_generation_pragya.yaml
+# =============================================================================
+
+_parent: "closed_generation.yaml"
+
+# --- Paths (cluster filesystem) ------------------------------------------------
+# Inputs aren't used for a pure download; kept for parity with the runner layout.
+input_dir: "/path/to/OUTPUTS/VideoGeneration/ClosedVideoContext"
+output_dir: "/path/to/OUTPUTS/VideoGeneration/ClosedVideoExtend"
+
+# --- Box sync (download from Box to Cluster) -----------------------------------
+box_cache_dir:
+  root: "<YOUR_BOX_FOLDER_ID>"
+  box_cred_path: "/path/to/box_cred.json"
+
+# cluster proxy — required for api.box.com from the cluster login nodes.
+# box_proxy: "http://<proxy_host>:<port>"
+
+scripts:
+  sync_to_box:
+    mode: "download"
+    workers: 3            # Box returns HTTP 429 under higher concurrency
+    dry_run: false
+    include_ext: "mp4"    # videos only; skip the per-clip .json sidecars
+    exclude_ext: null

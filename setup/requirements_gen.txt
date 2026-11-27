@@ -1,0 +1,108 @@
+# =================================================================
+# Generation Requirements — vewom_gen Environment (Unified)
+# =================================================================
+# Fully-pinned for fast dependency resolution with Python 3.12.
+# Covers: Wan2.2-I2V, Qwen-Image-Edit-2511, FLUX.2-dev, CogView4-6B,
+#   LightX2V deps, vLLM-Omni.
+#
+# ┌─────────────────────────────────────────────────────────────────┐
+# │ Install order (CUDA 12.6):                                     │
+# │                                                                 │
+# │  1. conda create -n vewom_gen python=3.12 pip                  │
+# │  2. conda install -c conda-forge ffmpeg=6.1 libsndfile         │
+# │  3. pip install torch==2.8.0 torchvision==0.23.0               │
+# │         torchaudio==2.8.0                                       │
+# │         --index-url https://download.pytorch.org/whl/cu126     │
+# │  4. pip install torchao==0.10.0+cu126                           │
+# │         --index-url https://download.pytorch.org/whl/cu126     │
+# │  5. pip install -r setup/requirements_gen.txt                  │
+# │  6. pip install --no-deps                                      │
+# │         git+https://github.com/huggingface/diffusers.git       │
+# └─────────────────────────────────────────────────────────────────┘
+#
+# Separate installs (see INSTALL_GENERATION.md):
+#   - vLLM-Omni  → pip install vllm-omni --no-deps (cache-dit needs transformers>=4.55)
+#   - flash-attn  → optional, build from source (Wan2.2 only)
+#   - LTX-2.3     → own uv-managed venv (CUDA > 12.7)
+# =================================================================
+
+# --- PyTorch (install BEFORE this file — see steps 2-4 above) ----
+# torch==2.8.0+cu126
+# torchvision==0.23.0+cu126
+# torchaudio==2.8.0+cu126
+# torchao==0.10.0+cu126
+#
+# PyTorch 2.8.0 is pinned because:
+#   - Wan2.2 requires torch>=2.4.0
+#   - LightX2V requires torch<=2.8.0
+#   - 2.8.0 is the maximum satisfying both, with torchao 0.10.0
+#     providing Int4WeightOnlyConfig needed by diffusers/transformers
+
+# --- HuggingFace Core --------------------------------------------
+# transformers pinned to ==4.51.3:
+#   - Wan2.2 requires >=4.49.0,<=4.51.3
+#   - Qwen-Image-Edit-2511 requires >=4.51.3
+#   - tokenizers must be >=0.21,<0.22 (transformers 4.51.3 constraint)
+transformers==4.51.3
+tokenizers==0.21.1
+accelerate==1.12.0
+huggingface_hub[cli]==0.30.2
+safetensors==0.5.3
+
+# --- Diffusers (install from source AFTER this file — step 6) ----
+# pip install git+https://github.com/huggingface/diffusers.git
+#
+# Provides pipeline classes not yet in stable release:
+#   - Flux2Pipeline          (FLUX.2-dev)
+#   - QwenImageEditPlusPipeline  (Qwen-Image-Edit-2511)
+#   - CogView4Pipeline       (CogView4-6B)
+#   - WanImageToVideoPipeline (Wan2.2-I2V)
+
+# --- Wan2.2 dependencies -----------------------------------------
+# Source: https://github.com/Wan-Video/Wan2.2/blob/main/requirements.txt
+opencv-python==4.11.0.86
+imageio[ffmpeg]==2.37.3
+imageio-ffmpeg==0.5.1
+easydict==1.13
+ftfy==6.3.1
+dashscope==1.22.2
+numpy==1.26.4
+
+# --- LightX2V dependencies (Wan2.2-Distill-Loras) ----------------
+# Source: https://github.com/ModelTC/LightX2V/blob/main/requirements.txt
+# Only core deps needed for distillation inference — serving/infra
+# packages (redis, fastapi, gradio, etc.) are excluded.
+scipy==1.15.3
+loguru==0.7.3
+packaging==24.2
+ninja==1.11.1.3
+
+# --- Vision / Image Processing -----------------------------------
+# Used by: Qwen-Image-Edit, FLUX.2, CogView4
+Pillow==11.1.0
+
+# --- vLLM-Omni (DiT serving — install separately) ----------------
+# vllm-omni depends on cache-dit, which requires transformers>=4.55.2.
+# This conflicts with our transformers==4.51.3 pin (Wan2.2 constraint).
+# Install with --no-deps to bypass:
+#
+#   pip install vllm-omni==0.18.0 --no-deps
+#   pip install cache-dit==1.3.0 --no-deps
+#   pip install omegaconf==2.3.0 aenum==3.1.16 soundfile fa3-fwd==0.0.2
+#
+# See INSTALL_GENERATION.md §9 for details.
+
+# --- Utilities ----------------------------------------------------
+tqdm==4.67.1
+pyyaml==6.0.2
+einops==0.8.1
+pyparsing==3.2.1
+
+# --- Flash Attention (OPTIONAL — install separately) --------------
+# Only needed for Wan2.2. Build from source to avoid ABI mismatch:
+#
+#   MAX_JOBS=4 pip install flash-attn --no-build-isolation
+#
+# Do NOT use prebuilt wheels — they will cause "undefined symbol"
+# errors if the wheel's PyTorch ABI doesn't match your environment.
+# See INSTALL_GENERATION.md §3 for troubleshooting.

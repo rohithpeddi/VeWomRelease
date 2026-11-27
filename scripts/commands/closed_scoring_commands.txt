@@ -1,0 +1,74 @@
+# =============================================================================
+# CLOSED-MODEL scoring — run_scoring over the closed caches (full_video mode)
+# CPU-only: reads per-video tool caches, no GPU needed. vewom_eval env.
+# =============================================================================
+# Scores are written OUTSIDE the git repo, to the dedicated results root
+#   ~/OUTPUTS/ClosedVideoWorldOODScores/scores_{dataset}_{setting}_{model}.json
+# and pushed to Box (folder ClosedVideoWorldOODScores, id <YOUR_BOX_FOLDER_ID>) with
+# scripts/sync_closed_scores_to_box.py. Keeping them out of the tree avoids the
+# merge conflicts that tracking results_closed/ caused on git pull.
+#
+# PREREQUISITES (all satisfied as of 2026-07-27):
+#   - Closed caches carry alignment.json (comparison_mode=full_video,
+#     gen_start=0, exact) from scripts/backfill_alignment_metadata.py
+#     --kind runninghub.
+#   - vjepa2_extractor.json (step 21) + pixel_metrics.json (step 20) exist
+#     for all 8 closed cells AND vjepa2 for the open-root originals.
+#   - cache_io.match_pairs has the seg-base fallback: closed clip names
+#     carry the CONTEXT window's timestamps (…_seg0_0p040_2p433__ext7s)
+#     while original caches use the full-segment window
+#     (…_seg0_0p040_3p445) — pairing joins on {video_id}_seg{N}.
+#
+# NOTES:
+#   - --segments-root MUST point at frames/{ds} (metadata.json lives
+#     there, NOT under segments/{ds}).
+#   - Originals come from the OPEN cache root (~/OUTPUTS/VideoWorldOODCache)
+#     — full 19-step caches + vjepa2, built at --frame-skip 3. The closed
+#     caches may have been built at a different frame skip; scoring
+#     reports alignment.frame_interval_match=false in that case and
+#     frame-keyed paired metrics sample only coinciding native keys.
+#   - scoring_weights_v2.yaml enables the anticipation extensions
+#     (axes J/K, ADE/FDE, contact F1, horizon AUC) in the headlines.
+#   - Axis F is omitted (no --anticipation-dir for closed settings).
+#   - Do NOT mix future_only and full_video runs in one invocation;
+#     these are all full_video (auto-detected from alignment.json).
+#
+# SETUP (once):
+#   conda activate vewom_eval
+#   cd /path/to/VideoWorldModelsOOD
+#   mkdir -p ~/OUTPUTS/ClosedVideoWorldOODScores
+
+python -m evaluation.run_scoring --original-cache ~/OUTPUTS/VideoWorldOODCache/oops --generated-cache ~/OUTPUTS/ClosedVideoWorldOODCache/zero_shot/wan2.7/oops --setting zero_shot__wan2.7 --segments-root ~/DATASETS/VideoWorldOOD/frames/oops --gen-fps 16 --weights configs/evaluation/scoring_weights_v2.yaml --config configs/evaluation/evaluation_pragya.yaml --output ~/OUTPUTS/ClosedVideoWorldOODScores/scores_oops_zero_shot_wan27.json
+
+python -m evaluation.run_scoring --original-cache ~/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache ~/OUTPUTS/ClosedVideoWorldOODCache/zero_shot/wan2.7/captaincook --setting zero_shot__wan2.7 --segments-root ~/DATASETS/VideoWorldOOD/frames/captaincook --gen-fps 16 --weights configs/evaluation/scoring_weights_v2.yaml --config configs/evaluation/evaluation_pragya.yaml --output ~/OUTPUTS/ClosedVideoWorldOODScores/scores_captaincook_zero_shot_wan27.json
+
+python -m evaluation.run_scoring --original-cache ~/OUTPUTS/VideoWorldOODCache/oops --generated-cache ~/OUTPUTS/ClosedVideoWorldOODCache/zero_shot/pixverse/oops --setting zero_shot__pixverse --segments-root ~/DATASETS/VideoWorldOOD/frames/oops --gen-fps 16 --weights configs/evaluation/scoring_weights_v2.yaml --config configs/evaluation/evaluation_pragya.yaml --output ~/OUTPUTS/ClosedVideoWorldOODScores/scores_oops_zero_shot_pixverse.json
+
+python -m evaluation.run_scoring --original-cache ~/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache ~/OUTPUTS/ClosedVideoWorldOODCache/zero_shot/pixverse/captaincook --setting zero_shot__pixverse --segments-root ~/DATASETS/VideoWorldOOD/frames/captaincook --gen-fps 16 --weights configs/evaluation/scoring_weights_v2.yaml --config configs/evaluation/evaluation_pragya.yaml --output ~/OUTPUTS/ClosedVideoWorldOODScores/scores_captaincook_zero_shot_pixverse.json
+
+python -m evaluation.run_scoring --original-cache ~/OUTPUTS/VideoWorldOODCache/oops --generated-cache ~/OUTPUTS/ClosedVideoWorldOODCache/detection/wan2.7/oops --setting detection__wan2.7 --segments-root ~/DATASETS/VideoWorldOOD/frames/oops --gen-fps 16 --weights configs/evaluation/scoring_weights_v2.yaml --config configs/evaluation/evaluation_pragya.yaml --output ~/OUTPUTS/ClosedVideoWorldOODScores/scores_oops_detection_wan27.json
+
+python -m evaluation.run_scoring --original-cache ~/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache ~/OUTPUTS/ClosedVideoWorldOODCache/detection/wan2.7/captaincook --setting detection__wan2.7 --segments-root ~/DATASETS/VideoWorldOOD/frames/captaincook --gen-fps 16 --weights configs/evaluation/scoring_weights_v2.yaml --config configs/evaluation/evaluation_pragya.yaml --output ~/OUTPUTS/ClosedVideoWorldOODScores/scores_captaincook_detection_wan27.json
+
+python -m evaluation.run_scoring --original-cache ~/OUTPUTS/VideoWorldOODCache/oops --generated-cache ~/OUTPUTS/ClosedVideoWorldOODCache/detection/pixverse/oops --setting detection__pixverse --segments-root ~/DATASETS/VideoWorldOOD/frames/oops --gen-fps 16 --weights configs/evaluation/scoring_weights_v2.yaml --config configs/evaluation/evaluation_pragya.yaml --output ~/OUTPUTS/ClosedVideoWorldOODScores/scores_oops_detection_pixverse.json
+
+python -m evaluation.run_scoring --original-cache ~/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache ~/OUTPUTS/ClosedVideoWorldOODCache/detection/pixverse/captaincook --setting detection__pixverse --segments-root ~/DATASETS/VideoWorldOOD/frames/captaincook --gen-fps 16 --weights configs/evaluation/scoring_weights_v2.yaml --config configs/evaluation/evaluation_pragya.yaml --output ~/OUTPUTS/ClosedVideoWorldOODScores/scores_captaincook_detection_pixverse.json
+
+# =============================================================================
+# Sanity checks per output JSON:
+#   - comparison_mode: "full_video", aggregate.exact_alignment_fraction 1.0
+#   - videos[i].alignment.gen_start == 0, num_aligned_frames > 0
+#   - axes K (vjepa2_*) and J (lpips_future/ssim_future) non-null
+#   - matched pair count ≈ cell size (seg-base fallback working)
+# =============================================================================
+
+# =============================================================================
+# SYNC scores to Box (folder ClosedVideoWorldOODScores, id <YOUR_BOX_FOLDER_ID>).
+# Run from a Cluster LOGIN node (compute nodes can't reach the cluster proxy).
+#   python scripts/sync_closed_scores_to_box.py \
+#       --config configs/anticipation/config_pragya.yaml --mode upload
+#
+# Pull them onto the local box to build the results table:
+#   python scripts/sync_closed_scores_to_box.py \
+#       --config configs/anticipation/config_local.yaml --mode download
+# =============================================================================

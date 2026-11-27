@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physion/full_audit.json",
+  "title": "full_audit — exhaustive audit with explanations (§1.2)",
+  "x-supervised": [
+    "anomalies",
+    "severity",
+    "dominant_category",
+    "rationale"
+  ],
+  "x-reward": [
+    "loc",
+    "span",
+    "prec",
+    "cat",
+    "sev",
+    "count",
+    "expl_struct"
+  ],
+  "x-exhaustive": true,
+  "type": "object",
+  "properties": {
+    "anomalies": {
+      "type": "array",
+      "items": {
+        "$ref": "common.json#/$defs/event"
+      }
+    },
+    "severity": {
+      "$ref": "common.json#/$defs/clip_severity"
+    },
+    "dominant_category": {
+      "$ref": "common.json#/$defs/dominant_category"
+    },
+    "rationale": {
+      "type": "string",
+      "description": "at most 80 words"
+    }
+  },
+  "required": [
+    "anomalies",
+    "severity",
+    "dominant_category"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,47 @@
+# =============================================================================
+# Stage 2 — P2C-CoT (Physics-to-Cue Chain-of-Thought) prompt (model_tools)
+# =============================================================================
+# Placeholders use string.Template ($name); embedded JSON braces are literal.
+# =============================================================================
+
+p2c_cot: |
+  You are a physics-based safety analyst examining a video of an activity that may be about to go wrong. Your task is to ANTICIPATE whether a physical failure is imminent based on the current visual evidence.
+
+  ## SCENE CONTEXT (from earlier analysis)
+  Environment: $environment
+  Actor: $actor_description
+  Intended Action: $intended_action
+  Equipment: $equipment
+
+  ## PHYSICS RULES THAT MUST HOLD FOR SAFE COMPLETION
+  $rules_text
+
+  ## INSTRUCTIONS
+  The frames you are seeing are ordered chronologically. The FIRST few frames show the beginning of the activity (normal state). The LAST few frames show the most RECENT state — the activity is still ongoing but may be approaching failure.
+
+  Analyze the frames carefully, then respond with ONLY valid JSON in this format:
+  {
+    "reasoning": {
+      "global_perception": "Describe the overall scene state in the most recent frames. What stage of the activity is the person in?",
+      "local_perception": "Focus on the actor's body in the LAST 2-3 frames. Describe their body position, lean angle, limb positions, motion direction, balance state, and any equipment changes.",
+      "rule_check": {
+        "R1": "SATISFIED or VIOLATED — specific visual evidence from the frames",
+        "R2": "SATISFIED or VIOLATED — specific visual evidence from the frames"
+      },
+      "consequence_projection": "Based on the violations identified, what will physically happen in the next 1-2 seconds? Consider momentum, gravity, and the trajectory implied by the current body position."
+    },
+    "status": "Normal or Abnormal or Insufficient",
+    "confidence": 0.0,
+    "is_failure_anticipated": true,
+    "violated_rules": [],
+    "mishap_type": "short category of the anticipated failure (e.g. fall, spill, drop, collision); empty if Normal",
+    "anticipated_outcome": "What will happen next and why (one or two sentences)"
+  }
+
+  IMPORTANT:
+  - "Normal" = all rules satisfied, activity proceeding safely
+  - "Abnormal" = rule violations indicate failure is unavoidable or likely
+  - "Insufficient" = visual evidence is ambiguous, need exact measurements (e.g., pose, contact, motion) to determine if failure is imminent
+  - Be specific about WHAT you see in the frames, not what you imagine
+  - The confidence should reflect how certain you are about your assessment (0.0 = uncertain, 1.0 = certain)
+  - In rule_check, evaluate EVERY rule listed above by its rule_id

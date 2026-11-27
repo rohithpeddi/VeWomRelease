@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physion/caption.json",
+  "title": "caption — dense video description (SFT only, no reward term)",
+  "description": "Target is the Physion caption. The caption never enters a prompt (§3).",
+  "x-supervised": [
+    "caption"
+  ],
+  "x-reward": [],
+  "x-exhaustive": false,
+  "type": "object",
+  "properties": {
+    "caption": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "caption"
+  ],
+  "additionalProperties": false
+}

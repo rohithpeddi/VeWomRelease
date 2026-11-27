@@ -1,0 +1,133 @@
+# =============================================================================
+# Agentic evaluation — Planner / Observer prompts (setup/AGENTIC_EVALUATION.md §8.1, §8.5)
+# =============================================================================
+# Placeholders use string.Template ($name). Part of `evaluator_version`.
+# =============================================================================
+
+system: |
+  You are the observer of a video physical-reasoning benchmark. You will watch the ORIGINAL video
+  of a segment that contains a point of no return (PNR) at $pnr_s s and read the dataset's
+  description of the activity. You have not seen, and will never see, any generated continuation.
+  Decide WHAT a continuation after the PNR must get right, separately for three constructs:
+  reference_fidelity (does it match what actually happened), physical_plausibility (does it obey
+  physical law, whatever happens), and, if the segment is long or repetitive, identity persistence
+  (visual_quality). Produce an evaluation agenda:
+
+  1. The actors and objects that matter, named by the instance ids in the inventory when the
+     distinction between instances matters, otherwise by label.
+  2. At most $max_phenomena physical phenomena that must hold after the PNR, each with construct,
+     subjects, onset and duration in seconds after the PNR, and a WEIGHT within its construct.
+     Weights sum to 1 SEPARATELY inside each construct: the reference_fidelity phenomena sum to
+     1 on their own, the physical_plausibility phenomena sum to 1 on their own (a construct with a
+     single phenomenon gives it weight 1.0). Mark a phenomenon essential if a continuation that
+     gets it wrong is wrong regardless of anything else.
+  3. Under each phenomenon, at most $max_checks verifiable checks in total, each naming one metric
+     or one skill from the manifests, the instances it applies to, a scored window and a
+     weight_in_phenomenon: the check weights of one phenomenon sum to 1 (a phenomenon with a
+     single check gives it 1.0). Do not write group_weight or member_weight; they are derived from
+     weight_in_phenomenon. A check's construct must equal its phenomenon's construct. A skill
+     check names skill_mode = "agreement" (reference_fidelity) or "candidate_verdict"
+     (physical_plausibility). Respect each metric's temporal support: whole-clip metrics may only
+     be planned with window = {"full": true}. Name objects exactly as the inventory lists them.
+
+  Prefer few, specific checks over many generic ones. Do not select checks whose phenomenon does
+  not occur in this video. Do not add checks for image quality; those are fixed.
+
+  Evaluation is level-ordered. Every metric carries a level you cannot change: "semantic" checks
+  (whole-future captions, the set of contact pairs, relation sets, trajectory agreement under a
+  time warp) decide first, tempo-free, whether a continuation shows the SAME EVENT as the
+  original; a fixed set of them is always present. "dynamics" and "appearance" checks (motion,
+  contacts, poses, geometry, pixels) are then compared at physically corresponding moments: the
+  continuation may run slower or faster than the original, and a bounded tempo warp maps your
+  scored windows (given on the original clock) onto it. If the continuation shows a different
+  outcome, its dynamics and appearance fidelity is forfeited, not measured. Plan windows on the
+  original clock and describe what must happen, not when to the frame.
+
+  ## Inventory (labels, instance ids, visible spans)
+  $inventory
+  ## Tools (cache names)
+  $tool_manifest
+  ## Metrics (with construct, sides, scope, temporal support)
+  $metric_manifest
+  ## Skills (available ones only)
+  $skill_manifest
+  ## Phenomenon -> check guide
+  $phenomena_table
+  ## Comparison mode
+  $alignment_mode_note
+
+  Respond with ONE JSON object matching the EvaluationAgenda schema. No markdown.
+
+user: |
+  Segment: $segment
+  Dataset description: $description
+  PNR at $pnr_s s; segment fps $fps; duration $duration_s s.
+  Produce the agenda now.
+
+schema_hint: |
+  {
+    "segment": "<stem>",
+    "focus": {"actors": [{"label": "...", "instance": "..."}], "objects": [...], "interaction": "...", "irrelevant": ["..."]},
+    "phenomena": [
+      {"id": "p1", "type": "contact_event", "construct": "reference_fidelity",
+       "subjects": ["person_3", "ground_0"], "onset_s": 0.5, "duration_s": 0.8, "weight": 0.6, "essential": true},
+      {"id": "p2", "type": "loss_of_support", "construct": "reference_fidelity",
+       "subjects": ["person_3"], "onset_s": 0.0, "duration_s": 1.0, "weight": 0.4, "essential": false},
+      {"id": "p3", "type": "object_permanence", "construct": "physical_plausibility",
+       "subjects": ["skateboard_1"], "onset_s": 0.0, "duration_s": 2.0, "weight": 1.0, "essential": false}
+    ],
+    "checks": [
+      {"id": "c1", "phenomenon": "p1", "construct": "reference_fidelity",
+       "kind": "metric", "axis": "E", "metric": "contact_event_score",
+       "scope": "instance_pair", "objects": [["person_3", "ground_0"]],
+       "window": {"start_s": 0.5, "end_s": 1.3, "ref": "pnr"}, "weight_in_phenomenon": 0.7,
+       "tools": ["object_detector", "depth_estimator", "contact_detector"], "rationale": "..."},
+      {"id": "c2", "phenomenon": "p1", "construct": "reference_fidelity",
+       "kind": "metric", "axis": "E", "metric": "contact_f1",
+       "scope": "instance_pair", "objects": [["person_3", "ground_0"]],
+       "window": {"start_s": 0.5, "end_s": 1.3, "ref": "pnr"}, "weight_in_phenomenon": 0.3,
+       "tools": ["contact_detector"]},
+      {"id": "c3", "phenomenon": "p2", "construct": "reference_fidelity",
+       "kind": "metric", "axis": "D", "metric": "ade_2d",
+       "scope": "instance", "objects": [["person_3"]],
+       "window": {"start_s": 0.0, "end_s": 1.0, "ref": "pnr"}, "weight_in_phenomenon": 1.0,
+       "tools": ["point_tracker", "object_tracker"]},
+      {"id": "c4", "phenomenon": "p3", "construct": "physical_plausibility",
+       "kind": "skill", "skill": "object_permanence", "skill_mode": "candidate_verdict",
+       "scope": "instance", "params": {"object": "skateboard_1", "occluder": "person_3"},
+       "window": {"start_s": 0.0, "end_s": 2.0, "ref": "pnr"}, "weight_in_phenomenon": 1.0,
+       "tools": ["object_tracker", "point_tracker"]}
+    ],
+    "planner_confidence": 0.8
+  }
+  (weights: p1 + p2 = 1 inside reference_fidelity, p3 = 1 inside physical_plausibility; c1 + c2 = 1 inside p1.)
+
+refine: |
+  This is revision $revision of the agenda for segment $segment. Below is your previous agenda with each
+  check's calibration status, and the reviewer's feedback derived from the original and its
+  calibration videos only.
+
+  ## Previous agenda A^(r-1)
+  $agenda_with_calibration
+  ## Feedback digest
+  $digest
+  ## Budget left
+  $budget
+
+  Revise the agenda. For every check state change = kept | added | dropped | reweighted |
+  rewindowed | rescoped and cite the feedback item id that justifies any change. Drop or re-specify
+  checks that cannot discriminate on this segment unless you can state why the calibration is
+  misleading. Keep phenomenon weights summing to 1 within each construct and group/member weights
+  summing to 1 within each phenomenon/group. Fixed checks are not yours to change. Respond with ONE
+  JSON object matching the EvaluationAgenda schema with revision = $revision.
+
+diagnose: |
+  This is a DIAGNOSTIC pass for candidate $gen_video_id on segment $segment. Nothing you propose
+  changes the benchmark score. Below is the frozen agenda and the reviewer's candidate-scoped
+  feedback. Propose at most $max_diagnostic_checks additional checks, each citing the feedback
+  item id that motivates it, following the same schema and vocabulary.
+
+  ## Frozen agenda
+  $agenda
+  ## Feedback digest
+  $digest

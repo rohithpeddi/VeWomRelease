@@ -1,0 +1,85 @@
+# =============================================================================
+# Generation Configuration — Anticipation-Guided (Wan-VACE)
+# =============================================================================
+# Inherits the Cluster Wan setup and adds the anticipation-guided generation
+# section consumed by:
+#   scripts/run_generation_anticipation_guided.py   (full sweep driver)
+#   scripts/run_generation_event_text.py            (setting 1)
+#   scripts/run_generation_interaction_chunked.py   (setting 2)
+#   scripts/run_generation_sg_chunked.py            (setting 3)
+#
+# Usage:
+#   python scripts/run_generation_anticipation_guided.py \
+#       configs/generation/generation_anticipation_guided.yaml
+# =============================================================================
+_parent: "generation_pragya_wan.yaml"
+
+scripts:
+  anticipation_guided:
+    # ── Which anticipation predictions to consume ──────────────────────
+    # GlobalPrediction JSONs are searched at (first hit wins):
+    #   {predictions_root}/{method}/{model}/{dataset}/{stem}.json
+    #   <output_dir>/TextualAnticipations/Predictions/{method}/{model}/{dataset}/{stem}.json
+    #   <output_dir>/anticipation/{method}/{model}/{dataset}/{stem}.json
+    #   <output_dir>/api_anticipation/{method}/{model}/{dataset}/{stem}.json
+    # Predictions live under a SEPARATE root from the generation output_dir:
+    # the anticipation pipeline writes {method}/{model}/{dataset}/{stem}.json
+    # here, NOT under <output_dir>/TextualAnticipations/Predictions (which is
+    # empty). Searched first, with the same {method}/{model}/{dataset} layout.
+    predictions_root: "/path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation"
+    # Prediction source for BOTH detection_text and anticipation_text:
+    #   "textual" → ONLY <output_dir>/TextualAnticipations/Predictions
+    #               (the finalized/synced GlobalPrediction JSONs)
+    #   "all"     → also fall back to the local anticipation / api_anticipation
+    #               cache trees
+    predictions_source: "textual"
+    method: "agent"              # agent | zero_shot
+    anticipation_model: "internvl35"     # VLM key; "*" or null = any model dir
+
+    # ── Conditioning settings to run (sweep driver default) ────────────
+    # The three canonical model variants:
+    #   baseline           — plugins only: built baseline prompt, no
+    #                         prediction text (control arm)
+    #   detection_text      — plugins + Early-Detection mishap clause,
+    #                         single prompt (no anticipation levels)
+    #   anticipation_text   — plugins + condensed L1+L2+L3 narrative,
+    #                         single prompt
+    # Finer-grained anticipation settings (level ablations, not part of
+    # the canonical trio):
+    #   event_text          — Level-1 event sentence, single prompt
+    #   interaction_chunked — Level-2 interactions, per-chunk prompts
+    #   sg_chunked          — Level-2 + Level-3 scene-graph narration
+    conditioning:
+      - "baseline"
+      - "detection_text"
+      - "anticipation_text"
+
+    # ── Chunking ────────────────────────────────────────────────────────
+    # fixed       → model-max chunks (41 ctx + 40 gen = 81 frames)
+    # interaction → chunk boundaries at interaction phase changes, snapped
+    #               to multiples of 8 gen frames (latent-aligned with the
+    #               41-frame context window)
+    chunk_policy: "interaction"
+    min_chunk_frames: 16         # merge phase chunks shorter than this
+
+    # ── Plugin variants (run_plugin_ablation.py spec syntax) ───────────
+    # Each spec: "baseline", "all" (shipped YAML plugin config as-is), a
+    # plugin name, or a "+"-joined combination.  Every conditioning
+    # setting is crossed with every variant.  The canonical trio runs
+    # with the generation plugins ON in every arm ("all" = the shipped
+    # enabled set: tedio + bachvid + riflex); add "baseline" back for a
+    # no-plugins control if needed.
+    variants:
+      - "all"
+
+    # ── Prompt composition ──────────────────────────────────────────────
+    include_mishap: true         # prefix mishap description when will_fail
+    # Appended to every positive prompt; null → module default.
+    style_suffix: "Realistic video, natural human motion, consistent lighting, objects keep their appearance and identity."
+    # Extra negative prompt; null → model default (Wan official negative).
+    negative_prompt: null
+
+    # ── Run controls / output ───────────────────────────────────────────
+    num_segments: 0              # 0 = all segments (or use --num-segments)
+    output_subdir: "anticipation_guided"
+    layout: "method"             # method | segment (see script docstring)

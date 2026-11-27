@@ -1,0 +1,54 @@
+# =============================================================================
+# Perception Tool Guide — the "skill" injected wherever tool evidence appears.
+# =============================================================================
+# One shared block of guidance that teaches the model what each precomputed
+# perception tool measures, what shape its summarized output takes, and how to
+# weigh it. Injected into:
+#   * detection stage-3 reflection (tool_selection + reflection_cot)
+#   * every anticipation level's context header (when forecast.use_tool_context)
+# Keep it compact — it rides along with every query that carries evidence.
+# =============================================================================
+
+tool_guide: |
+  ## PERCEPTION TOOL GUIDE (how to read the tool evidence)
+  The tool evidence below was precomputed by specialist perception models over
+  the CONTEXT frames only — everything up to the decision point, nothing after
+  it — and distilled to the decision-relevant facts: the state AT the decision
+  point plus what CHANGED across the last observed frames.
+
+  Available tools and their distilled outputs:
+  - contact_detector — `at_decision_point`: object pairs currently in
+    physical contact; `new_in_window` / `lost_in_window`: contacts that
+    appeared or disappeared in the final frames. A just-appeared or
+    just-lost contact is often the mechanism of the imminent failure.
+  - motion_estimator — the fastest-moving objects, each with `last_speed`
+    and a `trend` (accelerating / steady / decelerating). Use for
+    speed/acceleration arguments: rising speed toward an obstacle, a drop,
+    an unstable support.
+  - spatial_relation — `at_decision_point`: the strongest relative-position
+    relations ("subject predicate object (score)"); `new_in_window`:
+    relations that only just formed. Use for geometry: what is
+    above/under/beside what right before the decision point.
+  - object_detector / object_tracker — object labels present near the
+    decision point. Use as the trustworthy object inventory; prefer these
+    labels over guessed ones when naming nodes or interaction objects.
+  - scene_graph_builder — subject–predicate–object triplets of the scene.
+    Use as seed relations for scene-graph prediction; predict how these
+    edges change, not a graph invented from scratch.
+  - pose_estimator — which target frames have human keypoints
+    (`{frames_with_pose: [...]}`). Use to judge body configuration or
+    balance-related failures (falls, overreach).
+  - depth_estimator — dense depth is precomputed but summarized only as
+    availability; do not invent precise depths from it.
+
+  How to use the evidence:
+  1. Cross-check your visual reading of the frames against the tool numbers;
+     when they disagree on contact, speed, or geometry, trust the tool.
+  2. Ground your prediction in the evidence: name the objects the detector
+     saw, keep predicted relations consistent with the last observed
+     spatial relations and contacts, and extrapolate motion from the
+     measured velocities.
+  3. Entries reading "Error: ..." or "No ... in target frames" mean that
+     evidence is unavailable — reason without it and do not fabricate it.
+  4. The evidence stops at the decision point. Everything after it is YOUR
+     prediction; never treat tool data as an observation of the future.

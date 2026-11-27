@@ -1,0 +1,59 @@
+# O1 (2026-10-05): physics_grpo_qwen38_27b.yaml + the opt-in verdict DECISION term
+# (training/physics/rewards.py:_decision).  The §5.2 verdict reward averages `cat` and `sev` and
+# never scores the clean/anomalous call itself; `sev` even pays across the boundary (+0.6 for
+# "clean" on a severity-1 anomaly).  Every RL run but one drifted to a constant call.  Here the
+# call is a term of its own (weight 1.0 = half the verdict reward) and a wrong call forfeits the
+# severity credit.  Run over the 27B SFT-full model, so it compares directly with rl27_full.
+# GRPO over a merged SFT Qwen3.8-27B: the 8B balanced recipe (physics_grpo_qwen3vl8b_bal.yaml)
+# with the 27B adapter shape.
+# =============================================================================
+# GRPO over a merged SFT Qwen3-VL-8B (setup/MLLM_FT_PHYSICS.md §5), run by
+# training/physics/grpo_qwen3vl.py.  The reward is training/physics/rewards.py with the weights
+# in configs/training/physics_grpo.yaml (§5.2), unchanged.
+# =============================================================================
+version: physics_grpo_qwen38_27b_dec_v1
+contract: configs/training/physics_contract.yaml
+
+lora:                     # a FRESH decoder adapter on the merged SFT weights (§5.7)
+  r: 64
+  alpha: 128
+  dropout: 0.0
+  # identical to the 27B SFT adapter (the evaluator rebuilds it from that config)
+  target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj_qkv, in_proj_z, out_proj,
+                   gate_proj, up_proj, down_proj]
+
+video:
+  max_pixels: 114688
+  fps_cap: 8
+  frame_budget: 64
+
+grpo:
+  reward_overrides:
+    weights: {decision: 1.0}
+    verdict_gate_sev: true
+  steps: 100              # ~3x slower per step than the 8B; resumable, extendable
+  prompts_per_rank: 2     # 16 videos per step on 8 GPUs
+  G: 8                    # samples per video (§5.1)
+  gen_chunk: 4            # sample them 4 at a time: all 8 at once filled 80 GB on the 27B
+  temperature: 1.0
+  top_p: 0.95
+  max_new_tokens: 512
+  lr: 1.0e-5              # §5.7 says 1e-6 for 600 steps; see the trainer docstring
+  kl_beta: 0.02
+  max_grad_norm: 1.0
+  eval_at_start: false    # step 0 = the SFT model: already in sft27_lora/test_log (step 148)
+  eval_every: 50          # a test_mini pass costs ~20 min on the 27B
+  save_every: 10          # resumable across allocations (--stop-at)
+  seed: 20260927
+  # The RL prompt pool: every task with a verifiable §5.2 reward term.  Captioning has none.
+  schemas:
+    verdict: 0.30         # detection -- the task SFT failed on
+    salient_one: 0.20
+    region_one: 0.15
+    contrast: 0.15
+    verify_window: 0.10
+    pairwise: 0.10
+  # Half the verdict prompts come from CLEAN clips.  The unbalanced 100-step run (rl_lora) drifted
+  # to "always anomalous": clean-clip accuracy on test_mini fell from 0.20 to 0.06.
+  balance_clean:
+    verdict: 0.5

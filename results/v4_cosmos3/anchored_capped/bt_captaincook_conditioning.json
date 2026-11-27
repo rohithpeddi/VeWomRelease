@@ -1,0 +1,1594 @@
+{
+ "labels": [
+  "anticipation_guided__baseline",
+  "baseline__baseline",
+  "detection_text__baseline",
+  "event_text__baseline",
+  "interaction_chunked__baseline",
+  "sg_chunked__baseline"
+ ],
+ "scores": [
+  "/path/to/VideoWorldModelsOOD/results/v4_cosmos3/strict/scores_captaincook_guided_anticipation_text__baseline.json",
+  "/path/to/VideoWorldModelsOOD/results/v4_cosmos3/strict/scores_captaincook_guided_baseline__baseline.json",
+  "/path/to/VideoWorldModelsOOD/results/v4_cosmos3/strict/scores_captaincook_guided_detection_text__baseline.json",
+  "/path/to/VideoWorldModelsOOD/results/v4_cosmos3/strict/scores_captaincook_guided_event_text__baseline.json",
+  "/path/to/VideoWorldModelsOOD/results/v4_cosmos3/strict/scores_captaincook_guided_interaction_chunked__baseline.json",
+  "/path/to/VideoWorldModelsOOD/results/v4_cosmos3/strict/scores_captaincook_guided_sg_chunked__baseline.json"
+ ],
+ "num_common_stems": 116,
+ "num_common_clusters": 82,
+ "anchored": true,
+ "jnd_floor": 0.01,
+ "jnd_cap": 0.05,
+ "bootstrap_iters": 300,
+ "series": {
+  "axis/A": {
+   "strength": {
+    "anticipation_guided__baseline": 0.201,
+    "baseline__baseline": 0.3441,
+    "detection_text__baseline": -0.2423,
+    "event_text__baseline": -0.2118,
+    "interaction_chunked__baseline": -0.0455,
+    "sg_chunked__baseline": -0.0455
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     0.0195,
+     0.3429
+    ],
+    "baseline__baseline": [
+     0.0871,
+     0.5929
+    ],
+    "detection_text__baseline": [
+     -0.4262,
+     -0.0626
+    ],
+    "event_text__baseline": [
+     -0.3963,
+     -0.0297
+    ],
+    "interaction_chunked__baseline": [
+     -0.2477,
+     0.1948
+    ],
+    "sg_chunked__baseline": [
+     -0.2619,
+     0.1318
+    ]
+   },
+   "ranking": [
+    "baseline__baseline",
+    "anticipation_guided__baseline",
+    "interaction_chunked__baseline",
+    "sg_chunked__baseline",
+    "event_text__baseline",
+    "detection_text__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.4643,
+     "detection_text__baseline": 0.6091,
+     "event_text__baseline": 0.6018,
+     "interaction_chunked__baseline": 0.5613,
+     "sg_chunked__baseline": 0.5613
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.5357,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.6426,
+     "event_text__baseline": 0.6355,
+     "interaction_chunked__baseline": 0.5962,
+     "sg_chunked__baseline": 0.5962
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.3909,
+     "baseline__baseline": 0.3574,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.4924,
+     "interaction_chunked__baseline": 0.451,
+     "sg_chunked__baseline": 0.451
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.3982,
+     "baseline__baseline": 0.3645,
+     "detection_text__baseline": 0.5076,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.4585,
+     "sg_chunked__baseline": 0.4585
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.4387,
+     "baseline__baseline": 0.4038,
+     "detection_text__baseline": 0.549,
+     "event_text__baseline": 0.5415,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.5
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.4387,
+     "baseline__baseline": 0.4038,
+     "detection_text__baseline": 0.549,
+     "event_text__baseline": 0.5415,
+     "interaction_chunked__baseline": 0.5,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 67,
+   "num_judgments": 1005,
+   "tie_fraction": 0.4716,
+   "jnd_used_median": 0.05
+  },
+  "axis/B": {
+   "strength": {
+    "anticipation_guided__baseline": -0.0157,
+    "baseline__baseline": -0.6273,
+    "detection_text__baseline": 0.2144,
+    "event_text__baseline": 0.2331,
+    "interaction_chunked__baseline": 0.2706,
+    "sg_chunked__baseline": -0.075
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     -0.2003,
+     0.174
+    ],
+    "baseline__baseline": [
+     -0.8833,
+     -0.4317
+    ],
+    "detection_text__baseline": [
+     0.0334,
+     0.418
+    ],
+    "event_text__baseline": [
+     0.0419,
+     0.416
+    ],
+    "interaction_chunked__baseline": [
+     0.0676,
+     0.4549
+    ],
+    "sg_chunked__baseline": [
+     -0.263,
+     0.0998
+    ]
+   },
+   "ranking": [
+    "interaction_chunked__baseline",
+    "event_text__baseline",
+    "detection_text__baseline",
+    "anticipation_guided__baseline",
+    "sg_chunked__baseline",
+    "baseline__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.6483,
+     "detection_text__baseline": 0.4427,
+     "event_text__baseline": 0.4381,
+     "interaction_chunked__baseline": 0.4289,
+     "sg_chunked__baseline": 0.5148
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.3517,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.3012,
+     "event_text__baseline": 0.2973,
+     "interaction_chunked__baseline": 0.2895,
+     "sg_chunked__baseline": 0.3653
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.5573,
+     "baseline__baseline": 0.6988,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.4953,
+     "interaction_chunked__baseline": 0.486,
+     "sg_chunked__baseline": 0.5718
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.5619,
+     "baseline__baseline": 0.7027,
+     "detection_text__baseline": 0.5047,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.4906,
+     "sg_chunked__baseline": 0.5764
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5711,
+     "baseline__baseline": 0.7105,
+     "detection_text__baseline": 0.514,
+     "event_text__baseline": 0.5094,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.5855
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.4852,
+     "baseline__baseline": 0.6347,
+     "detection_text__baseline": 0.4282,
+     "event_text__baseline": 0.4236,
+     "interaction_chunked__baseline": 0.4145,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 92,
+   "num_judgments": 1380,
+   "tie_fraction": 0.3841,
+   "jnd_used_median": 0.05
+  },
+  "axis/C": {
+   "strength": {
+    "anticipation_guided__baseline": -0.194,
+    "baseline__baseline": -0.2499,
+    "detection_text__baseline": 0.1073,
+    "event_text__baseline": 0.2152,
+    "interaction_chunked__baseline": 0.1247,
+    "sg_chunked__baseline": -0.0033
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     -0.3585,
+     -0.0623
+    ],
+    "baseline__baseline": [
+     -0.481,
+     -0.0451
+    ],
+    "detection_text__baseline": [
+     -0.0445,
+     0.2744
+    ],
+    "event_text__baseline": [
+     0.0828,
+     0.3689
+    ],
+    "interaction_chunked__baseline": [
+     -0.0182,
+     0.2985
+    ],
+    "sg_chunked__baseline": [
+     -0.1374,
+     0.1354
+    ]
+   },
+   "ranking": [
+    "event_text__baseline",
+    "interaction_chunked__baseline",
+    "detection_text__baseline",
+    "sg_chunked__baseline",
+    "anticipation_guided__baseline",
+    "baseline__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.514,
+     "detection_text__baseline": 0.4252,
+     "event_text__baseline": 0.3991,
+     "interaction_chunked__baseline": 0.421,
+     "sg_chunked__baseline": 0.4525
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.486,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.4116,
+     "event_text__baseline": 0.3858,
+     "interaction_chunked__baseline": 0.4074,
+     "sg_chunked__baseline": 0.4387
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.5748,
+     "baseline__baseline": 0.5884,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.4731,
+     "interaction_chunked__baseline": 0.4957,
+     "sg_chunked__baseline": 0.5276
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.6009,
+     "baseline__baseline": 0.6142,
+     "detection_text__baseline": 0.5269,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.5226,
+     "sg_chunked__baseline": 0.5544
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.579,
+     "baseline__baseline": 0.5926,
+     "detection_text__baseline": 0.5043,
+     "event_text__baseline": 0.4774,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.532
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5475,
+     "baseline__baseline": 0.5613,
+     "detection_text__baseline": 0.4724,
+     "event_text__baseline": 0.4456,
+     "interaction_chunked__baseline": 0.468,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 97,
+   "num_judgments": 1455,
+   "tie_fraction": 0.5457,
+   "jnd_used_median": 0.05
+  },
+  "axis/D": {
+   "strength": {
+    "anticipation_guided__baseline": -0.0954,
+    "baseline__baseline": -0.2697,
+    "detection_text__baseline": 0.1438,
+    "event_text__baseline": 0.037,
+    "interaction_chunked__baseline": 0.1327,
+    "sg_chunked__baseline": 0.0517
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     -0.2548,
+     0.067
+    ],
+    "baseline__baseline": [
+     -0.563,
+     -0.054
+    ],
+    "detection_text__baseline": [
+     -0.0191,
+     0.3263
+    ],
+    "event_text__baseline": [
+     -0.1192,
+     0.2098
+    ],
+    "interaction_chunked__baseline": [
+     -0.0536,
+     0.3465
+    ],
+    "sg_chunked__baseline": [
+     -0.1188,
+     0.2186
+    ]
+   },
+   "ranking": [
+    "detection_text__baseline",
+    "interaction_chunked__baseline",
+    "sg_chunked__baseline",
+    "event_text__baseline",
+    "anticipation_guided__baseline",
+    "baseline__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.5435,
+     "detection_text__baseline": 0.4405,
+     "event_text__baseline": 0.467,
+     "interaction_chunked__baseline": 0.4432,
+     "sg_chunked__baseline": 0.4633
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.4565,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.3981,
+     "event_text__baseline": 0.4239,
+     "interaction_chunked__baseline": 0.4007,
+     "sg_chunked__baseline": 0.4203
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.5595,
+     "baseline__baseline": 0.6019,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.5267,
+     "interaction_chunked__baseline": 0.5028,
+     "sg_chunked__baseline": 0.523
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.533,
+     "baseline__baseline": 0.5761,
+     "detection_text__baseline": 0.4733,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.4761,
+     "sg_chunked__baseline": 0.4963
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5568,
+     "baseline__baseline": 0.5993,
+     "detection_text__baseline": 0.4972,
+     "event_text__baseline": 0.5239,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.5202
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5367,
+     "baseline__baseline": 0.5797,
+     "detection_text__baseline": 0.477,
+     "event_text__baseline": 0.5037,
+     "interaction_chunked__baseline": 0.4798,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 91,
+   "num_judgments": 1365,
+   "tie_fraction": 0.4777,
+   "jnd_used_median": 0.05
+  },
+  "axis/E": {
+   "strength": {
+    "anticipation_guided__baseline": -0.0094,
+    "baseline__baseline": 0.0092,
+    "detection_text__baseline": -0.0588,
+    "event_text__baseline": 0.2108,
+    "interaction_chunked__baseline": -0.1332,
+    "sg_chunked__baseline": -0.0186
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     -0.1975,
+     0.1746
+    ],
+    "baseline__baseline": [
+     -0.1599,
+     0.2166
+    ],
+    "detection_text__baseline": [
+     -0.26,
+     0.1611
+    ],
+    "event_text__baseline": [
+     0.0033,
+     0.3869
+    ],
+    "interaction_chunked__baseline": [
+     -0.3303,
+     0.0579
+    ],
+    "sg_chunked__baseline": [
+     -0.2099,
+     0.1813
+    ]
+   },
+   "ranking": [
+    "event_text__baseline",
+    "baseline__baseline",
+    "anticipation_guided__baseline",
+    "sg_chunked__baseline",
+    "detection_text__baseline",
+    "interaction_chunked__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.4954,
+     "detection_text__baseline": 0.5124,
+     "event_text__baseline": 0.4452,
+     "interaction_chunked__baseline": 0.5309,
+     "sg_chunked__baseline": 0.5023
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.5046,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.517,
+     "event_text__baseline": 0.4498,
+     "interaction_chunked__baseline": 0.5355,
+     "sg_chunked__baseline": 0.507
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.4876,
+     "baseline__baseline": 0.483,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.433,
+     "interaction_chunked__baseline": 0.5186,
+     "sg_chunked__baseline": 0.49
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.5548,
+     "baseline__baseline": 0.5502,
+     "detection_text__baseline": 0.567,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.5852,
+     "sg_chunked__baseline": 0.5571
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.4691,
+     "baseline__baseline": 0.4645,
+     "detection_text__baseline": 0.4814,
+     "event_text__baseline": 0.4148,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.4714
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.4977,
+     "baseline__baseline": 0.493,
+     "detection_text__baseline": 0.51,
+     "event_text__baseline": 0.4429,
+     "interaction_chunked__baseline": 0.5286,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 108,
+   "num_judgments": 1620,
+   "tie_fraction": 0.3154,
+   "jnd_used_median": 0.05
+  },
+  "axis/G": {
+   "strength": {
+    "anticipation_guided__baseline": -0.1993,
+    "baseline__baseline": -0.3764,
+    "detection_text__baseline": 0.231,
+    "event_text__baseline": 0.2673,
+    "interaction_chunked__baseline": -0.0098,
+    "sg_chunked__baseline": 0.0872
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     -0.4143,
+     0.0157
+    ],
+    "baseline__baseline": [
+     -0.6382,
+     -0.1336
+    ],
+    "detection_text__baseline": [
+     0.0502,
+     0.4337
+    ],
+    "event_text__baseline": [
+     0.0216,
+     0.4841
+    ],
+    "interaction_chunked__baseline": [
+     -0.2291,
+     0.2067
+    ],
+    "sg_chunked__baseline": [
+     -0.0945,
+     0.3088
+    ]
+   },
+   "ranking": [
+    "event_text__baseline",
+    "detection_text__baseline",
+    "sg_chunked__baseline",
+    "interaction_chunked__baseline",
+    "anticipation_guided__baseline",
+    "baseline__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.5442,
+     "detection_text__baseline": 0.3941,
+     "event_text__baseline": 0.3854,
+     "interaction_chunked__baseline": 0.4528,
+     "sg_chunked__baseline": 0.4289
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.4558,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.3526,
+     "event_text__baseline": 0.3444,
+     "interaction_chunked__baseline": 0.4094,
+     "sg_chunked__baseline": 0.3861
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.6059,
+     "baseline__baseline": 0.6474,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.4909,
+     "interaction_chunked__baseline": 0.5599,
+     "sg_chunked__baseline": 0.5359
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.6146,
+     "baseline__baseline": 0.6556,
+     "detection_text__baseline": 0.5091,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.5688,
+     "sg_chunked__baseline": 0.5449
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5472,
+     "baseline__baseline": 0.5906,
+     "detection_text__baseline": 0.4401,
+     "event_text__baseline": 0.4312,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.4758
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5711,
+     "baseline__baseline": 0.6139,
+     "detection_text__baseline": 0.4641,
+     "event_text__baseline": 0.4551,
+     "interaction_chunked__baseline": 0.5242,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 66,
+   "num_judgments": 990,
+   "tie_fraction": 0.4515,
+   "jnd_used_median": 0.05
+  },
+  "axis/H_internal": {
+   "strength": {
+    "anticipation_guided__baseline": 0.3228,
+    "baseline__baseline": 0.0904,
+    "detection_text__baseline": -0.0287,
+    "event_text__baseline": -0.21,
+    "interaction_chunked__baseline": -0.3143,
+    "sg_chunked__baseline": 0.1398
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     0.1603,
+     0.5026
+    ],
+    "baseline__baseline": [
+     -0.0981,
+     0.2763
+    ],
+    "detection_text__baseline": [
+     -0.23,
+     0.1397
+    ],
+    "event_text__baseline": [
+     -0.4712,
+     0.016
+    ],
+    "interaction_chunked__baseline": [
+     -0.5514,
+     -0.1021
+    ],
+    "sg_chunked__baseline": [
+     -0.0714,
+     0.3019
+    ]
+   },
+   "ranking": [
+    "anticipation_guided__baseline",
+    "sg_chunked__baseline",
+    "baseline__baseline",
+    "detection_text__baseline",
+    "event_text__baseline",
+    "interaction_chunked__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.5578,
+     "detection_text__baseline": 0.587,
+     "event_text__baseline": 0.6301,
+     "interaction_chunked__baseline": 0.6541,
+     "sg_chunked__baseline": 0.5456
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.4422,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.5297,
+     "event_text__baseline": 0.5745,
+     "interaction_chunked__baseline": 0.5998,
+     "sg_chunked__baseline": 0.4877
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.413,
+     "baseline__baseline": 0.4703,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.5452,
+     "interaction_chunked__baseline": 0.5709,
+     "sg_chunked__baseline": 0.458
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.3699,
+     "baseline__baseline": 0.4255,
+     "detection_text__baseline": 0.4548,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.5261,
+     "sg_chunked__baseline": 0.4134
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.3459,
+     "baseline__baseline": 0.4002,
+     "detection_text__baseline": 0.4291,
+     "event_text__baseline": 0.4739,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.3884
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.4544,
+     "baseline__baseline": 0.5123,
+     "detection_text__baseline": 0.542,
+     "event_text__baseline": 0.5866,
+     "interaction_chunked__baseline": 0.6116,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 82,
+   "num_judgments": 1230,
+   "tie_fraction": 0.3423,
+   "jnd_used_median": 0.05
+  },
+  "axis/H_paired": {
+   "strength": {
+    "anticipation_guided__baseline": 0.0561,
+    "baseline__baseline": -0.1336,
+    "detection_text__baseline": 0.1476,
+    "event_text__baseline": -0.0316,
+    "interaction_chunked__baseline": -0.0,
+    "sg_chunked__baseline": -0.0386
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     -0.1571,
+     0.2826
+    ],
+    "baseline__baseline": [
+     -0.363,
+     0.0658
+    ],
+    "detection_text__baseline": [
+     -0.0556,
+     0.3455
+    ],
+    "event_text__baseline": [
+     -0.2273,
+     0.1588
+    ],
+    "interaction_chunked__baseline": [
+     -0.1787,
+     0.1749
+    ],
+    "sg_chunked__baseline": [
+     -0.2258,
+     0.1861
+    ]
+   },
+   "ranking": [
+    "detection_text__baseline",
+    "anticipation_guided__baseline",
+    "interaction_chunked__baseline",
+    "event_text__baseline",
+    "sg_chunked__baseline",
+    "baseline__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.5473,
+     "detection_text__baseline": 0.4771,
+     "event_text__baseline": 0.5219,
+     "interaction_chunked__baseline": 0.514,
+     "sg_chunked__baseline": 0.5237
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.4527,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.4302,
+     "event_text__baseline": 0.4745,
+     "interaction_chunked__baseline": 0.4667,
+     "sg_chunked__baseline": 0.4763
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.5229,
+     "baseline__baseline": 0.5698,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.5447,
+     "interaction_chunked__baseline": 0.5368,
+     "sg_chunked__baseline": 0.5464
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.4781,
+     "baseline__baseline": 0.5255,
+     "detection_text__baseline": 0.4553,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.4921,
+     "sg_chunked__baseline": 0.5018
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.486,
+     "baseline__baseline": 0.5333,
+     "detection_text__baseline": 0.4632,
+     "event_text__baseline": 0.5079,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.5097
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.4763,
+     "baseline__baseline": 0.5237,
+     "detection_text__baseline": 0.4536,
+     "event_text__baseline": 0.4982,
+     "interaction_chunked__baseline": 0.4903,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 95,
+   "num_judgments": 1425,
+   "tie_fraction": 0.2975,
+   "jnd_used_median": 0.05
+  },
+  "axis/I": {
+   "strength": {
+    "anticipation_guided__baseline": -0.0749,
+    "baseline__baseline": -0.0817,
+    "detection_text__baseline": 0.1839,
+    "event_text__baseline": -0.0681,
+    "interaction_chunked__baseline": -0.0273,
+    "sg_chunked__baseline": 0.0679
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     -0.3577,
+     0.1668
+    ],
+    "baseline__baseline": [
+     -0.4636,
+     0.3087
+    ],
+    "detection_text__baseline": [
+     -0.1441,
+     0.5068
+    ],
+    "event_text__baseline": [
+     -0.2972,
+     0.14
+    ],
+    "interaction_chunked__baseline": [
+     -0.305,
+     0.2832
+    ],
+    "sg_chunked__baseline": [
+     -0.1609,
+     0.3235
+    ]
+   },
+   "ranking": [
+    "detection_text__baseline",
+    "sg_chunked__baseline",
+    "interaction_chunked__baseline",
+    "event_text__baseline",
+    "anticipation_guided__baseline",
+    "baseline__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.5017,
+     "detection_text__baseline": 0.4357,
+     "event_text__baseline": 0.4983,
+     "interaction_chunked__baseline": 0.4881,
+     "sg_chunked__baseline": 0.4644
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.4983,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.434,
+     "event_text__baseline": 0.4966,
+     "interaction_chunked__baseline": 0.4864,
+     "sg_chunked__baseline": 0.4627
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.5643,
+     "baseline__baseline": 0.566,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.5627,
+     "interaction_chunked__baseline": 0.5526,
+     "sg_chunked__baseline": 0.529
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.5017,
+     "baseline__baseline": 0.5034,
+     "detection_text__baseline": 0.4373,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.4898,
+     "sg_chunked__baseline": 0.4661
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5119,
+     "baseline__baseline": 0.5136,
+     "detection_text__baseline": 0.4474,
+     "event_text__baseline": 0.5102,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.4762
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5356,
+     "baseline__baseline": 0.5373,
+     "detection_text__baseline": 0.471,
+     "event_text__baseline": 0.5339,
+     "interaction_chunked__baseline": 0.5238,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 49,
+   "num_judgments": 735,
+   "tie_fraction": 0.2599,
+   "jnd_used_median": 0.05
+  },
+  "axis/J": {
+   "strength": {
+    "anticipation_guided__baseline": 0.0633,
+    "baseline__baseline": -0.0333,
+    "detection_text__baseline": -0.05,
+    "event_text__baseline": -0.0666,
+    "interaction_chunked__baseline": 0.0067,
+    "sg_chunked__baseline": 0.08
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     -0.0266,
+     0.1565
+    ],
+    "baseline__baseline": [
+     -0.1921,
+     0.1232
+    ],
+    "detection_text__baseline": [
+     -0.1634,
+     0.04
+    ],
+    "event_text__baseline": [
+     -0.1637,
+     0.0291
+    ],
+    "interaction_chunked__baseline": [
+     -0.0813,
+     0.1104
+    ],
+    "sg_chunked__baseline": [
+     -0.0148,
+     0.183
+    ]
+   },
+   "ranking": [
+    "sg_chunked__baseline",
+    "anticipation_guided__baseline",
+    "interaction_chunked__baseline",
+    "baseline__baseline",
+    "detection_text__baseline",
+    "event_text__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.5241,
+     "detection_text__baseline": 0.5283,
+     "event_text__baseline": 0.5324,
+     "interaction_chunked__baseline": 0.5142,
+     "sg_chunked__baseline": 0.4958
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.4759,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.5042,
+     "event_text__baseline": 0.5083,
+     "interaction_chunked__baseline": 0.49,
+     "sg_chunked__baseline": 0.4717
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.4717,
+     "baseline__baseline": 0.4958,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.5042,
+     "interaction_chunked__baseline": 0.4858,
+     "sg_chunked__baseline": 0.4676
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.4676,
+     "baseline__baseline": 0.4917,
+     "detection_text__baseline": 0.4958,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.4817,
+     "sg_chunked__baseline": 0.4634
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.4858,
+     "baseline__baseline": 0.51,
+     "detection_text__baseline": 0.5142,
+     "event_text__baseline": 0.5183,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.4817
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5042,
+     "baseline__baseline": 0.5283,
+     "detection_text__baseline": 0.5324,
+     "event_text__baseline": 0.5366,
+     "interaction_chunked__baseline": 0.5183,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 100,
+   "num_judgments": 1500,
+   "tie_fraction": 0.784,
+   "jnd_used_median": 0.05
+  },
+  "axis/K": {
+   "strength": {
+    "anticipation_guided__baseline": 0.211,
+    "baseline__baseline": -0.0924,
+    "detection_text__baseline": -0.0578,
+    "event_text__baseline": -0.0953,
+    "interaction_chunked__baseline": -0.1271,
+    "sg_chunked__baseline": 0.1616
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     0.0851,
+     0.3235
+    ],
+    "baseline__baseline": [
+     -0.3277,
+     0.1147
+    ],
+    "detection_text__baseline": [
+     -0.1936,
+     0.0877
+    ],
+    "event_text__baseline": [
+     -0.2145,
+     0.0288
+    ],
+    "interaction_chunked__baseline": [
+     -0.2768,
+     0.0147
+    ],
+    "sg_chunked__baseline": [
+     0.0558,
+     0.272
+    ]
+   },
+   "ranking": [
+    "anticipation_guided__baseline",
+    "sg_chunked__baseline",
+    "detection_text__baseline",
+    "baseline__baseline",
+    "event_text__baseline",
+    "interaction_chunked__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.5753,
+     "detection_text__baseline": 0.5668,
+     "event_text__baseline": 0.576,
+     "interaction_chunked__baseline": 0.5837,
+     "sg_chunked__baseline": 0.5124
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.4247,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.4913,
+     "event_text__baseline": 0.5007,
+     "interaction_chunked__baseline": 0.5087,
+     "sg_chunked__baseline": 0.4368
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.4332,
+     "baseline__baseline": 0.5087,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.5094,
+     "interaction_chunked__baseline": 0.5173,
+     "sg_chunked__baseline": 0.4454
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.424,
+     "baseline__baseline": 0.4993,
+     "detection_text__baseline": 0.4906,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.5079,
+     "sg_chunked__baseline": 0.4361
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.4163,
+     "baseline__baseline": 0.4913,
+     "detection_text__baseline": 0.4827,
+     "event_text__baseline": 0.4921,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.4283
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.4876,
+     "baseline__baseline": 0.5632,
+     "detection_text__baseline": 0.5546,
+     "event_text__baseline": 0.5639,
+     "interaction_chunked__baseline": 0.5717,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 116,
+   "num_judgments": 1740,
+   "tie_fraction": 0.5345,
+   "jnd_used_median": 0.05
+  },
+  "axis/L": {
+   "strength": {
+    "anticipation_guided__baseline": 0.2527,
+    "baseline__baseline": 0.1144,
+    "detection_text__baseline": -0.0858,
+    "event_text__baseline": -0.1133,
+    "interaction_chunked__baseline": -0.4129,
+    "sg_chunked__baseline": 0.2448
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     0.0553,
+     0.3978
+    ],
+    "baseline__baseline": [
+     -0.1721,
+     0.3824
+    ],
+    "detection_text__baseline": [
+     -0.2998,
+     0.1256
+    ],
+    "event_text__baseline": [
+     -0.3178,
+     0.1345
+    ],
+    "interaction_chunked__baseline": [
+     -0.6116,
+     -0.206
+    ],
+    "sg_chunked__baseline": [
+     0.0683,
+     0.4439
+    ]
+   },
+   "ranking": [
+    "anticipation_guided__baseline",
+    "sg_chunked__baseline",
+    "baseline__baseline",
+    "detection_text__baseline",
+    "event_text__baseline",
+    "interaction_chunked__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.5345,
+     "detection_text__baseline": 0.5838,
+     "event_text__baseline": 0.5905,
+     "interaction_chunked__baseline": 0.6605,
+     "sg_chunked__baseline": 0.502
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.4655,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.5499,
+     "event_text__baseline": 0.5567,
+     "interaction_chunked__baseline": 0.6288,
+     "sg_chunked__baseline": 0.4674
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.4162,
+     "baseline__baseline": 0.4501,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.5069,
+     "interaction_chunked__baseline": 0.5811,
+     "sg_chunked__baseline": 0.4181
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.4095,
+     "baseline__baseline": 0.4433,
+     "detection_text__baseline": 0.4931,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.5743,
+     "sg_chunked__baseline": 0.4114
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.3395,
+     "baseline__baseline": 0.3712,
+     "detection_text__baseline": 0.4189,
+     "event_text__baseline": 0.4257,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.3413
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.498,
+     "baseline__baseline": 0.5326,
+     "detection_text__baseline": 0.5819,
+     "event_text__baseline": 0.5886,
+     "interaction_chunked__baseline": 0.6587,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 86,
+   "num_judgments": 1290,
+   "tie_fraction": 0.2806,
+   "jnd_used_median": 0.05
+  },
+  "headline/composite": {
+   "strength": {
+    "anticipation_guided__baseline": 0.1279,
+    "baseline__baseline": -0.2272,
+    "detection_text__baseline": 0.1611,
+    "event_text__baseline": 0.0758,
+    "interaction_chunked__baseline": -0.2607,
+    "sg_chunked__baseline": 0.1231
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     -0.058,
+     0.31
+    ],
+    "baseline__baseline": [
+     -0.4615,
+     0.0026
+    ],
+    "detection_text__baseline": [
+     -0.0336,
+     0.3424
+    ],
+    "event_text__baseline": [
+     -0.2183,
+     0.3412
+    ],
+    "interaction_chunked__baseline": [
+     -0.4742,
+     -0.0063
+    ],
+    "sg_chunked__baseline": [
+     -0.0808,
+     0.3317
+    ]
+   },
+   "ranking": [
+    "detection_text__baseline",
+    "anticipation_guided__baseline",
+    "sg_chunked__baseline",
+    "event_text__baseline",
+    "baseline__baseline",
+    "interaction_chunked__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.5879,
+     "detection_text__baseline": 0.4917,
+     "event_text__baseline": 0.513,
+     "interaction_chunked__baseline": 0.5959,
+     "sg_chunked__baseline": 0.5012
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.4121,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.4041,
+     "event_text__baseline": 0.4248,
+     "interaction_chunked__baseline": 0.5084,
+     "sg_chunked__baseline": 0.4133
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.5083,
+     "baseline__baseline": 0.5959,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.5213,
+     "interaction_chunked__baseline": 0.6039,
+     "sg_chunked__baseline": 0.5095
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.487,
+     "baseline__baseline": 0.5752,
+     "detection_text__baseline": 0.4787,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.5834,
+     "sg_chunked__baseline": 0.4882
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.4041,
+     "baseline__baseline": 0.4916,
+     "detection_text__baseline": 0.3961,
+     "event_text__baseline": 0.4166,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.4052
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.4988,
+     "baseline__baseline": 0.5867,
+     "detection_text__baseline": 0.4905,
+     "event_text__baseline": 0.5118,
+     "interaction_chunked__baseline": 0.5948,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 71,
+   "num_judgments": 1065,
+   "tie_fraction": 0.4,
+   "jnd_used_median": 0.05
+  },
+  "headline/divergence_horizon_s": {
+   "strength": {
+    "anticipation_guided__baseline": -0.0497,
+    "baseline__baseline": -0.5262,
+    "detection_text__baseline": 0.0973,
+    "event_text__baseline": 0.2384,
+    "interaction_chunked__baseline": 0.2557,
+    "sg_chunked__baseline": -0.0155
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     -0.2503,
+     0.1364
+    ],
+    "baseline__baseline": [
+     -0.78,
+     -0.3214
+    ],
+    "detection_text__baseline": [
+     -0.0912,
+     0.2818
+    ],
+    "event_text__baseline": [
+     0.0392,
+     0.4285
+    ],
+    "interaction_chunked__baseline": [
+     0.0525,
+     0.4742
+    ],
+    "sg_chunked__baseline": [
+     -0.2389,
+     0.1913
+    ]
+   },
+   "ranking": [
+    "interaction_chunked__baseline",
+    "event_text__baseline",
+    "detection_text__baseline",
+    "sg_chunked__baseline",
+    "anticipation_guided__baseline",
+    "baseline__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.6169,
+     "detection_text__baseline": 0.4633,
+     "event_text__baseline": 0.4285,
+     "interaction_chunked__baseline": 0.4242,
+     "sg_chunked__baseline": 0.4915
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.3831,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.349,
+     "event_text__baseline": 0.3177,
+     "interaction_chunked__baseline": 0.3139,
+     "sg_chunked__baseline": 0.375
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.5367,
+     "baseline__baseline": 0.651,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.4648,
+     "interaction_chunked__baseline": 0.4605,
+     "sg_chunked__baseline": 0.5282
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.5715,
+     "baseline__baseline": 0.6823,
+     "detection_text__baseline": 0.5352,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.4957,
+     "sg_chunked__baseline": 0.5631
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5758,
+     "baseline__baseline": 0.6861,
+     "detection_text__baseline": 0.5395,
+     "event_text__baseline": 0.5043,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.5674
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5085,
+     "baseline__baseline": 0.625,
+     "detection_text__baseline": 0.4718,
+     "event_text__baseline": 0.4369,
+     "interaction_chunked__baseline": 0.4326,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 99,
+   "num_judgments": 1485,
+   "tie_fraction": 0.2916,
+   "jnd_used_median": 0.01
+  },
+  "headline/fidelity": {
+   "strength": {
+    "anticipation_guided__baseline": 0.0223,
+    "baseline__baseline": -0.4374,
+    "detection_text__baseline": 0.1606,
+    "event_text__baseline": 0.1463,
+    "interaction_chunked__baseline": 0.0577,
+    "sg_chunked__baseline": 0.0506
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     -0.1331,
+     0.16
+    ],
+    "baseline__baseline": [
+     -0.7141,
+     -0.2403
+    ],
+    "detection_text__baseline": [
+     0.0154,
+     0.3068
+    ],
+    "event_text__baseline": [
+     -0.0158,
+     0.3053
+    ],
+    "interaction_chunked__baseline": [
+     -0.0938,
+     0.247
+    ],
+    "sg_chunked__baseline": [
+     -0.0895,
+     0.2373
+    ]
+   },
+   "ranking": [
+    "detection_text__baseline",
+    "event_text__baseline",
+    "interaction_chunked__baseline",
+    "sg_chunked__baseline",
+    "anticipation_guided__baseline",
+    "baseline__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.6129,
+     "detection_text__baseline": 0.4655,
+     "event_text__baseline": 0.469,
+     "interaction_chunked__baseline": 0.4912,
+     "sg_chunked__baseline": 0.4929
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.3871,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.3548,
+     "event_text__baseline": 0.3581,
+     "interaction_chunked__baseline": 0.3787,
+     "sg_chunked__baseline": 0.3804
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.5345,
+     "baseline__baseline": 0.6452,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.5036,
+     "interaction_chunked__baseline": 0.5257,
+     "sg_chunked__baseline": 0.5275
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.531,
+     "baseline__baseline": 0.6419,
+     "detection_text__baseline": 0.4964,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.5222,
+     "sg_chunked__baseline": 0.5239
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5088,
+     "baseline__baseline": 0.6213,
+     "detection_text__baseline": 0.4743,
+     "event_text__baseline": 0.4778,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.5018
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5071,
+     "baseline__baseline": 0.6196,
+     "detection_text__baseline": 0.4725,
+     "event_text__baseline": 0.4761,
+     "interaction_chunked__baseline": 0.4982,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 95,
+   "num_judgments": 1425,
+   "tie_fraction": 0.5361,
+   "jnd_used_median": 0.05
+  },
+  "headline/plausibility": {
+   "strength": {
+    "anticipation_guided__baseline": 0.1253,
+    "baseline__baseline": -0.0577,
+    "detection_text__baseline": 0.027,
+    "event_text__baseline": 0.0225,
+    "interaction_chunked__baseline": -0.2917,
+    "sg_chunked__baseline": 0.1746
+   },
+   "strength_ci95": {
+    "anticipation_guided__baseline": [
+     -0.1183,
+     0.3925
+    ],
+    "baseline__baseline": [
+     -0.3074,
+     0.188
+    ],
+    "detection_text__baseline": [
+     -0.1518,
+     0.243
+    ],
+    "event_text__baseline": [
+     -0.2844,
+     0.2669
+    ],
+    "interaction_chunked__baseline": [
+     -0.5501,
+     -0.0478
+    ],
+    "sg_chunked__baseline": [
+     -0.0305,
+     0.3801
+    ]
+   },
+   "ranking": [
+    "sg_chunked__baseline",
+    "anticipation_guided__baseline",
+    "detection_text__baseline",
+    "event_text__baseline",
+    "baseline__baseline",
+    "interaction_chunked__baseline"
+   ],
+   "win_prob": {
+    "anticipation_guided__baseline": {
+     "anticipation_guided__baseline": null,
+     "baseline__baseline": 0.5456,
+     "detection_text__baseline": 0.5245,
+     "event_text__baseline": 0.5257,
+     "interaction_chunked__baseline": 0.6027,
+     "sg_chunked__baseline": 0.4877
+    },
+    "baseline__baseline": {
+     "anticipation_guided__baseline": 0.4544,
+     "baseline__baseline": null,
+     "detection_text__baseline": 0.4788,
+     "event_text__baseline": 0.4799,
+     "interaction_chunked__baseline": 0.5582,
+     "sg_chunked__baseline": 0.4422
+    },
+    "detection_text__baseline": {
+     "anticipation_guided__baseline": 0.4755,
+     "baseline__baseline": 0.5212,
+     "detection_text__baseline": null,
+     "event_text__baseline": 0.5011,
+     "interaction_chunked__baseline": 0.579,
+     "sg_chunked__baseline": 0.4632
+    },
+    "event_text__baseline": {
+     "anticipation_guided__baseline": 0.4743,
+     "baseline__baseline": 0.5201,
+     "detection_text__baseline": 0.4989,
+     "event_text__baseline": null,
+     "interaction_chunked__baseline": 0.5779,
+     "sg_chunked__baseline": 0.4621
+    },
+    "interaction_chunked__baseline": {
+     "anticipation_guided__baseline": 0.3973,
+     "baseline__baseline": 0.4418,
+     "detection_text__baseline": 0.421,
+     "event_text__baseline": 0.4221,
+     "interaction_chunked__baseline": null,
+     "sg_chunked__baseline": 0.3855
+    },
+    "sg_chunked__baseline": {
+     "anticipation_guided__baseline": 0.5123,
+     "baseline__baseline": 0.5578,
+     "detection_text__baseline": 0.5368,
+     "event_text__baseline": 0.5379,
+     "interaction_chunked__baseline": 0.6145,
+     "sg_chunked__baseline": null
+    }
+   },
+   "num_segments": 75,
+   "num_judgments": 1125,
+   "tie_fraction": 0.272,
+   "jnd_used_median": 0.05
+  }
+ }
+}

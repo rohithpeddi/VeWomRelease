@@ -1,0 +1,148 @@
+{
+  "video_id": "ood_captaincook_54",
+  "segment_id": 0,
+  "dataset": "captaincook",
+  "horizon": "early",
+  "mode": "model_tools",
+  "vlm_model": "qwen25_vl_7b",
+  "mishap": {
+    "will_fail": true,
+    "mishap_type": "spill",
+    "mishap_description": "The pot is over-tilted while pouring; hot water will overshoot the bowl and spill onto the counter.",
+    "confidence": 0.71
+  },
+  "event_prediction": {
+    "event": "The person will pour water from the pot, missing the bowl and spilling onto the counter.",
+    "time_horizon": "after PNR",
+    "confidence": 0.6
+  },
+  "interaction_anticipation": {
+    "fps": 3.0,
+    "n_frames": 3,
+    "frames": [
+      {
+        "frame_index": 0,
+        "timestamp_sec": 0.333,
+        "verb": "pour",
+        "primary_object": "water",
+        "tool_object": "pot",
+        "destination": "bowl",
+        "state_change_type": "transfer/pour",
+        "final_state": "water flowing from pot toward bowl",
+        "confidence": 0.65
+      },
+      {
+        "frame_index": 1,
+        "timestamp_sec": 0.667,
+        "verb": "pour",
+        "primary_object": "water",
+        "tool_object": "pot",
+        "destination": "counter",
+        "state_change_type": "transfer/spill",
+        "final_state": "water stream overshoots bowl, hits counter",
+        "confidence": 0.58
+      },
+      {
+        "frame_index": 2,
+        "timestamp_sec": 1.0,
+        "verb": "spill",
+        "primary_object": "water",
+        "tool_object": "pot",
+        "destination": "counter",
+        "state_change_type": "transfer/spill",
+        "final_state": "water spilled across the counter surface",
+        "confidence": 0.62
+      }
+    ],
+    "verb": "pour",
+    "primary_object": "water",
+    "tool_object": "pot",
+    "destination": "bowl",
+    "state_change_type": "transfer/pour",
+    "final_state": "water flowing from pot toward bowl",
+    "confidence": 0.62
+  },
+  "scene_graph_anticipation": {
+    "fps": 3.0,
+    "n_frames": 3,
+    "frames": [
+      {
+        "frame_index": 0,
+        "timestamp_sec": 0.333,
+        "nodes": [
+          {"id": "o1", "label": "pot", "bbox": [210, 120, 90, 80]},
+          {"id": "o2", "label": "bowl", "bbox": [330, 240, 110, 70]},
+          {"id": "o3", "label": "counter", "bbox": [0, 300, 640, 180]},
+          {"id": "o4", "label": "water", "bbox": [260, 180, 40, 80]}
+        ],
+        "edges": [
+          {"subject": "o4", "predicate": "pouring_from", "object": "o1"},
+          {"subject": "o4", "predicate": "above", "object": "o2"}
+        ],
+        "edge_deltas": [
+          {"change": "added", "subject": "o4", "predicate": "pouring_from", "object": "o1"}
+        ],
+        "confidence": 0.6
+      },
+      {
+        "frame_index": 1,
+        "timestamp_sec": 0.667,
+        "nodes": [
+          {"id": "o1", "label": "pot", "bbox": [200, 110, 90, 80]},
+          {"id": "o2", "label": "bowl", "bbox": [330, 240, 110, 70]},
+          {"id": "o3", "label": "counter", "bbox": [0, 300, 640, 180]},
+          {"id": "o4", "label": "water", "bbox": [260, 200, 60, 120]}
+        ],
+        "edges": [
+          {"subject": "o4", "predicate": "pouring_from", "object": "o1"},
+          {"subject": "o4", "predicate": "missing", "object": "o2"},
+          {"subject": "o4", "predicate": "approaching", "object": "o3"}
+        ],
+        "edge_deltas": [
+          {"change": "changed", "subject": "o4", "predicate": "missing", "object": "o2"},
+          {"change": "added", "subject": "o4", "predicate": "approaching", "object": "o3"}
+        ],
+        "confidence": 0.5
+      },
+      {
+        "frame_index": 2,
+        "timestamp_sec": 1.0,
+        "nodes": [
+          {"id": "o1", "label": "pot", "bbox": [195, 105, 90, 80]},
+          {"id": "o2", "label": "bowl", "bbox": [330, 240, 110, 70]},
+          {"id": "o3", "label": "counter", "bbox": [0, 300, 640, 180]},
+          {"id": "o4", "label": "water", "bbox": [260, 240, 80, 140]}
+        ],
+        "edges": [
+          {"subject": "o4", "predicate": "pouring_from", "object": "o1"},
+          {"subject": "o4", "predicate": "lands_on", "object": "o3"}
+        ],
+        "edge_deltas": [
+          {"change": "removed", "subject": "o4", "predicate": "missing", "object": "o2"},
+          {"change": "changed", "subject": "o4", "predicate": "lands_on", "object": "o3"}
+        ],
+        "confidence": 0.5
+      }
+    ],
+    "nodes": [
+      {"id": "o1", "label": "pot", "bbox": [210, 120, 90, 80]},
+      {"id": "o2", "label": "bowl", "bbox": [330, 240, 110, 70]},
+      {"id": "o3", "label": "counter", "bbox": [0, 300, 640, 180]},
+      {"id": "o4", "label": "water", "bbox": [260, 180, 40, 80]}
+    ],
+    "edges": [
+      {"subject": "o4", "predicate": "pouring_from", "object": "o1"},
+      {"subject": "o4", "predicate": "above", "object": "o2"}
+    ],
+    "confidence": 0.5
+  },
+  "reasoning": "Global: kitchen pour task. Local: wrist over-rotated, stream off-target. Rule R2 (keep stream over container) violated -> spill imminent.",
+  "tools_used": ["point_tracker", "contact_detector", "motion_estimator"],
+  "stage_context": {
+    "physics_rules": [
+      {"rule_id": "R2", "description": "the poured stream must stay over the receiving container"}
+    ],
+    "scene_description": {"intended_action": "pour water into bowl"}
+  },
+  "raw_response": ""
+}

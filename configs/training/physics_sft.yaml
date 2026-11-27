@@ -1,0 +1,145 @@
+# =============================================================================
+# MLLM_FT_PHYSICS — Stage 1, anomaly-focused SFT (setup/MLLM_FT_PHYSICS.md §3, §4)
+# =============================================================================
+# The contract (parser, matcher, reward, budgets) is `configs/training/physics_contract.yaml`
+# and is NOT duplicated here.  Arms differ only in the keys under `arms:`; everything an arm
+# does not override is the base recipe, so two arms cannot silently differ in anything else.
+# =============================================================================
+version: physics_sft_v1
+contract: configs/training/physics_contract.yaml
+
+base_model:
+  key: qwen38_27b                       # configs/all_models/perception.yaml
+  serving_key: qwen38_27b_physics       # the fine-tuned checkpoint is served under this key
+  vit: frozen
+  patch_merger: train                   # trained in SFT, then FROZEN and BAKED IN before any RL
+  lora:
+    r: 64
+    alpha: 128
+    dropout: 0.05
+    target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+    modules_to_save: []                 # the merger is trained directly, not as a LoRA adapter
+
+prompt:
+  system_file: configs/prompts/physics/system.yaml
+  schema_file: configs/prompts/physics/schemas.yaml
+  # NEVER in the prompt: generator, caption, scene id, split (§3).
+  forbidden_fields: [generator, caption, scene_id, split, has_glitches, glitch_severity]
+
+data:
+  rows: OUTPUTS/PhysionFT/mixture/{split}.jsonl     # written by scripts/physion/build_mixture.py
+  labels: OUTPUTS/PhysionFT/labels/physion_labels.jsonl
+  splits: OUTPUTS/PhysionFT/splits/splits.json
+  video_root: $SCRATCH/DATASETS/Physion-Eval/videos
+  frame_cache: $SCRATCH/PhysionFT/frames
+
+# §4.2 mixture — share of TOKENS, not of rows.  build_mixture.py solves for row counts that hit
+# these shares under the measured per-row token cost and reports the residual.
+mixture:
+  slices:
+    physion_ab:
+      share: 0.34
+      tier: A
+      repeats: 1
+      schemas: {salient_one: 0.16, region_one: 0.10, verify_window_positive: 0.08}
+    physion_c:
+      share: 0.06
+      tier: C
+      repeats: 1
+      ablated: true                     # "- tier C" ablation (§6.6)
+      schemas: {verdict: 0.06}
+    physion_n:
+      share: 0.06
+      tier: N
+      repeats: 3
+      row_weight: 0.5                   # weak negative — a stated exception (§2.4)
+      schemas: {anomaly_list_empty: 0.06}
+    physion_siblings:
+      share: 0.12
+      tier: K
+      repeats: 1
+      schemas: {contrast: 0.08, pairwise: 0.04}
+    audited_train:
+      share: 0.16
+      tier: X
+      repeats: 6
+      schemas: {full_audit: 0.07, anomaly_list: 0.02, verify_window_mixed: 0.03,
+                salient_one: 0.02, context_probe: 0.02}
+    human_verified_clean:
+      share: 0.08
+      tier: X0
+      repeats: 1
+      schemas: {full_audit_empty: 0.04, anomaly_list_empty: 0.02,
+                verify_window_negative: 0.02}
+    real_plausible:
+      share: 0.10
+      tier: R+
+      repeats: 1
+      schemas: {context_probe: 0.06, verify_window_negative: 0.02, contrast_injected: 0.02}
+    injected_edit_positive:
+      share: 0.02
+      tier: R+
+      repeats: 1
+      flagged: true                     # reported separately, never pooled with Physion numbers
+      schemas: {salient_one: 0.02}
+    provenance_seam:
+      share: 0.0                        # §E extension only
+      tier: E
+      repeats: 0
+      schemas: {}
+  dev_scene_rows: 0.0                   # development augmentation for §E only
+  share_tolerance: 0.02                 # build_mixture.py fails above this residual
+
+recipe:
+  epochs: 2
+  lr: 1.0e-4
+  schedule: cosine
+  warmup_ratio: 0.03
+  sequences_per_step: 64
+  precision: bf16
+  gradient_checkpointing: true
+  attn_implementation: flash_attention_2
+  think_loss_weight: 0.5
+  epoch2_reweighting:
+    enabled: true
+    source: out_of_fold                 # 2-fold out-of-fold error on `train` — never dev (§4.3)
+    folds: 2
+    max_weight: 2.0
+  seed: 20260919
+
+# §6.4 selection — IDENTICAL for every arm; annotation-dev, full clips, phase 0.
+selection:
+  split: annotation-dev
+  crop: false
+  phase: 0
+  criterion:
+    F1_strict: 0.45
+    recall_at_tau: 0.20
+    fp_score: 0.15
+    probe_shift: 0.20
+  # No explanation term: human-rated is too expensive per checkpoint, and the LLM judge tracks
+  # it without selecting on it (§6.4).
+
+# §4.4 experiments.  Every arm is selected by `selection` and evaluated ONCE on `test-both`.
+arms:
+  zero_shot:                            # E1 comparator — same prompt, same parser, no training
+    train: false
+  sft:                                  # E1 treatment
+    {}
+  sft_no_explanations:                  # E2
+    targets: {explanation: drop, rationale: free_text}
+  sft_no_discrimination:                # E3
+    mixture_overrides:
+      physion_siblings: {share: 0.0}
+      real_plausible: {schemas: {verify_window_negative: 0.10}}
+      audited_train: {schemas: {full_audit: 0.09, anomaly_list: 0.02,
+                                verify_window_mixed: 0.03, salient_one: 0.02}}
+  sft_loo_kling:                        # leave-one-generator-out (§2.5)
+    exclude_generators: [kling25]
+
+evaluation:
+  cells: [test-scene, test-both, test-combo]
+  secondary_cells: [test-gen]
+  challenge_set: OUTPUTS/PhysionFT/challenge/challenge.jsonl
+  reads_per_cell: 1                     # each test cell is read ONCE per reported checkpoint
+  read_log: OUTPUTS/PhysionFT/eval/test_reads.jsonl

@@ -1,0 +1,103 @@
+{
+  "_schema_version": 2,
+  "_measured": "2026-08-13",
+  "_diffusers_version": "0.39.0",
+  "exclude_key_substrings": [],
+  "rope_axis_split": null,
+  "temporal_latent_dim": 2,
+  "extra_transformer_attrs": [],
+  "measured": {
+    "transformer.num_hidden_layers": 64,
+    "transformer.num_attention_heads": 64,
+    "transformer.num_key_value_heads": 8,
+    "transformer.head_dim": 128,
+    "transformer.hidden_size": 5120,
+    "transformer.latent_patch_size": 2,
+    "transformer.patch_latent_dim": 192,
+    "transformer.latent_channel": 48,
+    "transformer.rope_theta": 5000000,
+    "transformer.rope_scaling": {
+      "mrope_interleaved": true,
+      "mrope_section": [
+        24,
+        20,
+        20
+      ],
+      "rope_type": "default"
+    },
+    "transformer.base_fps": 24,
+    "transformer.enable_fps_modulation": true,
+    "transformer.unified_3d_mrope_reset_spatial_ids": true,
+    "transformer.layer_count": 64,
+    "attn_processor_keys_sample": [
+      "layers.0.self_attn.processor",
+      "layers.1.self_attn.processor",
+      "layers.2.self_attn.processor",
+      "layers.3.self_attn.processor"
+    ],
+    "attn_processor_key_count": 64,
+    "processor_class": "Cosmos3AttnProcessor",
+    "processor_call_params": [
+      "attn",
+      "und_seq",
+      "gen_seq",
+      "rotary_emb"
+    ],
+    "processor_returns_tuple": true,
+    "attention_children": [
+      "to_q",
+      "to_k",
+      "to_v",
+      "to_out",
+      "norm_q",
+      "norm_k",
+      "add_q_proj",
+      "add_k_proj",
+      "add_v_proj",
+      "to_add_out",
+      "norm_added_q",
+      "norm_added_k"
+    ],
+    "attention.num_attention_heads": 64,
+    "attention.head_dim": 128,
+    "rope_class": "Cosmos3VLTextRotaryEmbedding",
+    "rope_tables": [
+      "inv_freq"
+    ],
+    "vae._class_name": "AutoencoderKLWan",
+    "vae.scale_factor_temporal": 4,
+    "vae.scale_factor_spatial": 16,
+    "vae.z_dim": 48,
+    "pipeline_call_params": [
+      "prompt",
+      "negative_prompt",
+      "image",
+      "video",
+      "condition_frame_indexes_vision",
+      "condition_video_keep",
+      "num_frames",
+      "height",
+      "width",
+      "fps",
+      "num_inference_steps",
+      "guidance_scale",
+      "enable_sound",
+      "generator",
+      "latents",
+      "sound_latents",
+      "action_latents",
+      "action",
+      "output_type",
+      "return_dict",
+      "use_system_prompt",
+      "callback_on_step_end",
+      "callback_on_step_end_tensor_inputs",
+      "add_resolution_template",
+      "add_duration_template",
+      "enable_safety_check"
+    ],
+    "callback_tensor_inputs": [
+      "latents"
+    ]
+  }
+}

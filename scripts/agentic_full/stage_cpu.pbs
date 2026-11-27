@@ -1,0 +1,97 @@
+#!/bin/bash
+#PBS -N agfull_stage
+#PBS -P <project_id>
+#PBS -q standard
+#PBS -l select=1:ncpus=32:mem=96gb
+#PBS -l walltime=10:00:00
+#PBS -r n
+#PBS -j oe
+#PBS -o /path/to/OUTPUTS/agentic_full/logs/stage_cpu.pbs.log
+# CPU-only staging for the full frozen-agenda run (no GPU, no model). Idempotent: rerun after a
+# timeout and it continues where it stopped. If the project cannot reach CPU-only nodes, add
+# :ngpus=1 to the select line, as ~/tmp/agentic5/audit_frames.pbs does.
+#
+#   1. calibration views: $RUN/cal/<ds>/{ceiling,floor_frozen} -> the Cosmos3 24 fps anchors (the
+#      r4.1 pilot's calibration), $RUN/calvids/<ds>/... -> the anchor mp4s
+#   2. instance_appearance (run_tools step 22) for every cache directory of the run that lacks it:
+#      originals, anchors, and every generated cell (the PP colour checks need it)
+#   3. the five cache-edited PP floors per dataset (scripts/build_artefact_floors.py)
+#   4. descriptions.json for every agenda stem
+#   5. audit of every input (scripts/agentic_full/audit_inputs.py)
+set -uo pipefail
+source "$HOME/CODE/agentic_snapshot9/VideoWorldModelsOOD/scripts/agentic_full/config.sh"
+activate_eval || exit 1
+cd "$CODE" || { echo "FATAL: no $CODE"; exit 1; }
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=""
+NP=${NCPUS:-32}
+mkdir -p "$RUN/logs" "$RUN/stage"
+echo "== stage start $(date -Is) on $(hostname) ncpus=$NP code=$CODE"
+[ -s "$RUN/tasks/agenda.tsv" ] || { echo "FATAL: run make_tasks.py first ($RUN/tasks/agenda.tsv missing)"; echo STAGE_CPU_FAILED; exit 1; }
+
+# -- 1. calibration views ---------------------------------------------------------------------
+for ds in oops captaincook; do
+    mkdir -p "$RUN/cal/$ds" "$RUN/calvids/$ds"
+    for role in ceiling floor_frozen; do
+        ln -sfn "$ANCHOR_CACHE/$role/$ds" "$RUN/cal/$ds/$role"
+        ln -sfn "$ANCHOR_VIDEOS/$role/$ds" "$RUN/calvids/$ds/$role"
+    done
+done
+echo "== 1 calibration views linked"
+
+# -- 2. instance_appearance, in chunks of 40 directories, NP processes ---------------------------
+# only the directories of stems this run scores (the generated roots also hold other segments)
+python - "$RUN" > "$RUN/stage/ia_jobs.txt" <<'EOF'
+import sys, re
+from pathlib import Path
+from evaluation.scoring import cache_io
+run = Path(sys.argv[1])
+keep = set()
+for f in (run / "inputs").glob("segments_agenda_*.txt"):
+    keep |= set(f.read_text().split())
+bases = {re.match(r"^(ood_[a-z]+_\d+_seg\d+)", s).group(1) for s in keep}
+roots = [l.rstrip("\n").split("\t") for l in open(run / "inputs" / "stage_ia.tsv") if l.strip() and not l.startswith("#")]
+chunk = []
+def flush(r, v):
+    global chunk
+    if chunk:
+        print(r, v, " ".join(chunk)); chunk = []
+for cache_root, video_root in roots:
+    cr = Path(cache_root)
+    if not cr.is_dir():
+        continue
+    for d in cache_io.discover_videos(cr):
+        if (cr / d / "instance_appearance.json").exists():
+            continue
+        if cache_io.stem_of(d) not in keep and cache_io.seg_base_of(d) not in bases:
+            continue
+        chunk.append(d)
+        if len(chunk) == 40:
+            flush(cache_root, video_root)
+    flush(cache_root, video_root)
+EOF
+echo "== 2 instance_appearance: $(wc -l < "$RUN/stage/ia_jobs.txt") chunks of <=40 dirs"
+ia_chunk () {   # <cache_root> <video_root> <ids...>
+    local cr=$1 vr=$2; shift 2
+    python -m evaluation.tools.instance_appearance --cache-root "$cr" --video-root "$vr" --video-ids "$@" 2>&1 \
+        | grep -v -E ": cached$" | tail -n 3
+}
+export -f ia_chunk
+xargs -P "$NP" -L 1 bash -c 'ia_chunk "$@"' _ < "$RUN/stage/ia_jobs.txt" > "$RUN/logs/stage_ia.log" 2>&1
+echo "== 2 done $(date -Is): $(grep -c -i -E 'error|traceback' "$RUN/logs/stage_ia.log") error lines in logs/stage_ia.log"
+
+# -- 3. PP floors (cache edits; links the ceiling video under each floor's name) ------------------
+for ds in oops captaincook; do
+    python scripts/build_artefact_floors.py --calibration-cache "$RUN/cal/$ds" \
+        --calibration-videos "$RUN/calvids/$ds" > "$RUN/logs/stage_floors_$ds.log" 2>&1
+    echo "== 3 floors $ds rc=$? $(tail -n 1 "$RUN/logs/stage_floors_$ds.log")"
+done
+
+# -- 4. descriptions ----------------------------------------------------------------------------
+python scripts/agentic_full/make_descriptions.py --code "$CODE" --out "$RUN/inputs/descriptions.json" \
+    "$RUN"/inputs/segments_agenda_*.txt
+
+# -- 5. audit -----------------------------------------------------------------------------------
+python scripts/agentic_full/audit_inputs.py --run "$RUN" --write-missing | tee "$RUN/stage/audit.txt"
+rc=${PIPESTATUS[0]}
+echo "== stage done $(date -Is)"
+[ "$rc" = 0 ] && echo STAGE_CPU_DONE || echo STAGE_CPU_DONE_WITH_GAPS

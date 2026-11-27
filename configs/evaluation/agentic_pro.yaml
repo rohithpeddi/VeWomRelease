@@ -1,0 +1,184 @@
+# Agentic PRO — the evaluator configuration (§10).
+#
+# EVERYTHING in this file is inside `evaluator_version`: editing any of it is a new evaluator
+# and a re-run. The execution CAPS are NOT here — they live in `agentic_pro_execution.yaml`
+# and enter the separate `execution_profile` hash (§9.3), because they decide WHICH failures
+# get examined and two runs with different caps are not the same measurement.
+#
+# Weights marked (placeholder) are §15 q2: they are fitted on the `dev` split by the human
+# study and frozen here before the `test` split is scored. Nothing measured on `test` may
+# change them (§13.1).
+version: agentic_pro_v1
+
+regions:
+  seam_s: 0.5                 # the first 0.5 s after the PNR on a generation: its own row (§3.1)
+  min_future_s: 1.0           # segments under this are listed, never averaged (r4.0 §5a.1)
+
+windows:                      # §4.1
+  window_s: 1.0
+  stride_s: 0.5
+  min_sampled_frames: 3
+  extent_tools: [object_tracker, contact_detector, spatial_relation]
+
+events:                       # §5.1
+  min_event_s: 1.0
+  boundary_move_windows: 1    # the MLLM may move a boundary by at most one window
+
+# §3.6 — per-rule calibration. `statistic` is the RAW quantity (computed with NO threshold),
+# `unit` is what it is measured in, `percentile` is the bank percentile that becomes the
+# threshold. A firing rate is a consequence of a threshold and can never set one.
+calibration:
+  n_bank: 8                   # §15 q8: held-out originals per segment
+  bootstrap:                  # fixed settings the bank statistics are collected at
+    frame_stride: 1
+    grid_frames: 8
+    crop_px: 224
+  rules:
+    appearance.identity_break:
+      statistic: lab_distance_to_first_appearance_luma_removed
+      unit: deltaE
+      percentile: 95
+      aggregate: per_track_max
+    artefact.colour_instability:
+      statistic: per_step_deltaE
+      unit: deltaE
+      percentile: 95
+      aggregate: per_step
+      per_tier: true
+    artefact.shape_instability:
+      statistic: per_step_log_area_and_aspect_ratio
+      unit: nats
+      percentile: 95
+      aggregate: per_step
+      per_tier: true
+    flow.local_incoherence:
+      statistic: in_mask_flow_magnitude_over_box_displacement
+      unit: ratio
+      percentile: 95
+      aggregate: per_step
+    contact.stationary_gap:
+      statistic: vertical_gap_to_support_over_box_height
+      unit: ratio
+      percentile: 90
+      aggregate: per_step
+    contact.onset_without_motion_change:
+      statistic: patient_speed_change_over_cause_speed
+      unit: ratio
+      percentile: 10
+      direction: low_fires       # a LOW value fires this rule
+      aggregate: per_onset
+    motion.vertical_accel_sign:
+      statistic: sustained_upward_acceleration_camera_compensated
+      unit: frame_heights_per_s2
+      percentile: 95
+      aggregate: per_step
+      min_steps: 3
+    motion.speed_discontinuity:
+      statistic: abs_delta_v_over_max_v_stride_scaled
+      unit: ratio
+      percentile: 95
+      aggregate: per_step
+    shape.rigid_tier_change:
+      # a rigid object's aspect change while its depth is stable: a rotation moves both, so what
+      # is left is a deformation of something that should not deform
+      statistic: log_aspect_change_at_stable_depth
+      unit: nats
+      percentile: 95
+      aggregate: per_step
+    size.constancy_break:
+      # the projected-area change depth does NOT explain (area scales as 1/depth^2)
+      statistic: log_area_change_residual_after_depth
+      unit: nats
+      percentile: 95
+      aggregate: per_step
+    depth.overlap_order_conflict:
+      statistic: depth_median_gap_in_overlap
+      unit: normalised_depth
+      percentile: 95
+      aggregate: per_step
+    pose.limb_length_break:
+      statistic: limb_length_change_over_depth_explained_change
+      unit: ratio
+      percentile: 95
+      aggregate: per_step
+    causal.latency:
+      statistic: link_latency_per_mechanism_family
+      unit: s
+      percentile: 95
+      aggregate: per_link
+
+# fixed rule parameters (NOT calibrated: they are definitions, not thresholds on a distribution)
+rule_params:
+  moving_speed: 0.01           # frame diagonals per second below which a track is "stationary"
+  impulse_speed: 0.02          # the cause must carry at least this speed into a contact
+  latency_max_s: 0.5
+  grasp_px: 24
+  kp_conf: 0.3
+  depth_conf: 0.3
+  mass_ratio_exempt: 6.0       # patient/cause area ratio above which no_response does not apply
+  persist_frames: 3
+  max_stride: 4
+  contact_onset_tolerance_s: 0.15
+  overlap_iou_min: 0.3
+  border_margin: 0.02
+  warm_up_frames: 3
+  min_track_frames: 3
+  max_tracks: 40
+
+noise:                        # §3.6 / §6.5: a channel that fires on real footage is not scored
+  max_bank_rate: 0.05         # median bank rate above this -> category `unreliable` on this segment
+plausibility:
+  max_bank_implausible: 0.1   # per rubric family
+
+grounding:                    # §0.3 rule 8 / §3.4
+  track_iou_min: 0.3
+  provisional_merge_iou: 0.5
+  max_reask: 1                # one re-ask; a second failure is `ungrounded`
+
+confirmation:                 # §3.5
+  agree_on: mechanism_family  # both looks must name the same mechanism family on the same entity
+
+comparison:                   # §7.1
+  d_match: 0.3
+  d_sub: 0.7
+  d_unmatched: 0.8
+  class_credit: 0.5
+  max_time_gap_windows: 2
+  onset_tolerance_s: 0.25
+  weights: {verb: 0.35, primary: 0.3, destination: 0.15, state: 0.1, time: 0.15, occurrence: 0.1}
+  event_membership_jaccard_min: 0.5
+  tempo_max_ratio: 3.0
+  single_window_weight: 0.5
+
+verdict:                      # §7.4 — unchanged from `semantic_rules_v3`
+  min_sources: 2
+  majority: 0.6
+
+scores:                       # §8
+  rho_min: 0.25               # floor on the original's interaction density (spans per window)
+  n_event_scale: 2.0
+  w_e: 0.3                    # weight of `event_breaking` inside `anomaly_quality`
+  # (placeholder) per-category weights; C8 at half its share until promoted (§15 q5)
+  w_c: {C1: 0.15, C2: 0.1, C3: 0.15, C4: 0.2, C5: 0.1, C6: 0.13, C7: 0.12, C8: 0.05}
+  # (placeholder) the rate at which a category's excess saturates its share
+  rate_scale: {C1: 0.05, C2: 0.1, C3: 0.05, C4: 0.05, C5: 0.03, C6: 0.05, C7: 0.05, C8: 0.05}
+  semantic_fidelity_weights:
+    interaction_f1: 0.35
+    outcome_agreement: 0.35
+    event_f1: 0.15
+    causal_f1: 0.15
+  # §13.1: which categories are SCORED at all. Frozen from the `dev` split; a category that
+  # fails its release gate on `test` is stamped `unvalidated`, and this list is NOT edited.
+  #
+  # C8 is DELIBERATELY ABSENT (§15 q5, decided): it is an open free-text class with no fixed
+  # definition, so it has no reference-agreement number and scoring it at half weight would reward a
+  # taxonomy that is never extended — every unfamiliar rendering artefact lands there and costs
+  # the generator the same as a measured defect. C8 keeps its annotations, its own reported row
+  # and the §12 proposals queue; a C8 mechanism recurring across >= 3 source videos and >= 2
+  # generators is reviewed for promotion into C1-C7, and promotion is what makes it scorable.
+  category_eligibility: [C1, C2, C3, C4, C5, C6, C7]
+  min_coverage_tabulated: 0.6  # a cell under this is not tabulated (§13.3)
+
+aggregate:
+  bootstrap_resamples: 2000
+  bootstrap_unit: source_video

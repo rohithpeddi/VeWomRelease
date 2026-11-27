@@ -1,0 +1,125 @@
+# 2026-10-11 comparability protocol: SFT-LoRA = ONE epoch on every backbone (the 27B and Muse LoRA
+# arms ran one; the 8B test_mini curve was flat after ~0.7 epoch).  Same recipe as v4_lora otherwise.
+# v4 = v3 + the verdict answer starts with {"anomalous": true|false} (binary decision first;
+# with severity first, greedy decoding collapsed to 'severity 0' on every clip in v2/v3).
+# v4_lora and v4_full share EVERYTHING except `recipe.mode` and the learning rate.
+# v3 = v2 + contrast/pairwise clip ORDER randomised per pair (v2 always put the glitched clip
+# at B, so it learned 'answer B' and scored at chance on the A/B-randomised test).
+# =============================================================================
+# v2 of physics_sft_qwen3vl8b.yaml (2026-09-27, after the first run):
+#   * verdict rows are CROP-EXEMPT (v1 cropped them, which relabelled every glitched verdict
+#     row as "severity 0 / clean" -- v1's detection is not usable)
+#   * every clip answers the verdict question, glitched AND clean (`verdict_clean` slice),
+#     so detection is learnable in both directions
+#   * the test set is evaluated inside the training loop (`evaluation:` below): step 0 is the
+#     zero-shot base model (LoRA B = 0, merger untouched), then every `every_steps`.
+#     The reported checkpoint is the LAST one, never the best-on-test one.
+# =============================================================================
+# =============================================================================
+# Physion post-training of Qwen3-VL-8B-Instruct — captioning + anomaly detection
+# =============================================================================
+# A variant of configs/training/physics_sft.yaml (the Qwen3.8-27B design, setup/MLLM_FT_PHYSICS.md)
+# for the run requested 2026-09-27: the 8B VL model, two tasks, 16 GPUs (gpu-node + gpu-node).
+#
+# What differs from the design, and why:
+#   * base model  qwen3vl_8b instead of qwen38_27b (the weights on hand).
+#   * captioning  a new SFT-only task; target = the Physion caption, which never enters a prompt.
+#   * mixture     ONLY Physion-derived slices.  The audited sets (§2.3), real plausible footage
+#                 (§2.4) and injected edits do not exist yet — they need human annotation — so
+#                 their shares are 0 here, not silently renormalised.  This run therefore cannot
+#                 support claims 3-4 of §0 (explanation grounding, discrimination); it trains
+#                 detection/localisation on PARTIAL labels plus captioning.
+#   * attention   sdpa: the env with transformers>=5 + peft (vewom_cosmos) has no flash-attn.
+# Everything else (contract, parser, prompt, splits, Hailuo untouched) is the design's.
+# =============================================================================
+version: physics_sft_qwen3vl8b_v4_lora_e1
+contract: configs/training/physics_contract.yaml
+
+base_model:
+  key: qwen3vl_8b
+  path: /path/to/weights/qwen3vl_8b
+  vit: frozen
+  patch_merger: train
+  lora:
+    r: 64
+    alpha: 128
+    dropout: 0.05
+    # Qwen3-VL's LANGUAGE model projections.  The vision blocks name theirs qkv / proj /
+    # linear_fc1 / linear_fc2, so this list never reaches the ViT.
+    target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+prompt:
+  system_file: configs/prompts/physics/system.yaml
+  schema_file: configs/prompts/physics/schemas.yaml
+  forbidden_fields: [generator, caption, scene_id, split, has_glitches, glitch_severity]
+
+video:
+  max_pixels: 114688            # 448 x 256 per frame (§2.7)
+  fps_cap: 8                    # f_s = min(8, floor(64 / duration))
+  frame_budget: 64
+
+mixture:
+  slices:
+    captioning:
+      share: 0.33
+      tier: CAP
+      repeats: 1
+      schemas: {caption: 0.33}
+    physion_ab:
+      share: 0.33
+      tier: A
+      repeats: 1
+      schemas: {salient_one: 0.15, region_one: 0.09, verify_window_positive: 0.09}
+    physion_c:
+      share: 0.07
+      tier: C
+      repeats: 1
+      schemas: {verdict: 0.07}            # every glitched clip, full clip
+    verdict_clean:
+      share: 0.05
+      tier: N
+      repeats: 4                           # 9 % of clips are clean; oversampled for detection
+      row_weight: 1.0                      # a human "No Issue" is exactly a clip-level verdict
+      schemas: {verdict: 0.05}
+    physion_n:
+      share: 0.06
+      tier: N
+      repeats: 3
+      row_weight: 0.5
+      schemas: {anomaly_list_empty: 0.06}
+    physion_siblings:
+      share: 0.16
+      tier: K
+      repeats: 1
+      schemas: {contrast: 0.10, pairwise: 0.06}
+    audited_train: {share: 0.0, tier: X, repeats: 6, schemas: {}}
+    human_verified_clean: {share: 0.0, tier: X0, repeats: 1, schemas: {}}
+    real_plausible: {share: 0.0, tier: R+, repeats: 1, schemas: {}}
+    injected_edit_positive: {share: 0.0, tier: R+, repeats: 1, schemas: {}}
+  share_tolerance: 0.03
+
+recipe:
+  epochs: 1                     # 2026-10-11: the cross-backbone protocol (see the header)
+  lr: 1.0e-4
+  schedule: cosine
+  warmup_ratio: 0.03
+  sequences_per_step: 64        # 16 GPUs x micro-batch 1 x accumulation 4
+  micro_batch: 1
+  precision: bf16
+  gradient_checkpointing: true
+  attn_implementation: sdpa
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  save_every_steps: 50          # the allocations expire; every checkpoint is resumable
+  log_every_steps: 5
+  num_workers: 6
+  seed: 20260927
+
+evaluation:
+  rows: /path/to/OUTPUTS/PhysionFT/eval/test_mini.jsonl
+  every_steps: 50
+  at_start: false         # base already measured under this prompt (full test + v2 step 0)
+  at_end: true
+
+arms:
+  sft: {}

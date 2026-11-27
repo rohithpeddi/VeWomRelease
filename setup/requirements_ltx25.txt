@@ -1,0 +1,97 @@
+# =================================================================
+# LTX-2.5 — vewom_ltx25 Environment
+# =================================================================
+# Video pipeline for Lightricks/LTX-2.5 (22B audio-video DiT, split
+# component pack, Gemma-4-12B text encoder bundled in-repo). Separate
+# from vewom_ltx (LTX-2.3): 2.5 needs an UPDATED ltx-pipelines whose
+# API changed (ModelPaths.from_split), and the 2.3 env must stay
+# frozen for paper-run reproducibility.
+#
+# ┌─────────────────────────────────────────────────────────────────┐
+# │ Install order (login node, proxy exported):                    │
+# │                                                                 │
+# │  1. conda create -n vewom_ltx25 python=3.12 pip -y             │
+# │  2. conda activate vewom_ltx25                                  │
+# │  3. conda install -c conda-forge ffmpeg=6.1 libsndfile \       │
+# │         openimageio -y                                          │
+# │  4. pip install torch==2.8.0 torchvision==0.23.0 \             │
+# │         torchaudio==2.8.0 \                                     │
+# │         --index-url https://download.pytorch.org/whl/cu129     │
+# │       ^ LTX-2.5 wants torch~=2.7 / CUDA>12.7 — same build the  │
+# │         2.3 env validated.                                      │
+# │  5. pip install -r setup/requirements_ltx25.txt                 │
+# │  6. PINNED LTX-2 source @ fd4ded7f (the exact commit the       │
+# │       ltx25 wrappers' contract was verified against; tarball    │
+# │       because Cluster LOGIN NODES HAVE NO git):                  │
+# │       LTX25_SHA=fd4ded7f2d88d3da713abcdd4ad41ecc4a9314ca        │
+# │       curl -L https://github.com/Lightricks/LTX-2/archive/\    │
+# │           ${LTX25_SHA}.tar.gz | tar xz -C ~/CODE/               │
+# │       mv ~/CODE/LTX-2-${LTX25_SHA} ~/CODE/LTX-2-v25             │
+# │       pip install -e ~/CODE/LTX-2-v25/packages/ltx-core         │
+# │       pip install -e ~/CODE/LTX-2-v25/packages/ltx-pipelines    │
+# │       (separate dir — vewom_ltx's 2.3 checkout is untouched)    │
+# │  7. Run scripts/inspect_ltx25_api.py (login node, CPU) and      │
+# │       review its output BEFORE any GPU run — the ltx25 wrappers │
+# │       are written against the introspected 2.5 API.             │
+# │  8. Verify block (bottom of this header).                       │
+# └─────────────────────────────────────────────────────────────────┘
+#
+# Key constraints:
+#   - Lightricks/LTX-2.5 is GATED (LTX-2 Community License, contact
+#     agreement): accept on the HF page, then export HF_TOKEN before
+#     the weights download.
+#   - Dev transformer checkpoint is the experiment standard
+#     (distilled/comfy/NVFP4 variants deliberately not downloaded).
+#   - transformers >=5.8,<5.15 REQUIRED by ltx-core for the Gemma-4
+#     encoder (verified vs upstream pyproject @ fd4ded7f) — this env
+#     is its own dependency island, do not reuse the 2.3 pins.
+#   - torch~=2.7 upstream ADMITS 2.8.0 (PEP 440 minor-level
+#     compatible release) — the cu129 build below is in-range.
+#   - Pipeline __call__ returns a TRIPLE (video, audio, tiling) —
+#     the ltx25 wrappers are written against that contract; run
+#     scripts/inspect_ltx25_api.py --strict after install.
+#
+# Verify AFTER step 6:
+#   python -c "import torch; print(torch.__version__, torch.version.cuda)"
+#   python -c "import ltx_core, ltx_pipelines; print('ltx OK')"
+#   python -c "from ltx_pipelines.utils.model_paths import ModelPaths; print('ModelPaths OK')"
+#   python -c "from ltx_pipelines.utils.args import ImageConditioningInput; print('cond OK')"
+# =================================================================
+
+# --- HuggingFace Core ----------------------------------------------
+# transformers: ltx-core (2.5) REQUIRES >=5.8,<5.15 (Gemma-4 encoder;
+# 5.15+ is documented broken upstream, 5.14.1 verified). The 2.3-era
+# 4.55.2 pin is INCOMPATIBLE with LTX-2.5 — verified against the
+# upstream ltx-core pyproject at commit fd4ded7f.
+# Exact pin for reproducibility (ltx-core's own range is >=5.8,<5.15;
+# 5.14.1 is the release upstream documents as verified AND what
+# resolved on the cluster 2026-08-14 alongside ltx-pipelines==1.2.0
+# editable @ fd4ded7f, torch==2.8.0+cu129; strict contract gate PASS).
+transformers==5.14.1
+tokenizers>=0.21.0
+accelerate==1.12.0
+huggingface_hub[cli]>=0.30.2
+safetensors>=0.8.0rc0
+
+# --- LTX transitive deps ------------------------------------------
+einops>=0.8.1
+numpy>=1.26.0
+scipy>=1.14
+tqdm>=4.66.0
+av>=14.0.0
+Pillow>=11.1.0
+# openimageio comes from conda-forge (step 3), NOT pip
+
+# --- Diffusers (some ltx utilities import it) ---------------------
+diffusers==0.38.0
+
+# --- Utilities -----------------------------------------------------
+pyyaml==6.0.2
+pyparsing>=3.2.1
+packaging>=24.2
+opencv-python>=4.9.0.80
+imageio[ffmpeg]==2.37.3
+imageio-ffmpeg==0.5.1
+omegaconf>=2.3.0
+soundfile>=0.13.1
+psutil>=5.9.0

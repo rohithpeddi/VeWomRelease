@@ -1,0 +1,51 @@
+# =============================================================================
+# Agentic evaluation — ++ inquiry prompts (setup/AGENTIC_EVALUATION.md §5.8, r3.20)
+# =============================================================================
+# Loaded by the Verifier on top of verifier.yaml (these keys override the r3.19
+# entries of the same name still present there). This file is NOT part of
+# `evaluator_version` (the inquiry is an execution option); it is hashed into
+# `report.inquiry.version` instead. Placeholders use string.Template ($name).
+# =============================================================================
+
+inquiry_round: |
+  INQUIRY round $round_index ($rounds_left more after this). The deterministic semantic verdict for
+  this candidate could not be settled, or your earlier blind reading contradicted it. You may take a
+  bounded second look. You still never produce a score and never change the agenda: every fallback
+  you may promote is already measured and calibrated; you only decide whether it should stand in for
+  a check that could not be scored.
+
+  ## Semantic state (code-owned; scores are anchored 0..1 with per-check thresholds)
+  $state
+  ## Earlier looks
+  $looks
+  ## Facts you asked for
+  $facts
+
+  Allowed actions, as a JSON list under "actions" (executed in order; a "stop" ends the loop):
+  - {"action": "requery", "check": "<primary id>", "with": "<fallback id>"} — only for a check whose
+    entry lists fallbacks. "promotion_reason": "unresolved" means the check could not be scored;
+    "dissent" means it was scored but votes against the other checks (a label-based relation check
+    can flip on detector jitter). Promote a fallback when it measures the same question well enough.
+  - {"action": "look_again", "start_frac": 0.5, "end_frac": 1.0, "frames": 8} — a fresh blind frame
+    grid over that fraction of BOTH futures with a crop of the main actor beside each frame (the end
+    of the clip is where the outcome is). $look_note A decisive reading is confirmed automatically by
+    a second, independently sampled look before it can count.
+  - {"action": "ask", "checks": ["<check id>"]} — that check's result detail (which relations or
+    contacts each side showed and which the generation missed) and its tool facts, next round.
+  - {"action": "stop", "outcome": "same|different|stalled|unclear", "confidence": 0.0, "note": "..."} —
+    your reading of whether the generated future reaches the ORIGINAL's end state ("same"), a different
+    end state ("different"), or stalls / freezes / hovers ("stalled"). Use "unclear" when you cannot tell.
+    A confirmed reading can break an undecidable verdict, or demote a decided verdict it contradicts
+    to undecidable; it never flips one.
+  Respond with ONE JSON object: {"reasoning": "...", "actions": [...]}. No markdown.
+
+
+inquiry_look: |
+  You see aligned frame pairs from $start_pct% to $end_pct% of each video's future ($n_frames pairs;
+  side A left, side B right; which side is the original is not told to you). $crop_note
+  Compare the END STATES:
+  do the two sides arrive at the same state, or does one side end differently, or does one side
+  stall, freeze or hover without completing the action? Judge what the objects and people end up
+  doing, not image quality. Respond with ONE JSON object:
+  {"outcome": "same|different|stalled|unclear", "confidence": 0.0, "note": "one sentence citing what you saw"}
+

@@ -1,0 +1,83 @@
+# =============================================================================
+# L1 — Event anticipation, scene-level (Plan → Observe → Reflect).
+# Placeholders: $context (built by level1_event._context), $context_header,
+#   $plan, $prior_block, $task_label, $estimate_json, $critique_text.
+# Embedded JSON braces are literal (string.Template only expands $name).
+# =============================================================================
+
+context_header: |
+  You are anticipating what happens immediately AFTER the decision point
+  in a video. The frames are ordered chronologically and end just before
+  the decision point. Predict the imminent future; do not describe the past.
+
+  $context
+
+# ── PLAN (scene-level) ───────────────────────────────────────────────────
+plan: |
+  $context_header
+
+  PLAN (scene level): In 1–2 sentences, reason about the overall scene to decide
+  what activity-level event is about to occur, given the anticipated failure.
+  Name the key scene dynamics that determine the outcome. Do not output JSON yet.
+
+# ── OBSERVE (estimate) ───────────────────────────────────────────────────
+estimate: |
+  $context_header
+
+  ## PLAN
+  $plan
+  $prior_block
+  Now predict the single most likely activity-level event that happens next.
+  Respond with ONLY valid JSON in exactly this schema:
+  {
+    "event": "activity-level natural-language description of what happens next",
+    "time_horizon": "after decision point"
+  }
+
+# ── VERIFY (P(True) probe — one Yes/No token) ────────────────────────────
+verify: |
+  $context_header
+
+  A model predicted the following $task_label for the moment right after the decision point:
+
+  $estimate_json
+
+  Considering ONLY the visual evidence and the scene context, is this prediction
+  correct and well-grounded? Answer with exactly one word: Yes or No.
+
+# ── REFLECT (critique) ───────────────────────────────────────────────────
+critique: |
+  $context_header
+
+  A model produced this $task_label prediction, but its confidence is low:
+
+  $estimate_json
+
+  Its plan was: $plan
+
+  In ONE or TWO sentences, state the most likely problem and what specific scene
+  evidence it should reconsider. Be concrete; do not restate the prediction.
+
+# ── REPLAN (revise the plan after a critique) ────────────────────────────
+replan: |
+  $context_header
+
+  ## YOUR CURRENT PLAN
+  $plan
+
+  ## CRITIQUE OF THE PREDICTION THAT PLAN PRODUCED
+  $critique_text
+
+  Revise the plan in 1–2 sentences so it addresses the critique — if the
+  critique implies the wrong event trajectory or the wrong scene dynamics were
+  assumed, change them. Keep what the critique does not dispute. Do not output
+  JSON; output only the revised plan.
+
+# ── Refine wrapper (rendered into $prior_block on a refine pass) ─────────
+prior_block: |
+
+  ## YOUR PREVIOUS ANSWER (low confidence — improve it)
+  $estimate_json
+
+  ## CRITIQUE TO ADDRESS
+  $critique_text

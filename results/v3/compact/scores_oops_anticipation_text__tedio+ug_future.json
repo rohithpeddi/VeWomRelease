@@ -1,0 +1,254 @@
+{
+  "setting": "anticipation_text__tedio+ug_future",
+  "original_cache": "/path/to/OUTPUTS/VideoWorldOODCache/oops",
+  "generated_cache": "/path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+ug_future/1/oops",
+  "gen_fps": 16.0,
+  "comparison_mode": "future_only",
+  "skipped_inexact": 0,
+  "scoring_failures": 0,
+  "failed_stems": [],
+  "weights_file": "configs/evaluation/scoring_weights_v3_ablation.yaml",
+  "scorer_schema_version": "3.0",
+  "provenance": {
+    "scored_at_utc": "2026-07-28T05:11:52+00:00",
+    "git_sha": "2b85936608336002bcfae49a49a70e725842af17",
+    "git_dirty": true,
+    "weights_sha256": "04a257891e3c67e46e6a82ebd25f700ec9ac2152a31f927339e5b695fc6987b9"
+  },
+  "generation_protocol": {
+    "samples_per_stem": 1,
+    "selected_iteration": null
+  },
+  "aggregate": {
+    "num_videos": 236,
+    "mean_headlines": {
+      "plausibility": 0.7401072344230784,
+      "divergence_horizon_s": 0.7415042372881356,
+      "fidelity": 0.631383183112964,
+      "composite": 0.6827709708132688
+    },
+    "headline_n": {
+      "composite": 179,
+      "divergence_horizon_s": 236,
+      "fidelity": 179,
+      "plausibility": 231
+    },
+    "mean_axis_scores": {
+      "A": 0.8574024052813689,
+      "B": 0.8649293492372236,
+      "C": 0.701798232217067,
+      "D": 0.553857069671511,
+      "E": 0.2204561665908279,
+      "G": 0.6747122718007957,
+      "H_internal": 0.575241331057288,
+      "H_paired": 0.45591874405544636,
+      "I": 0.8263738399957132,
+      "J": 0.5922284854030548,
+      "K": 0.8910887282442401,
+      "L": 0.5990127771173192
+    },
+    "axis_n": {
+      "A": 236,
+      "B": 236,
+      "C": 111,
+      "D": 205,
+      "E": 180,
+      "G": 231,
+      "H_internal": 167,
+      "H_paired": 169,
+      "I": 163,
+      "J": 236,
+      "K": 148,
+      "L": 24
+    },
+    "mean_axis_coverage": {
+      "A": 1.0,
+      "B": 0.5499999999999998,
+      "C": 0.6349576271186441,
+      "D": 0.7980932203389831,
+      "E": 0.6024152542372883,
+      "F": 0.0,
+      "G": 0.8834745762711864,
+      "H_internal": 0.6771186440677965,
+      "H_paired": 0.7161016949152542,
+      "I": 0.5911016949152542,
+      "J": 1.0,
+      "K": 0.6271186440677966,
+      "L": 0.11059322033898304
+    },
+    "gated_axis_counts": {
+      "C": 125,
+      "D": 31,
+      "E": 41,
+      "I": 64,
+      "L": 31
+    },
+    "mean_metric_scores": {
+      "A": {
+        "quality_absolute": 0.7436234035735323,
+        "quality_retention": 0.9711814069892055
+      },
+      "B": {
+        "clip_horizon_auc": 0.8785698881323125,
+        "clip_trajectory_similarity": 0.8800063025729445,
+        "divergence_horizon": 0.8468370052343589
+      },
+      "C": {
+        "count_mae": 0.20510408321026122,
+        "geometric_agreement": 0.8562701270956571,
+        "instance_iou": 0.8565006540293928,
+        "object_presence_f1": 0.5314253385346347,
+        "size_3d_agreement": 0.6286168845190173,
+        "visibility_agreement": 0.7723465180403283
+      },
+      "D": {
+        "accel_mae": 0.3273576402618129,
+        "ade_2d": 0.6451944361121436,
+        "fde_2d": 0.508899801743975,
+        "flow_angular_error": 0.6349291816692241,
+        "flow_consistency": 0.502883869483597,
+        "flow_magnitude_ratio": 0.4294006988829084,
+        "global_motion_ratio": 0.6870876637997747,
+        "jerk_ratio": 0.39400280295331447,
+        "motion_profile_correlation": 0.5206726171031014,
+        "path_length_ratio": 0.46983677909258215,
+        "pose_fidelity": 0.5361802048995938,
+        "pose_oks": 0.29731235873403355,
+        "pose_pck": 0.3449388453473421,
+        "scene_flow_agreement": 0.6355853993420656,
+        "scene_flow_angular": 0.6698151241463077,
+        "scene_flow_epe": 0.42975499862003913,
+        "speed_mae": 0.43156864982905274,
+        "track_similarity": 0.7205584821428571
+      },
+      "E": {
+        "contact_duration_iou": 0.026838077606579486,
+        "contact_event_score": 0.06159067798461967,
+        "contact_f1": 0.1446407960199005,
+        "contact_precision": 0.3398622727272727,
+        "event_order_score": 0.8161048838313428,
+        "rcc8_frame_agreement": 0.8080505253744692,
+        "scene_graph_triple_f1": 0.2457530436932688
+      },
+      "G": {
+        "continuity_conservation": 0.5951922381433659,
+        "permanence_occlusion": 0.7669348644251198
+      },
+      "H_internal": {
+        "cng_transition_legality": 0.3466555800882423,
+        "rcc8_composition_consistency": 0.9824025567534301
+      },
+      "H_paired": {
+        "rcc8_trajectory_similarity": 0.45591874405544636
+      },
+      "I": {
+        "depth_ordering_concordance": 0.8292134831460676,
+        "topology_forecast_agreement": 0.7642178864092564,
+        "verdict_agreement": 0.8270299608373266
+      },
+      "J": {
+        "boundary_change": 0.4376651008550673,
+        "boundary_lpips": 0.5093403661991436,
+        "lpips_future": 0.6565828893027318,
+        "ssim_future": 0.5017239336151538,
+        "tlp_ratio": 0.6756002010611604
+      },
+      "K": {
+        "vjepa2_global_distance": 0.8916981079288431,
+        "vjepa2_horizon_auc": 0.8902082914148519,
+        "vjepa2_similarity": 0.8901746587173359
+      },
+      "L": {
+        "clip_adjacent_jump_match": 0.45225397782984866,
+        "clip_longrange_drift_match": 0.7005561061051745
+      }
+    },
+    "metric_n": {
+      "A": {
+        "quality_absolute": 236,
+        "quality_retention": 236
+      },
+      "B": {
+        "clip_horizon_auc": 236,
+        "clip_trajectory_similarity": 236,
+        "divergence_horizon": 236
+      },
+      "C": {
+        "count_mae": 235,
+        "geometric_agreement": 111,
+        "instance_iou": 109,
+        "object_presence_f1": 236,
+        "size_3d_agreement": 211,
+        "visibility_agreement": 204
+      },
+      "D": {
+        "accel_mae": 192,
+        "ade_2d": 204,
+        "fde_2d": 204,
+        "flow_angular_error": 209,
+        "flow_consistency": 211,
+        "flow_magnitude_ratio": 209,
+        "global_motion_ratio": 236,
+        "jerk_ratio": 192,
+        "motion_profile_correlation": 190,
+        "path_length_ratio": 192,
+        "pose_fidelity": 27,
+        "pose_oks": 27,
+        "pose_pck": 27,
+        "scene_flow_agreement": 211,
+        "scene_flow_angular": 209,
+        "scene_flow_epe": 209,
+        "speed_mae": 192,
+        "track_similarity": 204
+      },
+      "E": {
+        "contact_duration_iou": 146,
+        "contact_event_score": 201,
+        "contact_f1": 201,
+        "contact_precision": 220,
+        "event_order_score": 133,
+        "rcc8_frame_agreement": 71,
+        "scene_graph_triple_f1": 129
+      },
+      "G": {
+        "continuity_conservation": 231,
+        "permanence_occlusion": 186
+      },
+      "H_internal": {
+        "cng_transition_legality": 167,
+        "rcc8_composition_consistency": 149
+      },
+      "H_paired": {
+        "rcc8_trajectory_similarity": 169
+      },
+      "I": {
+        "depth_ordering_concordance": 89,
+        "topology_forecast_agreement": 160,
+        "verdict_agreement": 227
+      },
+      "J": {
+        "boundary_change": 236,
+        "boundary_lpips": 236,
+        "lpips_future": 236,
+        "ssim_future": 236,
+        "tlp_ratio": 236
+      },
+      "K": {
+        "vjepa2_global_distance": 148,
+        "vjepa2_horizon_auc": 148,
+        "vjepa2_similarity": 148
+      },
+      "L": {
+        "clip_adjacent_jump_match": 55,
+        "clip_longrange_drift_match": 24
+      }
+    },
+    "exact_alignment_fraction": 1.0
+  },
+  "videos": [],
+  "_multi_chunk_eligible": {
+    "multi_chunk": 13,
+    "total_with_alignment": 236,
+    "fraction": 0.0551
+  }
+}

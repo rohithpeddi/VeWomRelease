@@ -1,0 +1,282 @@
+# Perception model configuration
+# Used by evaluation/tools/backends/ and evaluation/run_tools.py
+
+# ---- VLM (Vision-Language Model) ------------------------------------------
+# Switch the active model by changing `active_model`.
+vlm:
+  active_model: "qwen25_vl_7b"
+
+  # Task-specific sampling overrides for captioning (steps 11 & 12).
+  # These are merged over the active model's default sampling params.
+  caption_sampling:
+    temperature: 0.4           # More natural language than 0.1 (discovery)
+    max_tokens: 256            # 2-5 sentences only need ~150 tokens
+    top_p: 0.9
+    repetition_penalty: 1.1    # Prevent formulaic repetition
+
+  qwen25_vl_7b:
+    model_id: "Qwen/Qwen2.5-VL-7B-Instruct"
+    local_dir: "qwen25_vl_7b"
+    engine: "vllm"
+    vllm_kwargs:
+      gpu_memory_utilization: 0.85
+      max_model_len: 32768
+      trust_remote_code: true
+      limit_mm_per_prompt:
+        image: 16
+    sampling:
+      temperature: 0.1
+      max_tokens: 1024
+      top_p: 0.95
+
+  qwen36:
+    model_id: "Qwen/Qwen3.6-35B-A3B"
+    local_dir: "qwen36"
+    engine: "vllm"
+    vllm_kwargs:
+      gpu_memory_utilization: 0.85
+      max_model_len: 32768
+      trust_remote_code: true
+      limit_mm_per_prompt:
+        image: 16
+    sampling:
+      temperature: 0.7
+      max_tokens: 1024
+      top_p: 0.8
+
+  keyevl:
+    model_id: "Kwai-Keye/Keye-VL-1_5-8B"
+    local_dir: "keyevl"
+    engine: "vllm"
+    vllm_kwargs:
+      gpu_memory_utilization: 0.85
+      max_model_len: 32768
+      trust_remote_code: true
+      limit_mm_per_prompt:
+        image: 16
+    sampling:
+      temperature: 0.2
+      max_tokens: 1024
+      top_p: 0.95
+
+  internvl35:
+    model_id: "OpenGVLab/InternVL3_5-8B"
+    local_dir: "internvl35"
+    engine: "vllm"
+    vllm_kwargs:
+      gpu_memory_utilization: 0.85
+      max_model_len: 32768
+      trust_remote_code: true
+      tokenizer_mode: "slow"     # Required by InternVL models
+      limit_mm_per_prompt:
+        image: 16
+    sampling:
+      temperature: 0.2
+      max_tokens: 1024
+      top_p: 0.95
+
+  internvl:
+    model_id: "OpenGVLab/InternVL2_5-8B"
+    local_dir: "internvl"
+    engine: "vllm"
+    vllm_kwargs:
+      gpu_memory_utilization: 0.85
+      max_model_len: 32768
+      trust_remote_code: true
+      tokenizer_mode: "slow"     # Required by InternVL models
+      limit_mm_per_prompt:
+        image: 16
+    sampling:
+      temperature: 0.2
+      max_tokens: 1024
+      top_p: 0.95
+
+  llava_ov:
+    model_id: "llava-hf/llava-onevision-qwen2-7b-ov-hf"
+    local_dir: "llava_ov"
+    engine: "vllm"
+    vllm_kwargs:
+      gpu_memory_utilization: 0.85
+      max_model_len: 32768
+      trust_remote_code: true
+      limit_mm_per_prompt:
+        image: 16
+    sampling:
+      temperature: 0.2
+      max_tokens: 1024
+      top_p: 0.95
+
+  ovis:
+    model_id: "AIDC-AI/Ovis2.5-9B"
+    local_dir: "ovis"
+    engine: "vllm"
+    vllm_kwargs:
+      gpu_memory_utilization: 0.85
+      max_model_len: 32768
+      trust_remote_code: true
+      limit_mm_per_prompt:
+        image: 16
+    sampling:
+      temperature: 0.2
+      max_tokens: 1024
+      top_p: 0.95
+
+  # NOTE: local_dir MUST equal the model key for every VLM entry — the same
+  # key names the on-disk folder created by setup/download_vlms.sh
+  # (<model_dir>/<key>). Keep these in sync when adding models.
+  qwen3vl_8b:
+    model_id: "Qwen/Qwen3-VL-8B-Instruct"
+    local_dir: "qwen3vl_8b"
+    engine: "vllm"
+    vllm_kwargs:
+      gpu_memory_utilization: 0.85
+      max_model_len: 32768
+      trust_remote_code: true
+      limit_mm_per_prompt:
+        image: 16
+    sampling:
+      temperature: 0.2
+      max_tokens: 1024
+      top_p: 0.95
+
+  qwen3vl_30b_a3b:
+    model_id: "Qwen/Qwen3-VL-30B-A3B-Instruct"
+    local_dir: "qwen3vl_30b_a3b"
+    engine: "vllm"
+    vllm_kwargs:
+      gpu_memory_utilization: 0.85
+      max_model_len: 32768
+      trust_remote_code: true
+      limit_mm_per_prompt:
+        image: 16
+    sampling:
+      temperature: 0.2
+      max_tokens: 1024
+      top_p: 0.95
+
+  kimikvl_a3b:
+    model_id: "moonshotai/Kimi-VL-A3B-Instruct"
+    local_dir: "kimikvl_a3b"
+    engine: "vllm"
+    vllm_kwargs:
+      gpu_memory_utilization: 0.85
+      max_model_len: 32768
+      trust_remote_code: true
+      limit_mm_per_prompt:
+        image: 16
+    sampling:
+      temperature: 0.2
+      max_tokens: 1024
+      top_p: 0.95
+
+  internvl35_8b:
+    model_id: "OpenGVLab/InternVL3_5-8B"
+    local_dir: "internvl35_8b"
+    engine: "vllm"
+    vllm_kwargs:
+      gpu_memory_utilization: 0.85  
+      max_model_len: 32768
+      trust_remote_code: true
+      tokenizer_mode: "slow"     # Required by InternVL models
+      limit_mm_per_prompt:
+        image: 16
+    sampling:
+      temperature: 0.2
+      max_tokens: 1024
+      top_p: 0.95
+
+  qwen38_27b:
+    model_id: "Qwen/Qwen3.8-27B"
+    local_dir: "qwen38_27b"
+    engine: "vllm"
+    vllm_kwargs:
+      gpu_memory_utilization: 0.85
+      max_model_len: 32768
+      trust_remote_code: true
+      limit_mm_per_prompt:
+        image: 16
+    sampling:
+      temperature: 0.7          # Qwen3.x non-thinking recommendation
+      max_tokens: 1024
+      top_p: 0.8
+      top_k: 20
+
+  # Qwen3.8-27B fine-tuned on physical inconsistencies (setup/MLLM_FT_PHYSICS.md §3).
+  # Served by models/vlms/qwen38_physics.py, NOT by the vLLM path: the physics LoRA sits on the
+  # decoder and the patch merger is baked into the base weights, and the prompt/parser contract
+  # lives in training/physics.  `adapter_dir` is the LoRA; leaving it null serves the base
+  # model, which is the E1 comparator (same prompt, same parser, no training).
+  qwen38_27b_physics:
+    model_id: "Qwen/Qwen3.8-27B"
+    local_dir: "qwen38_27b"
+    adapter_dir: null
+    engine: "transformers"
+    contract: "configs/training/physics_contract.yaml"
+    sampling:
+      temperature: 0.0          # greedy for evaluation; 0.7 x2 for PRO's two blind looks (§8)
+      max_tokens: 1536          # the §3 output budget, measured at step 0
+
+# ---- SAM3 -----------------------------------------------------------------
+sam3:
+  model_id: "facebook/sam3-vit-large"
+  local_dir: "sam3"
+
+# ---- DepthAnythingV3 -------------------------------------------------------
+depth_anything_v3:
+  model_id: "depth-anything/da3metric-large"
+  local_dir: "da3metric-large"
+
+# ---- BoxerNet --------------------------------------------------------------
+boxer:
+  model_id: "facebook/boxer"
+  local_dir: "boxer"
+
+# ---- VitPose ---------------------------------------------------------------
+vitpose:
+  model_id: "usyd-community/vitpose-plus-huge"
+  local_dir: "vitpose-plus-huge"
+
+# ---- ZeroMSF (scene flow, step 13) ----------------------------------------
+# Not pip-installable: the `zmsf` repo is cloned under <model_dir>/zero-msf
+# and added to sys.path at load time. Checkpoint comes from the project's
+# Google Drive (see setup/download_perception_models.sh).
+zero_msf:
+  repo_dir: null                    # null → <model_dir>/zero-msf
+  config: "zmsf/configs/zmsf_shift+dynamicreplica+vkitti+kubric+pointodyssey+spring_adap_241106.yaml"
+  checkpoint: "checkpoints/zmsf_shift+dynamicreplica+vkitti+kubric+pointodyssey+spring_adap_241106_last.ckpt"
+
+# ---- CLIP (image features, step 14) ---------------------------------------
+clip:
+  model_id: "openai/clip-vit-large-patch14"
+  local_dir: "clip-vit-l-14"
+  embed_dim: 768
+
+# ---- V-JEPA 2 (windowed video embeddings, step 21 / phase 6) ---------------
+# Sliding-window video-dynamics embeddings for scoring axis K and the
+# JEDi-style distribution metrics. Window geometry is in SAMPLED frames
+# (i.e. after the global frame-skip); each window is uniformly resampled
+# to frames_per_clip frames before the encoder forward (checkpoint was
+# trained at 64 — raise this if embeddings look degenerate).
+vjepa2:
+  model_id: "facebook/vjepa2-vitl-fpc64-256"
+  local_dir: "vjepa2-vitl"
+  embed_dim: 1024
+  window_size: 16
+  window_stride: 8
+  frames_per_clip: 16
+
+# ---- Multi-GPU Parallelization -------------------------------------------
+parallel:
+  enabled: true              # Master switch for multi-GPU distribution
+  num_gpus: 3                # Number of GPUs to use (-1 = all available)
+  log_file: true             # Enable persistent log files (global + per-video)
+  log_level: "DEBUG"         # File log level (console stays at INFO)
+
+  # Per-step overrides (optional — all default to enabled)
+  step_overrides:
+    # Step 4 (BoxerNet) stays sequential — not a GPU bottleneck
+    step4:
+      enabled: false
+    # Step 6 is CPU-only, no GPU parallelism needed
+    step6:
+      enabled: false

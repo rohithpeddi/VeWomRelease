@@ -1,0 +1,44 @@
+{
+  "video_id": "",
+  "segment_id": 0,
+  "dataset": "",
+  "horizon": "",
+  "mode": "",
+  "vlm_model": "",
+  "mishap": {
+    "will_fail": null,
+    "mishap_type": "",
+    "mishap_description": "",
+    "confidence": 0.0
+  },
+  "event_prediction": {
+    "event": "",
+    "time_horizon": "after PNR",
+    "confidence": 0.0
+  },
+  "interaction_anticipation": {
+    "fps": 3.0,
+    "n_frames": 0,
+    "frames": [],
+    "interactions": [],
+    "verb": "",
+    "primary_object": "",
+    "tool_object": "",
+    "destination": "",
+    "state_change_type": "",
+    "final_state": "",
+    "confidence": 0.0
+  },
+  "scene_graph_anticipation": {
+    "fps": 3.0,
+    "n_frames": 0,
+    "frames": [],
+    "nodes": [],
+    "edges": [],
+    "confidence": 0.0
+  },
+  "reasoning": "",
+  "tools_used": [],
+  "stage_context": {},
+  "raw_response": ""
+}

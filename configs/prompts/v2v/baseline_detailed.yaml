@@ -1,0 +1,32 @@
+# =============================================================================
+# V2V Baseline Detailed Prompt — Enhanced Variant
+# =============================================================================
+# Inherits dataset_environments, dataset_physics, consistency_constraints
+# from baseline.yaml via _base.  Overrides camera, rendering, and adds
+# motion energy modifiers.
+# =============================================================================
+
+_base: baseline
+
+# Override Layer 4: Enhanced camera with lens language
+camera_anticipation: >-
+  Anticipate camera movement: follow the subject's action trajectory,
+  smoothly adjusting framing to keep the primary interaction point
+  centered. Match the observational camera style — steady, slightly
+  handheld with natural micro-movements, documentary realism. If the
+  subject's focus shifts toward a new object or area, the camera should
+  naturally follow, maintaining consistent depth of field and focal plane.
+
+# Override Layer 6: Enhanced rendering with lens/material language
+rendering_style: >-
+  Documentary realism, natural lighting, practical textures,
+  consistent color grading across frames. Shot on wide-angle lens,
+  natural depth of field with subtle bokeh on background.
+  Realistic skin texture, natural fabric movement, accurate
+  surface reflections.
+
+# Motion energy modifiers — selected by post-PNR duration at runtime
+motion_energy:
+  fast: "quick, dynamic action with purposeful movement"        # < 2s
+  slow: "steady, measured pacing with deliberate actions"        # > 5s
+  normal: "natural pacing with fluid transitions between actions"  # 2-5s

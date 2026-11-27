@@ -1,0 +1,64 @@
+#!/bin/bash
+#PBS -N agfull_val
+#PBS -P <project_id>
+#PBS -q standard
+#PBS -l select=1:ncpus=16:ngpus=1:mem=96gb
+#PBS -l walltime=03:00:00
+#PBS -r n
+#PBS -j oe
+#PBS -o /path/to/OUTPUTS/agentic_full_val/validate.pbs.log
+# Gate before the full run: the r4.1 pilot inputs (5 segments x 4 closed cells, 12 eligible
+# candidates) through the NEW path -- one vLLM server, the server client, eight runner processes
+# at once (2 datasets x 4 cells), sharded agenda/score stages -- compared with run17 (HF, sequential).
+# Expect identical eligibility, the same 8714 picture and similar CaptainCook4D numbers (sampling is
+# not seeded on either path, so verdicts on borderline checks may move); timings show the speed-up.
+set -uo pipefail
+export RUN=$HOME/OUTPUTS/agentic_full_val
+source "$HOME/CODE/agentic_snapshot9/VideoWorldModelsOOD/scripts/agentic_full/config.sh"
+activate_eval || exit 1
+cd "$CODE" || exit 1
+A=$HOME/tmp/agentic5
+JOB=${PBS_JOBID%%.*}; PORT=$(( 20000 + (JOB % 1000) * 16 ))
+mkdir -p "$RUN/out" "$RUN/logs"
+echo "== validate start $(date -Is) on $(hostname) gpu=${CUDA_VISIBLE_DEVICES:-}"
+
+vllm serve "$MODEL_DIR" --served-model-name "$SERVED" --host 127.0.0.1 --port "$PORT" --dtype bfloat16 \
+    --trust-remote-code --max-model-len "$MAX_MODEL_LEN" --max-num-seqs "$MAX_NUM_SEQS" \
+    --gpu-memory-utilization "$GPU_MEM_UTIL" --limit-mm-per-prompt '{"image": 1}' > "$RUN/logs/server.log" 2>&1 &
+SPID=$!
+python -m models.vlms.qwen36_server --wait "http://127.0.0.1:$PORT" --timeout 2400 --smoke \
+    || { echo "FATAL: server not ready (see $RUN/logs/server.log)"; kill $SPID; echo VALIDATE_FAILED; exit 1; }
+export OMP_NUM_THREADS=1 CUDA_VISIBLE_DEVICES=""
+
+common () {   # <ds>
+    echo --config configs/evaluation/evaluation_pragya.yaml --model-key qwen38_27b \
+        --model-backend server --server-url "http://127.0.0.1:$PORT" --served-model-name "$SERVED" \
+        --original-cache "$V/VideoWorldOODCache/$1" --calibration-cache "$A/cal/$1" \
+        --calibration-videos "$A/calvids/$1" --segments-root "$FRAMES/$1" --video-root "$SEGS/$1" \
+        --descriptions "$A/descriptions.json" --cache-root "$RUN/agendas/$1" --rng-per-segment \
+        --max-refine-rounds 0 --inquiry
+}
+ids () { python3 -c "import json;print(' '.join(s['stem'] for s in json.load(open('$A/selection.json'))['sample'] if s['dataset']=='$1'))"; }
+
+t0=$(date +%s)
+for ds in oops captaincook; do      # Phase A, one process per dataset (one agenda writer per root)
+    python -m evaluation.run_agentic_scoring $(common $ds) --agenda-only --video-ids $(ids $ds) \
+        --output "$RUN/out/agenda_$ds.json" > "$RUN/logs/agenda_$ds.log" 2>&1 &
+done
+wait
+t1=$(date +%s); echo "== phase A $(( t1 - t0 ))s"
+for ds in oops captaincook; do      # Phase B, all eight cells at once against one server
+    for cell in zero_shot/wan2.7 zero_shot/pixverse detection/wan2.7 detection/pixverse; do
+        s=${cell%/*}; m=${cell#*/}
+        python -m evaluation.run_agentic_scoring $(common $ds) --require-frozen --video-ids $(ids $ds) \
+            --generated-cache "$V/ClosedVideoWorldOODCache_fs3/$s/$m/$ds" --generated-videos "$A/genvids/$s/$m/$ds" \
+            --generator "$m" --setting "$s" --gen-fps 30 \
+            --output "$RUN/out/${ds}_${s}_${m}.json" > "$RUN/logs/${ds}_${s}_${m}.log" 2>&1 &
+    done
+done
+wait
+t2=$(date +%s); echo "== phase B $(( t2 - t1 ))s (8 processes in parallel)"
+kill $SPID 2>/dev/null
+python scripts/agentic_full/compare_r17.py --new "$RUN/out" --old "$A/out17" | tee "$RUN/compare_r17.txt"
+echo "== validate done $(date -Is): phase A $(( t1 - t0 ))s, phase B $(( t2 - t1 ))s"
+echo VALIDATE_DONE

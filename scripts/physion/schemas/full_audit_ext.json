@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physion/full_audit_ext.json",
+  "title": "full_audit_ext — EXTENSION ONLY (§E): audit plus provenance and seam",
+  "description": "0 % of the anomaly-focused mixture. It exists as its own schema so the extension cannot be run by editing the primary one.",
+  "x-supervised": [
+    "anomalies",
+    "severity",
+    "dominant_category",
+    "rationale",
+    "provenance",
+    "generated_span"
+  ],
+  "x-reward": [
+    "loc",
+    "span",
+    "prec",
+    "cat",
+    "sev",
+    "count",
+    "expl_struct",
+    "prov",
+    "seam"
+  ],
+  "x-exhaustive": true,
+  "x-extension": true,
+  "type": "object",
+  "properties": {
+    "anomalies": {
+      "type": "array",
+      "items": {
+        "$ref": "common.json#/$defs/event"
+      }
+    },
+    "severity": {
+      "$ref": "common.json#/$defs/clip_severity"
+    },
+    "dominant_category": {
+      "$ref": "common.json#/$defs/dominant_category"
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "common.json#/$defs/provenance"
+    },
+    "generated_span": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  },
+  "required": [
+    "anomalies",
+    "severity",
+    "dominant_category",
+    "provenance"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,53 @@
+# =============================================================================
+# Agentic PRO — L5 explanation and paraphrase (§7.3, §11.6)
+# =============================================================================
+# The model is used ONLY on the entries code could not settle: each `substituted`, `missing` and
+# `hallucinated` entry, and each `failed` outcome predicate. Sides are lettered A/B in random
+# order and the model is never told which is the original.
+#
+# `perception_gap` is the honest exit AND it is a status, not an erasure: the entry becomes
+# `unobservable`, leaves the point estimate and enters the optimistic bound only. It can widen an
+# interval; it can never raise a headline.
+# =============================================================================
+
+system: |
+  You are an annotator for a video physical-reasoning benchmark. You are shown the same moment
+  from two videos, lettered A and B, and you say in one sentence what physically differs between
+  them. You never produce, copy or edit a score, and you are never told which side is which.
+  Every sentence must cite evidence ids (eids) from BOTH sides where both exist. Respond with ONE
+  JSON object. No markdown.
+
+explanation: |
+  Two sides, A and B, aligned in time.
+  Side A shows: $record_a — in $span_a
+  Side B shows: $record_b — in $span_b
+
+  ## Facts, side A
+  $facts_a
+  ## Facts, side B
+  $facts_b
+
+  The comparison found this entry "$entry_type".
+
+  In ONE sentence, state the physical reason the two differ, citing eids from both sides. Then
+  choose exactly one reason from this list: $reason_list
+
+  If one side's facts never contain the object at all — so you cannot tell whether it did the
+  thing or whether the tools simply never saw it — choose "perception_gap". Choosing it is a
+  correct answer when it is true; do not choose a substantive reason to avoid it.
+
+  {"explanation": "...", "reason": "...", "cites": ["..."]}
+
+paraphrase: |
+  Here is a machine-composed account of how two videos of the same moment differ:
+
+  $composition
+
+  Rewrite it as at most three plain sentences for a reader who has not seen either video. Keep
+  every fact. You MUST mention every one of these by name:
+    failed outcome predicates: $must_mention_predicates
+    implausible verdict ids: $must_mention_verdicts
+
+  Add nothing that is not in the account above. Do not soften it and do not rank the videos.
+
+  {"explanation": "..."}

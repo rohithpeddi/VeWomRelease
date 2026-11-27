@@ -1,0 +1,58 @@
+# =============================================================================
+# Generation Configuration — Cluster (LTX-2.5 only)
+# =============================================================================
+# Inherits all settings from generation_pragya.yaml (incl. the
+# plugins_ltx25 section), overriding only the model selection.
+#
+#   env    : vewom_ltx25 (NOT vewom_ltx — that env serves LTX-2.3)
+#   GPU    : single A100-80 per process (22B DiT + Gemma-4-12B encoder;
+#            add --quantization fp8-cast in ltx tooling if VRAM-tight)
+#   plugins: bachvid only (hook-based); tedio/riflex/memalign have no
+#            ltx25 port and hard-fail a variant that requests them
+#
+# Usage:
+#   python scripts/run_generation_v2v.py \
+#       configs/generation/generation_pragya_ltx25.yaml
+# =============================================================================
+_parent: "generation_pragya.yaml"
+
+# Override only the model lists — everything else comes from parent
+scripts:
+  # The V2V driver reads the backend from scripts.run (a backend key
+  # anywhere else is silently ignored).
+  run:
+    backend: "native"
+
+  generation:
+    models:
+      - "ltx25"
+
+  generation_v2v:
+    models:
+      - "ltx25"
+
+  # Box upload (sync_generation_to_box.py): push ONLY the ltx25 outputs to
+  # the shared generation Box folder (box_cache_dir.root from parent),
+  # never re-scanning the wan22/ltx23 history.
+  #
+  # The Box paths are MODEL-SCOPED on purpose. Neither driver encodes the
+  # model in its output path (run_generation_anticipation_guided.py writes
+  # anticipation_guided/{conditioning}/{variant}/{iter}/..., and
+  # run_plugin_ablation.py writes plugin_ablation/{ds}/{segment}/
+  # {variant}.mp4), so an ltx25 run collides path-for-path with the earlier
+  # wan22 run already on Box under paper_ablation/ (12k+ mp4). Uploading
+  # into it would silently DROP every colliding ltx25 video (upload_new only
+  # pushes paths absent from Box) and make the rest indistinguishable from
+  # wan22 results. The *_ltx25 destinations keep the two runs separable.
+  #
+  # plugin_ablation is filtered to completed ltx25 runs: a video counts as
+  # complete only when its <video>.mp4.run.json sidecar exists (written
+  # last), which excludes the failed cosmos3_super variants that share the
+  # tree. _quarantine_* dirs are excluded by the script.
+  sync_to_box:
+    subdirs:
+      - local: "anticipation_guided"
+        box: "paper_ablation_ltx25"
+      - local: "plugin_ablation"
+        box: "plugin_ablation_ltx25"
+        filter: "run_json_model:ltx25"

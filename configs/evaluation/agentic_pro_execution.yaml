@@ -1,0 +1,99 @@
+# Agentic PRO — the EXECUTION PROFILE (§9.3).
+#
+# These settings are OUTSIDE `evaluator_version` (a frozen agenda stays reusable across runs)
+# and INSIDE the `execution_profile` hash, because the caps decide WHICH failures get examined:
+# two runs with different caps are not the same measurement.
+#
+# The hash rides on every cache key (`<cache_root>/agentic_pro/<version>/<profile>/...`) and on
+# every report. A BENCHMARK table refuses two profiles. An ABLATION table declares the fields it
+# varies and requires equality on every other field.
+version: agentic_pro_execution_v1
+
+caps:
+  l1:
+    # Raised with duplicate-entity merging: merging cuts a long clip's candidates by ~90%
+    # (749 -> 70 on the flood fixture), but at 24 that still omitted ~65% of what remained,
+    # and omitted mass goes straight into the bound gap.  64 covers the merged population.
+    max_candidates: 64        # ranked by corroboration, proposer agreement, then mass
+    max_looks: 3              # 2 looks, a 3rd only on `unresolved`
+  l2:
+    # r0.8. Tool skeletons per window prompt AFTER repeats collapse; -1 = every one, raw (r0.7).
+    # One 1-s window of Oops 8714 carried 729-2354 raw skeletons (20-70k tokens), mostly
+    # spatial-relation flicker; the fast profile sets 32 and books the rest as `omitted`.
+    max_skeletons: -1
+  l4:
+    max_rubrics: 8
+    max_new_candidates: 4     # pre-check / rubric created annotations that get confirmation
+  l5:
+    max_explanations: 7
+
+layers: [L1, L2, L3, L4, L5]  # `--layers` runs any prefix
+
+sampling:
+  frames_per_grid: 8
+  crop_px: 224
+  decode_backend: opencv      # VFR originals hang decord (see the repo's decode notes)
+  frame_interval: 1
+
+model:
+  seed: 20260919
+  # §3.5 asks for two INDEPENDENT blind looks that may disagree.  Greedy decoding cannot provide
+  # that: the same prompt and grid would return the same tokens, the looks would be bitwise
+  # identical, the agreement test would be vacuous and each candidate would still cost 2-3 calls.
+  # `temperature: 0.0` was therefore contradictory with the protocol it was configured for, and
+  # was never in force -- the backend's `instruct` preset supplied 0.7/0.8 and the code did not
+  # pass the configured value at all.  These are the values every run so far actually used; they
+  # are now both recorded AND sent, so `execution_profile` describes the real instrument.
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20                   # in force from the backend preset before; recorded nowhere
+  repetition_penalty: 1.0
+  max_new_tokens: 1024
+  # 1 = one call per forward pass, the sequential path.  Raising it changes the numerics of a
+  # sampled row (one batch, one RNG stream), which is why it is part of `execution_profile`.
+  batch_size: 1
+  # `hf` = transformers generate (r0.7); `vllm` = the paged-KV engine, per-request seeds
+  backend: hf
+  enable_thinking: false
+  looks_seeds: [20260919, 20260920, 20260921]   # one per look; a 3rd only when `unresolved`
+
+timeline:
+  source: decoded             # decoded | cache_extent | claimed — `cache_extent` sets trusted:false
+  trusted_required: false
+
+inputs:
+  # Extra cache ROOTS the evidence may be read from, set by `--cache-overlay` and recorded here
+  # so it reaches `execution_profile`. Empty = the primary cache root only.
+  #
+  # One segment's tool caches live in more than one tree on this project: the core tools and
+  # `vjepa2_extractor` were written by one run, `frame_captioner` / `material_classifier` /
+  # `scene_graph_builder_vlm` by another, under a DIFFERENT directory hash. Resolution unions
+  # them per tool. It belongs in the profile because an overlay makes rules observable that were
+  # not, so Phase 0 and the original's frozen records (§9.1) computed without one describe a
+  # different instrument and must not be reused by a run that has one.
+  cache_overlays: []
+  # The cache TREE each side was read from, set from --original-cache / --generated-cache.
+  # `ClosedVideoWorldOODCache` and `ClosedVideoWorldOODCache_fs3` carry the same 2318 generated
+  # segments under identical directory names and differ only in sampling density (frame_interval
+  # 3 vs 4). Two cells read from different trees are two instruments; naming the tree here makes
+  # them hash apart rather than pool.
+  original_root: ""
+  generated_root: ""
+
+# §3.4 proposer 2 — the L1 MLLM window scan.  `true` keeps it (the default, and what every
+# measurement before r0.7 used); `false` leaves the tool rules as the only L1 proposer and makes
+# `n_scan_windows` 0, so the categories only the scan can raise stay UNMEASURED rather than being
+# certified clean by a proposer that never ran.  In `proposers.l1_scan` of the profile hash.
+proposers:
+  l1_scan: true
+
+# r0.8 — throughput. The defaults reproduce r0.7 exactly; `run_agentic_pro_segments.py` sets
+# the fast profile (vllm / global / 4 / 4) explicitly, and every one of these is in the hash.
+calibration:
+  # `segment`: thresholds + floors re-derived per segment (r0.7). `global`: ONE bank per
+  # dataset, each bank video annotated under its OWN participants, reused by every segment.
+  bank_scope: segment
+  n_bank: 8
+runner:
+  # generated videos of one segment judged concurrently, sharing the judge's batches
+  parallel_videos: 1

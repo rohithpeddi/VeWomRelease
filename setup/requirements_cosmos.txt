@@ -1,0 +1,102 @@
+# =================================================================
+# Cosmos3-Super + vLLM-Omni 0.26.0 — vewom_cosmos Environment
+# =================================================================
+# Video future-prediction pipeline using nvidia/Cosmos3-Super (64B
+# Mixture-of-Transformers, BF16-only, 133 GB) with vLLM-Omni serving.
+#
+# ┌─────────────────────────────────────────────────────────────────┐
+# │ Install order (login node, proxy exported):                    │
+# │                                                                 │
+# │  1. conda create -n vewom_cosmos python=3.12 pip -y            │
+# │  2. conda activate vewom_cosmos                                 │
+# │  3. conda install -c conda-forge ffmpeg=6.1 libsndfile -y      │
+# │  4. pip install vllm-omni==0.26.0                               │
+# │       ^ WITH deps (unlike vewom_wan!) — pulls transformers     │
+# │         5.5.3, diffusers 0.38.0, accelerate 1.12.0 (and torch  │
+# │         via accelerate). Do NOT pre-install torch.             │
+# │  5. pip install -r setup/requirements_cosmos.txt                │
+# │  6. pip install diffusers==0.39.0 --no-deps                    │
+# │       ^ REQUIRED: diffusers 0.38.0 tops out at Cosmos2.5;      │
+# │         v0.39.0 is the first STABLE release with Cosmos3.      │
+# │         (2026-08-12 install used the moving main.zip — rebuild │
+# │         with this pin for reproducibility.)                     │
+# │  7. pip install vllm==0.26.0                                    │
+# │       ^ REQUIRED + PINNED: vllm-omni 0.26.0 does NOT depend on │
+# │         vllm (import vllm_omni fails without it); 0.27.x       │
+# │         triggers vllm-omni's version-mismatch warning.          │
+# │  8. (optional) flash-attn wheel matching the resolved torch    │
+# │       — SDPA fallback works without it; see notes below.       │
+# │  9. Run the verify block (bottom of this header) — it needs    │
+# │       steps 6 AND 7 done first (Cosmos3OmniPipeline is a 0.39  │
+# │       symbol; import vllm_omni needs vllm installed).           │
+# └─────────────────────────────────────────────────────────────────┘
+#
+# Key constraints:
+#   - vllm-omni 0.26.0: transformers>=5.5.3, diffusers==0.38.0,
+#     accelerate==1.12.0 — INCOMPATIBLE with vewom_wan (4.51.3) and
+#     vewom_ltx: this env is the third dependency island.
+#   - Cosmos3 support landed in vllm-omni 0.22.0
+#     ("Nvidia Cosmos3/DreamZero world model support").
+#   - Cosmos3-Super is BF16-only; no FP16/FP8/FP4 paths.
+#   - Step 6 violates vllm-omni's diffusers==0.38.0 pin by design
+#     (the documented contingency) — acceptable while the vllm-omni
+#     smoke test passes.
+#   - Resolved on the cluster 2026-08-12: vllm==0.26.0 (matches vllm-omni
+#     0.26.0 — 0.27.1 triggers a version-mismatch warning), which pins
+#     torch==2.11.0+cu130 / torchvision==0.26.0 / triton 3.6.0.
+#
+# Verify AFTER step 7 (all must pass before any GPU run — running
+# this earlier fails by design: Cosmos3OmniPipeline needs the step-6
+# diffusers 0.39.0, import vllm_omni needs the step-7 vllm):
+#   python -c "import torch; print(torch.__version__, torch.version.cuda)"
+#   python -c "import transformers; print(transformers.__version__)"
+#   python -c "import diffusers; print(diffusers.__version__)"   # 0.39.0
+#   python -c "from diffusers import Cosmos3OmniPipeline; print('OK')"
+#   python -c "import vllm; print(vllm.__version__)"             # 0.26.0
+#   python -c "import vllm_omni; print(vllm_omni.__version__)"   # 0.26.0
+# =================================================================
+
+# --- Core stack (mostly satisfied by step 4; pins guard drift) ----
+transformers==5.5.3
+# diffusers: 0.38.0 here satisfies vllm-omni's resolver at step 5;
+# step 6 DELIBERATELY overwrites it with 0.39.0 --no-deps (first
+# stable release with Cosmos3). The effective env therefore runs
+# diffusers 0.39.0 — this line is a resolver placeholder, not the
+# final version. Do not "fix" one without the other.
+diffusers==0.38.0
+accelerate==1.12.0
+huggingface_hub[cli]>=1.1.0
+safetensors>=0.6.0
+
+# --- Repo runtime deps (same roles as requirements_wan.txt) -------
+opencv-python>=4.9.0.80
+imageio[ffmpeg]==2.37.3
+imageio-ffmpeg==0.5.1
+numpy>=1.26.4,<3
+einops>=0.8.1
+av>=14.0.0
+omegaconf>=2.3.0
+soundfile>=0.13.1          # Cosmos3 sound_tokenizer component
+# Safety checker — runs BY DEFAULT and is mandatory under the NVIDIA
+# Open Model License. Its model weights are downloaded on first use:
+# prefetch on the login node BEFORE any HF_HUB_OFFLINE=1 compute run:
+#   python -c "from cosmos_guardrail import CosmosSafetyChecker; CosmosSafetyChecker()"
+# NOTE: the video guardrail may pixelate detected faces in outputs —
+# relevant for downstream evaluation; disable only deliberately via
+# the wrapper's enable_safety_checker=False.
+cosmos-guardrail
+ftfy==6.3.1
+pyyaml==6.0.2
+Pillow>=11.1.0
+packaging>=24.2
+psutil>=5.9.0
+ninja>=1.11.1.3
+tqdm>=4.66.0
+
+# --- Flash Attention (optional — step 6) ---------------------------
+# vllm ships its own vllm_flash_attn; transformers 5.x and diffusers
+# fall back to SDPA. Dao-AILab prebuilt wheels may not exist for the
+# torch that step 4 resolves — skip flash-attn for v1 in that case.
+# Build-from-source fallback (Cluster Errno-18 workaround):
+#   mkdir -p $HOME/tmp
+#   TMPDIR=$HOME/tmp MAX_JOBS=4 pip install flash-attn --no-build-isolation

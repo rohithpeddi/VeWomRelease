@@ -1,0 +1,122 @@
+# Agentic PRO — interaction vocabulary (§4.2) and object class tiers (§3.3, §6.2).
+#
+# The tuple is the one the anticipation pipeline already uses (`level2_interaction.yaml`), so a
+# PRO interaction span and a textual anticipation prediction are the same kind of object.
+# An out-of-vocabulary verb is kept verbatim under `verb_raw`, mapped to a family by a one-token
+# MLLM follow-up, and recorded as a vocabulary proposal (§12) — never silently adopted.
+version: agentic_pro_vocabulary_v1
+
+# lemma -> canonical verb
+verb_lemmas:
+  pour: pour
+  pouring: pour
+  poured: pour
+  tip: pour
+  empty: pour
+  put: place
+  place: place
+  placing: place
+  set: place
+  lay: place
+  pick: pick_up
+  "pick up": pick_up
+  lift: pick_up
+  grab: grasp
+  grasp: grasp
+  hold: hold
+  push: push
+  pull: pull
+  drop: drop
+  throw: throw
+  cut: cut
+  slice: cut
+  chop: cut
+  stir: stir
+  mix: stir
+  open: open
+  close: close
+  wipe: wipe
+  spread: spread
+  press: press
+  squeeze: squeeze
+  shake: shake
+  rotate: rotate
+  turn: rotate
+  insert: insert
+  remove: remove
+  pull_out: remove
+  fall: fall
+  slip: slip
+  collide: collide
+  hit: collide
+  break: break
+  tear: tear
+  fold: fold
+  roll: roll
+
+# canonical verb -> state_change_type family (the families of `groundtruth.yaml`)
+verb_state_change:
+  pour: transfer/pour
+  place: transfer/place
+  pick_up: transfer/pick_up
+  grasp: contact/grasp
+  hold: contact/hold
+  push: motion/push
+  pull: motion/pull
+  drop: motion/drop
+  throw: motion/throw
+  fall: motion/fall
+  slip: motion/slip
+  collide: contact/collide
+  press: contact/press
+  wipe: contact/wipe
+  cut: structural/cut
+  break: structural/break
+  tear: structural/tear
+  open: structural/open
+  close: structural/close
+  insert: structural/insert
+  remove: structural/remove
+  stir: deform/stir
+  spread: deform/spread
+  squeeze: deform/squeeze
+  shake: deform/shake
+  fold: deform/fold
+  roll: motion/roll
+  rotate: motion/rotate
+
+state_change_families: [transfer, structural, deform, contact, motion]
+
+# §3.3 / §6.2 class tiers. `immovable` is what makes the `no_response` rule's `applies_when`
+# meaningful: a table does not move when a spoon touches it, and that is not an anomaly.
+tiers:
+  rigid:
+    [cup, mug, bottle, bowl, plate, jar, can, box, book, phone, laptop, knife, spoon, fork,
+     pan, pot, kettle, glass, tool, hammer, screwdriver, chair, bucket, tray, lid, remote, ball]
+  deformable:
+    [cloth, towel, shirt, bag, paper, dough, sponge, rope, string, curtain, blanket, plastic_bag]
+  liquid: [water, milk, juice, oil, coffee, tea, soup, sauce, liquid, beer, wine]
+  granular: [rice, flour, sugar, salt, sand, cereal, powder, beans]
+  immovable: [table, wall, counter, floor, ground, countertop, desk, shelf, sink, stove, door_frame]
+  person: [person, man, woman, child, hand, arm, head, body]
+
+# classes that may SUPPORT another object from below (the `hover` and `support` rules need one
+# of these detected under the object before they may say anything at all)
+support_classes:
+  [table, counter, countertop, desk, shelf, floor, ground, tray, plate, chair, stove, sink, box,
+   bench, stool, board, mat]
+
+# §6.2 `support` pre-check: surfaces the detector vocabulary does NOT contain. When the patient
+# rests on one of these the expectation cannot be checked -> `unobservable`, never `implausible`.
+support_classes_undetected: [floor, ground, carpet, rug, grass, road, pavement]
+
+# classes a depth-order conflict must not fire on (C7 interpenetration exception)
+transparent_classes: [glass, window, bottle, jar, mesh, screen, net, plastic_wrap, windshield]
+
+# §7.3 closed reason list for the L5 explanation call
+diff_reasons:
+  [different_action, different_object, different_outcome, same_action_wrong_dynamics,
+   never_started, perception_gap, not_reached]
+
+# roles a grounded entity may take in an annotation (§3.2)
+entity_roles: [subject, patient, reference, cause, tool, destination]

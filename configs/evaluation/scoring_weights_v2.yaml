@@ -1,0 +1,98 @@
+# =========================================================================
+# Scoring weights v2 — enables the anticipation-metric extensions
+# (ADE/FDE, per-step flow errors, PCK/OKS, contact P/F1, horizon AUC,
+# instance matching). Deep-merged over the built-in defaults; pass via
+#   python -m evaluation.run_scoring --weights configs/evaluation/scoring_weights_v2.yaml
+#
+# The v1 file (scoring_weights.yaml) reports the same metrics with zero
+# weight — headline numbers there are unchanged from the pre-extension
+# formulation. Use v2 when the new metrics should count.
+# =========================================================================
+
+metric_params:
+  clip_divergence_tau: 0.80
+  divergence_patience: 3
+  caption_stride: 8
+  center_error_norm: 0.25
+  pose_kp_conf_min: 0.3
+  pose_error_norm: 0.5
+  pose_pck_thresh: 0.1             # PCK threshold, fraction of person bbox diag
+  tau_event_s: 1.0
+  instance_iou_floor: 0.1          # min IoU for an instance match (axis C)
+  ade_scale: 0.1                   # ADE = 10% of image diag -> score exp(-1)
+  use_clip_text: false
+  clip_text_sim_range: [0.10, 0.35]
+  max_pairs: 40
+  max_triples: 30
+  max_screens_per_object: 2
+
+axis_metric_weights:
+  B:                               # Semantic fidelity (paired)
+    clip_trajectory_similarity: 0.30
+    divergence_horizon: 0.20
+    clip_horizon_auc: 0.15
+    video_caption_agreement: 0.15
+    frame_caption_agreement: 0.10
+    action_keyword_overlap: 0.10
+  C:                               # Entity fidelity (paired, instance-aware)
+    object_presence_f1: 0.22
+    geometric_agreement: 0.18
+    instance_iou: 0.12
+    count_mae: 0.08
+    visibility_agreement: 0.12
+    material_agreement: 0.14
+    size_3d_agreement: 0.14
+  D:                               # Dynamics fidelity (paired)
+    track_similarity: 0.12
+    ade_2d: 0.09
+    fde_2d: 0.05
+    flow_consistency: 0.09
+    flow_angular_error: 0.05
+    flow_magnitude_ratio: 0.04
+    scene_flow_agreement: 0.05
+    scene_flow_epe: 0.06
+    scene_flow_angular: 0.04
+    motion_profile_correlation: 0.07
+    speed_mae: 0.04
+    accel_mae: 0.04
+    jerk_ratio: 0.02
+    path_length_ratio: 0.02
+    global_motion_ratio: 0.04
+    camera_agreement: 0.04
+    camera_rotation_geodesic: 0.03
+    pose_fidelity: 0.04
+    pose_pck: 0.04
+    pose_oks: 0.03
+  E:                               # Relational & event fidelity (paired)
+    scene_graph_triple_f1: 0.22
+    scene_graph_vlm_f1: 0.08
+    rcc8_frame_agreement: 0.18
+    contact_event_score: 0.22
+    contact_f1: 0.12
+    contact_duration_iou: 0.08
+    event_order_score: 0.10
+    # contact_precision stays a diagnostic (folded into contact_f1).
+    contact_precision: 0.0
+  J:                               # Pixel/perceptual fidelity (step-20 cache)
+    lpips_future: 0.35
+    ssim_future: 0.20
+    tlp_ratio: 0.15
+    boundary_lpips: 0.20
+    boundary_change: 0.10
+  K:                               # V-JEPA 2 embedding distance (step-21 cache)
+    vjepa2_similarity: 0.5
+    vjepa2_global_distance: 0.3
+    vjepa2_horizon_auc: 0.2
+
+# Include axes J and K in the fidelity headline (each drops out
+# gracefully for pairs without its step-20/21 cache — weights renormalise).
+headline_axis_weights:
+  fidelity:
+    B: 0.20
+    C: 0.17
+    D: 0.16
+    E: 0.13
+    H_paired: 0.04
+    I: 0.12
+    J: 0.10
+    K: 0.08

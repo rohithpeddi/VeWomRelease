@@ -1,0 +1,59 @@
+#!/bin/bash
+# =============================================================================
+# Generation testing on the cluster — per-plugin variants + Box sync.
+#
+# Runs run_plugin_ablation.py (baseline, each plugin individually, all)
+# with the {method_name}/{iteration_number} output layout under
+# <output_dir>/generation_testing, then uploads the tree to the Box
+# folder "generation_testing" (id <YOUR_BOX_FOLDER_ID>).
+#
+# Submit from the repo root on the cluster:
+#   qsub scripts/pbs/generation_testing.pbs
+# =============================================================================
+#PBS -N gen_testing
+#PBS -P <project_id>
+#PBS -q standard
+#PBS -l select=1:ncpus=8:ngpus=1
+#PBS -l walltime=24:00:00
+#PBS -j oe
+
+set -o pipefail
+
+REPO=/path/to/VideoWorldModelsOOD
+CFG=configs/generation/generation_pragya_wan.yaml
+WAN_PY=/path/to/conda/envs/vewom_wan/bin/python
+SYNC_PY=/path/to/conda/envs/vgent/bin/python
+
+cd "$REPO" || exit 1
+
+echo "== $(date) on $(hostname), job ${PBS_JOBID:-<none>} =="
+
+# If PBS/cgroups didn't pin a GPU, pick the one with the least memory used.
+if [ -z "$CUDA_VISIBLE_DEVICES" ]; then
+    export CUDA_VISIBLE_DEVICES=$(nvidia-smi \
+        --query-gpu=index,memory.used --format=csv,noheader,nounits \
+        | sort -t, -k2 -n | head -1 | cut -d, -f1)
+    echo "CUDA_VISIBLE_DEVICES unset by PBS; picked GPU $CUDA_VISIBLE_DEVICES"
+fi
+nvidia-smi --query-gpu=index,name,memory.used,memory.total --format=csv
+
+echo "== Generation (env vewom_wan) =="
+"$WAN_PY" scripts/run_plugin_ablation.py "$CFG" \
+    --layout method \
+    --output-subdir generation_testing \
+    --num-segments 1
+GEN_RC=$?
+echo "== Generation finished rc=$GEN_RC =="
+
+echo "== Box sync (env vgent, on login node — compute nodes can't reach the proxy) =="
+# Box API is only reachable through the cluster proxy, and only from login
+# nodes; hop back to the submission host to upload.
+LOGIN_HOST=${PBS_O_HOST:-login-node}
+ssh -o BatchMode=yes -o ConnectTimeout=30 "${LOGIN_HOST%%.*}" \
+    "cd '$REPO' && https_proxy=http://<proxy_host>:<port> \
+     '$SYNC_PY' scripts/sync_generation_testing_to_box.py '$CFG'"
+SYNC_RC=$?
+echo "== Box sync finished rc=$SYNC_RC =="
+
+echo "== $(date) done: generation rc=$GEN_RC, sync rc=$SYNC_RC =="
+exit $(( GEN_RC != 0 || SYNC_RC != 0 ))

@@ -1,0 +1,51 @@
+# =============================================================================
+# Agentic PRO — L1 window scan (setup/AGENTIC_EVALUATION_PRO.md §3.4, §11.1)
+# =============================================================================
+# Proposer 2. The tool rules cannot propose what no cache measures, and cannot see an object
+# the detector never tracked — which is precisely the object most likely to appear from nowhere.
+# The scan asks for the MECHANISM first; code maps mechanism -> category through the closed list.
+# The model's own category is recorded for the agreement study and is NOT used.
+# Placeholders use string.Template ($name). Part of `evaluator_version`.
+# =============================================================================
+
+system: |
+  You are an annotator for a video physical-reasoning benchmark. You look at sampled frames of one
+  video and name what is physically wrong in them, in a fixed taxonomy. You never produce, copy or
+  edit a score. Every claim must cite evidence ids (eids) you were shown or a frame you were shown;
+  uncited claims are discarded. You are not told whether this video is real footage or generated,
+  and you must not guess. Respond with ONE JSON object. No markdown.
+
+scan: |
+  Window $window_id, $start_s–$end_s s. You see $n sampled frames in order; the crops beside each
+  frame are the objects the benchmark tracks as participants.
+
+  ## Facts for this window
+  $facts
+
+  ## The taxonomy of physical anomalies
+  $taxonomy_table
+
+  ## Tracked objects in this window
+  $inventory
+
+  Name every visible physical anomaly in this window, or none. For each one give:
+    * the mechanism from the taxonomy list — or, if none of them fits, a mechanism of at most 12
+      words of your own;
+    * the first and the last frame in which it is visible (frame numbers from the list above);
+    * the object or objects involved, by track id from the inventory — or, if the object has no
+      track at all, by label together with a box [x0, y0, x1, y1] on a named frame;
+    * one sentence saying what is physically wrong, not what it looks like;
+    * the eids that show it.
+
+  Do not describe style, blur, resolution, lighting mood, or what you would expect to see next.
+  Do not report an anomaly you cannot point to in a frame. An object that is simply out of view
+  behind another object is not an anomaly.
+
+  {"proposals": [{"mechanism": "...", "first_frame": 0, "last_frame": 0,
+                  "entities": [{"track": "..."} | {"label": "...", "box": [0,0,0,0], "frame": 0}],
+                  "description": "...", "cites": ["..."]}]}
+
+verb_family: |
+  The verb "$verb" is not in the benchmark's vocabulary. Which of these families does it belong to?
+  $families
+  Answer with one family name and nothing else.

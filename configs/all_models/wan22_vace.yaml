@@ -1,0 +1,39 @@
+model_id: "Wan-AI/Wan2.1-VACE-14B-diffusers"
+local_dir: "Wan2.1-VACE-14B-diffusers"
+model_type: "video-any-to-video-moe-dit"
+pipeline: "diffusers"
+
+loading:
+  pipeline_class: "WanVACEPipeline"
+  torch_dtype: "bfloat16"
+  enable_cpu_offload: true
+
+architecture:
+  total_params: "27B"
+  active_params: "14B"
+  moe_design: "two-expert (high-noise + low-noise)"
+  supported_resolutions:
+    - "480p"
+    - "720p"
+
+inference:
+  default_params:
+    num_frames: 81
+    height: 480
+    width: 832
+    num_inference_steps: 30
+    guidance_scale: 5.0
+
+capabilities:
+  - "video-to-video"
+  - "video-extension"
+  - "video-continuation"
+  - "first-last-frame-to-video"
+  - "video-inpainting"
+  - "masked-generation"
+
+requirements:
+  torch_version: ">=2.4.0"
+  min_gpu_vram_gb: 80
+  recommended_gpus: "8x A100 80GB"
+  flash_attn: "optional but recommended"

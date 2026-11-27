@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physion/seam.json",
+  "title": "seam — EXTENSION ONLY (§E): where generation starts",
+  "description": "Targets exist only where frame origin is known by construction (future_only continuations with a per-frame origin manifest). API full_video clips carry NO target and are excluded from seam evaluation.",
+  "x-supervised": [
+    "provenance",
+    "generated_span"
+  ],
+  "x-reward": [
+    "prov",
+    "seam"
+  ],
+  "x-extension": true,
+  "type": "object",
+  "properties": {
+    "provenance": {
+      "$ref": "common.json#/$defs/provenance"
+    },
+    "generated_span": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "number",
+        "minimum": 0
+      }
+    }
+  },
+  "required": [
+    "provenance",
+    "generated_span"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,135 @@
+# =============================================================================
+# PAPER-ABLATION scoring — run_scoring over the cached generated cells
+# CPU-only: reads the per-video tool caches, no GPU needed. Safe to run on a
+# login node or any compute node with the vewom_eval env.
+# =============================================================================
+# PREREQUISITE — the ORIGINALS caches must be complete for the dataset you are
+# scoring, and must have been built with the SAME --frame-skip 3:
+#     ~/OUTPUTS/VideoWorldOODCache/oops/*_original
+#     ~/OUTPUTS/VideoWorldOODCache/captaincook/*_original
+# Check readiness before scoring:
+#     find ~/OUTPUTS/VideoWorldOODCache/oops        -name vbench_motion.json | wc -l   # want ~1547
+#     find ~/OUTPUTS/VideoWorldOODCache/captaincook -name vbench_motion.json | wc -l   # want ~148
+# Scoring a dataset before its originals finish will silently produce far fewer
+# matched pairs (pairs are matched by segment stem across the two cache roots).
+#
+# SETUP (once):
+#     conda activate vewom_eval
+#     cd /path/to/VideoWorldModelsOOD
+#     mkdir -p results/v3
+#
+# --gen-fps 16  → Wan generation fps. (Would be 24 for LTX; check the generation
+#                 manifest's generation_fps if you ever mix models.)
+# Sanity-check each output: videos[i].alignment.exact must be true, else the
+# segment metadata was not found and PNR alignment fell back to identity.
+#
+# 2026-07-27 — all cells now score with the v3 ABLATION weights
+# (configs/evaluation/scoring_weights_v3_ablation.yaml: J/K/L in fidelity,
+# horizon-AUC duplicates zeroed, future-dependent metrics upweighted) and
+# --require-exact (a missing alignment.json would otherwise compare the
+# generated CONTEXT frames against post-PNR GT — silently, with exact
+# alignment_fraction < 1). Outputs go to results/v3/ — v1-scored files in
+# results/ are on a DIFFERENT composite scale; never mix them in a table.
+# Cell means are still computed on unequal segment sets — for any
+# cross-cell claim use the paired comparisons below, or
+# scripts/run_ablation_paired_comparison.py for the full grid on the
+# common-stem intersection.
+#
+# NOTE on Axis F (text-conditioning faithfulness): run_scoring's
+# --anticipation-dir expects <segment>_anticipation.json, but the generation
+# wrote <segment>_prompts.json sidecars alongside each mp4. Until those are
+# converted, Axis F comes back null. Omit the flag (as below) or convert first.
+# =============================================================================
+
+
+# #############################################################################
+# OOPS  (12 cells)
+# #############################################################################
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/oops --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/baseline/1/oops --setting anticipation_text__baseline --segments-root /path/to/DATASETS/VideoWorldOOD/segments/oops --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_oops_anticipation_text__baseline.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/oops --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio/1/oops --setting anticipation_text__tedio --segments-root /path/to/DATASETS/VideoWorldOOD/segments/oops --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_oops_anticipation_text__tedio.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/oops --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+bachvid/1/oops --setting anticipation_text__tedio+bachvid --segments-root /path/to/DATASETS/VideoWorldOOD/segments/oops --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_oops_anticipation_text__tedio+bachvid.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/oops --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+bachvid+memalign/1/oops --setting anticipation_text__tedio+bachvid+memalign --segments-root /path/to/DATASETS/VideoWorldOOD/segments/oops --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_oops_anticipation_text__tedio+bachvid+memalign.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/oops --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+bachvid+memalign+ug_future/1/oops --setting anticipation_text__tedio+bachvid+memalign+ug_future --segments-root /path/to/DATASETS/VideoWorldOOD/segments/oops --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_oops_anticipation_text__tbm+ug_future.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/oops --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+ug_future/1/oops --setting anticipation_text__tedio+ug_future --segments-root /path/to/DATASETS/VideoWorldOOD/segments/oops --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_oops_anticipation_text__tedio+ug_future.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/oops --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/baseline/tedio+bachvid+memalign/1/oops --setting baseline__tedio+bachvid+memalign --segments-root /path/to/DATASETS/VideoWorldOOD/segments/oops --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_oops_baseline__tbm.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/oops --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/detection_text/tedio+bachvid+memalign/1/oops --setting detection_text__tedio+bachvid+memalign --segments-root /path/to/DATASETS/VideoWorldOOD/segments/oops --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_oops_detection_text__tbm.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/oops --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/event_text/tedio+bachvid+memalign/1/oops --setting event_text__tedio+bachvid+memalign --segments-root /path/to/DATASETS/VideoWorldOOD/segments/oops --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_oops_event_text__tbm.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/oops --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/interaction_chunked/tedio+bachvid+memalign/1/oops --setting interaction_chunked__tedio+bachvid+memalign --segments-root /path/to/DATASETS/VideoWorldOOD/segments/oops --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_oops_interaction_chunked__tbm.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/oops --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/sg_chunked/tedio+bachvid+memalign/1/oops --setting sg_chunked__tedio+bachvid+memalign --segments-root /path/to/DATASETS/VideoWorldOOD/segments/oops --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_oops_sg_chunked__tbm.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/oops --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/sg_chunked/tedio+bachvid+memalign+intent_align/1/oops --setting sg_chunked__tbm+intent_align --segments-root /path/to/DATASETS/VideoWorldOOD/segments/oops --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_oops_sg_chunked__tbm+intent_align.json
+
+
+# #############################################################################
+# CAPTAINCOOK  (12 cells)
+# #############################################################################
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/baseline/1/captaincook --setting anticipation_text__baseline --segments-root /path/to/DATASETS/VideoWorldOOD/segments/captaincook --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_captaincook_anticipation_text__baseline.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio/1/captaincook --setting anticipation_text__tedio --segments-root /path/to/DATASETS/VideoWorldOOD/segments/captaincook --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_captaincook_anticipation_text__tedio.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+bachvid/1/captaincook --setting anticipation_text__tedio+bachvid --segments-root /path/to/DATASETS/VideoWorldOOD/segments/captaincook --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_captaincook_anticipation_text__tedio+bachvid.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+bachvid+memalign/1/captaincook --setting anticipation_text__tedio+bachvid+memalign --segments-root /path/to/DATASETS/VideoWorldOOD/segments/captaincook --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_captaincook_anticipation_text__tbm.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+bachvid+memalign+ug_future/1/captaincook --setting anticipation_text__tbm+ug_future --segments-root /path/to/DATASETS/VideoWorldOOD/segments/captaincook --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_captaincook_anticipation_text__tbm+ug_future.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+ug_future/1/captaincook --setting anticipation_text__tedio+ug_future --segments-root /path/to/DATASETS/VideoWorldOOD/segments/captaincook --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_captaincook_anticipation_text__tedio+ug_future.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/baseline/tedio+bachvid+memalign/1/captaincook --setting baseline__tedio+bachvid+memalign --segments-root /path/to/DATASETS/VideoWorldOOD/segments/captaincook --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_captaincook_baseline__tbm.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/detection_text/tedio+bachvid+memalign/1/captaincook --setting detection_text__tedio+bachvid+memalign --segments-root /path/to/DATASETS/VideoWorldOOD/segments/captaincook --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_captaincook_detection_text__tbm.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/event_text/tedio+bachvid+memalign/1/captaincook --setting event_text__tedio+bachvid+memalign --segments-root /path/to/DATASETS/VideoWorldOOD/segments/captaincook --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_captaincook_event_text__tbm.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/interaction_chunked/tedio+bachvid+memalign/1/captaincook --setting interaction_chunked__tedio+bachvid+memalign --segments-root /path/to/DATASETS/VideoWorldOOD/segments/captaincook --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_captaincook_interaction_chunked__tbm.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/sg_chunked/tedio+bachvid+memalign/1/captaincook --setting sg_chunked__tedio+bachvid+memalign --segments-root /path/to/DATASETS/VideoWorldOOD/segments/captaincook --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_captaincook_sg_chunked__tbm.json
+
+python -m evaluation.run_scoring --original-cache /path/to/OUTPUTS/VideoWorldOODCache/captaincook --generated-cache /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/sg_chunked/tedio+bachvid+memalign+intent_align/1/captaincook --setting sg_chunked__tbm+intent_align --segments-root /path/to/DATASETS/VideoWorldOOD/segments/captaincook --gen-fps 16 --config configs/evaluation/evaluation_pragya.yaml --weights configs/evaluation/scoring_weights_v3_ablation.yaml --require-exact --output results/v3/scores_captaincook_sg_chunked__tbm+intent_align.json
+
+
+# =============================================================================
+# PAIRED COMPARISONS (after the per-cell score files exist)
+# =============================================================================
+# Table 2 — variant axis (conditioning fixed = anticipation_text):
+#   baseline vs each plugin stack. Deltas are directional: positive = 2nd file higher.
+python -m evaluation.run_setting_comparison --scores results/v3/scores_oops_anticipation_text__baseline.json results/v3/scores_oops_anticipation_text__tedio+bachvid+memalign.json --labels baseline FULL --output results/v3/cmp_oops_variant_baseline_vs_FULL.json
+
+python -m evaluation.run_setting_comparison --scores results/v3/scores_oops_anticipation_text__tedio.json results/v3/scores_oops_anticipation_text__tedio+bachvid.json --labels tedio tedio+bachvid --output results/v3/cmp_oops_variant_tedio_vs_tb.json
+
+python -m evaluation.run_setting_comparison --scores results/v3/scores_oops_anticipation_text__tedio+bachvid+memalign.json results/v3/scores_oops_anticipation_text__tbm+ug_future.json --labels FULL FULL+ug_future --output results/v3/cmp_oops_variant_FULL_vs_ugfuture.json
+
+# Table 1 — conditioning axis (variant fixed = tedio+bachvid+memalign):
+python -m evaluation.run_setting_comparison --scores results/v3/scores_oops_anticipation_text__tedio+bachvid+memalign.json results/v3/scores_oops_baseline__tbm.json --labels anticipation baseline --output results/v3/cmp_oops_cond_anticipation_vs_baseline.json
+
+python -m evaluation.run_setting_comparison --scores results/v3/scores_oops_anticipation_text__tedio+bachvid+memalign.json results/v3/scores_oops_detection_text__tbm.json --labels anticipation detection --output results/v3/cmp_oops_cond_anticipation_vs_detection.json
+
+python -m evaluation.run_setting_comparison --scores results/v3/scores_oops_anticipation_text__tedio+bachvid+memalign.json results/v3/scores_oops_event_text__tbm.json --labels anticipation event --output results/v3/cmp_oops_cond_anticipation_vs_event.json
+
+python -m evaluation.run_setting_comparison --scores results/v3/scores_oops_anticipation_text__tedio+bachvid+memalign.json results/v3/scores_oops_interaction_chunked__tbm.json --labels anticipation interaction --output results/v3/cmp_oops_cond_anticipation_vs_interaction.json
+
+python -m evaluation.run_setting_comparison --scores results/v3/scores_oops_anticipation_text__tedio+bachvid+memalign.json results/v3/scores_oops_sg_chunked__tbm.json --labels anticipation sg_chunked --output results/v3/cmp_oops_cond_anticipation_vs_sg.json
+
+# Add --include-metrics for the per-metric breakdown (verbose).
+
+# =============================================================================
+# OPTIONAL — per-module scores + heavy-artifact pruning (frees depth_maps/,
+# clip_features/, scene_flow/, viz/). Only prune AFTER every setting has been
+# scored against the originals; --prune all also prunes the shared originals.
+# =============================================================================
+# python -m evaluation.run_module_scores --original-cache <orig> --generated-cache <gen> \
+#     --setting <name> --segments-root <segs> --gen-fps 16 \
+#     --output results/module_scores_<ds>_<cell>.json --prune generated
+# =============================================================================

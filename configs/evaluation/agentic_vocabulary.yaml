@@ -1,0 +1,211 @@
+# =============================================================================
+# Agentic evaluation — Planner vocabulary (setup/AGENTIC_EVALUATION.md Appendix A)
+# =============================================================================
+# The single source of what the Planner may name. Built from the 2026-09-15
+# audit of evaluation/run_tools.py (STEP_CACHE_NAMES), evaluation/tools,
+# evaluation/skills and configs/evaluation/scoring_weights_v4_anchored.yaml.
+# Regenerate whenever Appendix A changes. Part of `evaluator_version`.
+#
+# metrics.<name>:
+#   axis, construct  (RF | PP | VQ | CA), sides (both | candidate | seam),
+#   scope (instance | instance_pair | label | label_pair | set | global),
+#   temporal_support (window | window_with_context | whole_clip),
+#   context_before_s / context_after_s, min_samples, alignment_policy
+#   (frame | event | dtw | warp | set), level (semantic | dynamics | appearance, section 5.6),
+#   reports_timing, dependency_group_key, needs
+#   (cache names), flat_by_default, plannable, calibration (anchored | deferred),
+#   presence_check.
+# =============================================================================
+version: 1
+
+# --- caches written by run_tools (A.1 + A.2) ---------------------------------
+caches:
+  - vlm_discovery
+  - object_detector
+  - object_tracker
+  - depth_estimator
+  - boxer_3d_obbs
+  - vitpose_poses
+  - motion_estimator
+  - spatial_relation
+  - contact_detector
+  - scene_graph_builder
+  - material_classifier
+  - point_tracker
+  - optical_flow_estimator
+  - scene_graph_builder_vlm
+  - frame_captioner
+  - video_captioner
+  - scene_flow_estimator
+  - clip_extractor
+  - vbench_consistency
+  - vbench_quality
+  - vbench_alignment
+  - vbench_motion
+  - vbench_semantic
+  - vbench
+  - pixel_metrics
+  - vjepa2_extractor
+  - instance_appearance
+
+# prompt-facing name -> cache name
+aliases:
+  pose_estimator: vitpose_poses
+
+# registry tools with no cache (on demand only; no skill reads their facts)
+no_cache_tools: [segmentation, geometry]
+
+# Storage side of caches that are PAIRED but live under one video only
+# (review finding 12). Caches not listed exist on both sides.
+cache_storage:
+  pixel_metrics: [gen]
+
+# caches only producible through a VLM session step of run_tools
+vlm_session_caches: [vlm_discovery, material_classifier, scene_graph_builder_vlm, frame_captioner, video_captioner]
+
+# --- skills (A.3) ------------------------------------------------------------
+# status: runnable | parameter_only | excluded ; v1: in the Planner vocabulary
+# reads: fact keys the evaluate body actually accesses (the dependency set the
+# Controller resolves — NOT the declared required_tools)
+skills:
+  object_permanence:         {status: runnable, v1: true,  reads: [object_tracker, point_tracker], params: [object, occluder], modes: [agreement, candidate_verdict]}
+  spatiotemporal_continuity: {status: runnable, v1: true,  reads: [object_tracker, optical_flow_estimator, point_tracker], params: [object], modes: [agreement, candidate_verdict]}
+  size_constancy:            {status: runnable, v1: true,  reads: [object_detector, depth_estimator], params: [object], modes: [agreement, candidate_verdict]}
+  solidity_violation:        {status: runnable, v1: true,  reads: [object_detector, object_tracker], params: [object, screen], modes: [agreement, candidate_verdict]}
+  rcc8_consistency:          {status: runnable, v1: true,  reads: [spatial_relation], params: [statements], modes: [agreement, candidate_verdict], note: "flat ~0.98 globally; only worth naming on a specific triple"}
+  rcc8_transitive_closure:   {status: runnable, v1: true,  reads: [spatial_relation], params: [chain, query_subject, query_object], modes: [agreement], note: "Planner must supply the chain"}
+  depth_ordering:            {status: runnable, v1: true,  reads: [depth_estimator], params: [objects], modes: [agreement]}
+  topological_forecasting:   {status: runnable, v1: true,  reads: [spatial_relation], params: [subject, object], modes: [agreement]}
+  viewpoint_disambiguation:  {status: runnable, v1: true,  reads: [contact_detector, depth_estimator], params: [subject, object], modes: [agreement, candidate_verdict]}
+  material_consistency:      {status: runnable, v1: true,  reads: [material_classifier, material_classifier_gt], params: [], modes: [agreement], note: "dual-video; the Controller merges the original's facts under _gt"}
+  tunnel_effect:             {status: runnable, v1: true,  reads: [motion_estimator, optical_flow_estimator], params: [object, occluder], modes: [agreement, candidate_verdict]}
+  efficiency:                {status: excluded, v1: false, reads: [motion_estimator, point_tracker], reason: "measures action efficiency, not physical consistency"}
+  allocentric_spatial:       {status: excluded, v1: false, reads: [pose_estimator], reason: "needs the vitpose_poses alias applied to the fact bundle; untested"}
+  container_affordance:      {status: parameter_only, v1: false, reads: [], reason: "reads no tool facts; needs a parameter deriver (A.5 gap 1)"}
+  support_relation:          {status: parameter_only, v1: false, reads: [], reason: "reads no tool facts; needs a parameter deriver (A.5 gap 1)"}
+  shell_game:                {status: parameter_only, v1: false, reads: [], reason: "reads no tool facts; needs a parameter deriver (A.5 gap 1)"}
+  invisible_displacement:    {status: parameter_only, v1: false, reads: [], reason: "reads no tool facts; needs a parameter deriver (A.5 gap 1)"}
+
+# --- metrics (A.4) -----------------------------------------------------------
+metric_defaults:
+  sides: both
+  scope: global
+  temporal_support: window
+  context_before_s: 0.0
+  context_after_s: 0.0
+  min_samples: 4
+  alignment_policy: frame
+  reports_timing: false
+  flat_by_default: false
+  plannable: true
+  calibration: anchored
+  presence_check: false
+  sample_unit: frames      # frames | events | windows | objects | clip — the unit min_samples counts
+  level: dynamics          # semantic | dynamics | appearance (section 5.6); RF detail levels run under the tempo warp
+
+metrics:
+  # Axis A — intrinsic quality (VQ)
+  quality_absolute:   {sample_unit: clip, axis: A, construct: VQ, sides: candidate, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [vbench], dependency_group_key: vbench}
+  quality_retention:  {sample_unit: clip, axis: A, construct: VQ, sides: both, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [vbench], dependency_group_key: vbench, flat_by_default: true}
+
+  # Axis B — semantic fidelity (RF)
+  end_state_clip_similarity:  {level: semantic, alignment_policy: set, sample_unit: clip, axis: B, construct: RF, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [clip_extractor], dependency_group_key: clip_extractor, note: "cosine between the mean CLIP embeddings of the last quarter of each side's future"}
+  clip_trajectory_dtw:        {level: semantic, alignment_policy: dtw, sample_unit: clip, axis: B, construct: RF, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [clip_extractor], dependency_group_key: clip_extractor, note: "whole-future CLIP trajectory similarity under the best monotone warp, scaled by the stasis ratio (a hovering or frozen future moves less than the original)"}
+  clip_trajectory_similarity: {level: dynamics, alignment_policy: warp, axis: B, construct: RF, scope: global, needs: [clip_extractor], dependency_group_key: clip_extractor}
+  divergence_horizon:         {level: dynamics, alignment_policy: warp, axis: B, construct: RF, scope: global, needs: [clip_extractor], dependency_group_key: clip_extractor, reports_timing: true}
+  clip_horizon_auc:           {level: dynamics, alignment_policy: warp, axis: B, construct: RF, scope: global, needs: [clip_extractor], dependency_group_key: clip_extractor, flat_by_default: true}
+  frame_caption_agreement:    {level: dynamics, alignment_policy: warp, axis: B, construct: RF, scope: global, needs: [frame_captioner], dependency_group_key: frame_captioner, min_samples: 2}
+  video_caption_agreement:    {level: semantic, alignment_policy: set, sample_unit: clip, axis: B, construct: RF, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [video_captioner], dependency_group_key: video_captioner}
+  action_keyword_overlap:     {level: semantic, alignment_policy: set, sample_unit: clip, axis: B, construct: RF, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [video_captioner], dependency_group_key: video_captioner, flat_by_default: true}
+
+  # Axis C — entity fidelity (RF)
+  object_presence_f1:    {level: appearance, alignment_policy: warp, axis: C, construct: RF, scope: set, needs: [object_detector], dependency_group_key: object_detector, presence_check: true}
+  geometric_agreement:   {level: appearance, alignment_policy: warp, axis: C, construct: RF, scope: instance, needs: [object_detector, object_tracker], dependency_group_key: object_detector}
+  instance_iou:          {level: appearance, alignment_policy: warp, axis: C, construct: RF, scope: instance, needs: [object_detector, object_tracker], dependency_group_key: object_detector}
+  count_mae:             {level: appearance, alignment_policy: warp, sample_unit: frames, axis: C, construct: RF, scope: label, needs: [object_detector], dependency_group_key: object_detector, note: "reports per-frame count comparisons (num_samples)"}
+  visibility_agreement:  {level: appearance, alignment_policy: warp, axis: C, construct: RF, scope: instance, temporal_support: window_with_context, context_before_s: 0.5, context_after_s: 0.5, needs: [point_tracker, object_tracker], dependency_group_key: point_tracker, presence_check: true}
+  material_agreement:    {level: appearance, alignment_policy: warp, sample_unit: objects, axis: C, construct: RF, scope: label, temporal_support: whole_clip, min_samples: 1, needs: [material_classifier], dependency_group_key: material_classifier}
+  size_3d_agreement:     {level: appearance, alignment_policy: warp, sample_unit: objects, axis: C, construct: RF, scope: label, temporal_support: whole_clip, min_samples: 1, needs: [boxer_3d_obbs], dependency_group_key: boxer_3d_obbs}
+
+  # Axis D — dynamics fidelity (RF)
+  track_similarity:            {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: instance, temporal_support: window_with_context, context_before_s: 0.5, context_after_s: 0.2, needs: [point_tracker, object_tracker], dependency_group_key: point_tracker}
+  ade_2d:                      {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: instance, temporal_support: window_with_context, context_before_s: 0.5, context_after_s: 0.2, needs: [point_tracker, object_tracker], dependency_group_key: point_tracker}
+  fde_2d:                      {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: instance, temporal_support: window_with_context, context_before_s: 0.5, context_after_s: 0.2, needs: [point_tracker, object_tracker], dependency_group_key: point_tracker}
+  flow_consistency:            {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: global, temporal_support: window_with_context, context_before_s: 0.2, context_after_s: 0.0, needs: [optical_flow_estimator], dependency_group_key: optical_flow_estimator}
+  flow_angular_error:          {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: global, temporal_support: window_with_context, context_before_s: 0.2, context_after_s: 0.0, needs: [optical_flow_estimator], dependency_group_key: optical_flow_estimator}
+  flow_magnitude_ratio:        {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: global, temporal_support: window_with_context, context_before_s: 0.2, context_after_s: 0.0, needs: [optical_flow_estimator], dependency_group_key: optical_flow_estimator}
+  scene_flow_agreement:        {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: global, needs: [scene_flow_estimator], dependency_group_key: scene_flow_estimator}
+  scene_flow_epe:              {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: global, needs: [scene_flow_estimator], dependency_group_key: scene_flow_estimator}
+  scene_flow_angular:          {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: global, needs: [scene_flow_estimator], dependency_group_key: scene_flow_estimator}
+  motion_profile_correlation:  {level: dynamics, axis: D, construct: RF, scope: instance, temporal_support: window_with_context, context_before_s: 0.5, context_after_s: 0.2, min_samples: 6, alignment_policy: dtw, needs: [object_tracker, motion_estimator], dependency_group_key: object_tracker}
+  speed_mae:                   {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: instance, temporal_support: window_with_context, context_before_s: 0.5, context_after_s: 0.2, min_samples: 6, needs: [object_tracker, motion_estimator], dependency_group_key: object_tracker}
+  accel_mae:                   {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: instance, temporal_support: window_with_context, context_before_s: 0.5, context_after_s: 0.2, min_samples: 6, needs: [object_tracker, motion_estimator], dependency_group_key: object_tracker}
+  jerk_ratio:                  {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: instance, temporal_support: window_with_context, context_before_s: 0.5, context_after_s: 0.2, min_samples: 6, needs: [object_tracker, motion_estimator], dependency_group_key: object_tracker}
+  path_length_ratio:           {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: instance, temporal_support: window_with_context, context_before_s: 0.5, context_after_s: 0.2, min_samples: 6, needs: [object_tracker, motion_estimator], dependency_group_key: object_tracker}
+  global_motion_ratio:         {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: global, needs: [optical_flow_estimator], dependency_group_key: optical_flow_estimator, note: "needs step-9 global_flow_time_series (absent in legacy caches)"}
+  camera_agreement:            {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: global, needs: [depth_estimator], dependency_group_key: depth_estimator, note: "camera_poses live in the depth cache"}
+  camera_rotation_geodesic:    {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: global, needs: [depth_estimator], dependency_group_key: depth_estimator}
+  pose_fidelity:               {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: instance, needs: [vitpose_poses, object_tracker], dependency_group_key: vitpose_poses}
+  pose_pck:                    {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: instance, needs: [vitpose_poses, object_tracker], dependency_group_key: vitpose_poses}
+  pose_oks:                    {level: dynamics, alignment_policy: warp, axis: D, construct: RF, scope: instance, needs: [vitpose_poses, object_tracker], dependency_group_key: vitpose_poses}
+
+  # Axis E — relational & event fidelity (RF)
+  event_onset_f1:         {level: semantic, alignment_policy: set, sample_unit: events, axis: E, construct: RF, scope: set, temporal_support: whole_clip, min_samples: 1, needs: [contact_detector], dependency_group_key: contact_detector, note: "F1 of contact PAIRS whose contact BEGINS inside each side's future (canonical labels, person/focal pairs, min duration); a frozen future has no onsets"}
+  relation_transition_f1: {level: semantic, alignment_policy: set, sample_unit: clip, axis: E, construct: RF, scope: set, temporal_support: whole_clip, min_samples: 1, needs: [scene_graph_builder], dependency_group_key: scene_graph_builder, note: "F1 of relations GAINED or LOST over the future relative to the PNR state; a frozen future has none"}
+  end_state_relation_f1:  {level: semantic, alignment_policy: set, sample_unit: clip, axis: E, construct: RF, scope: set, temporal_support: whole_clip, min_samples: 1, needs: [scene_graph_builder], dependency_group_key: scene_graph_builder, note: "F1 between the relation sets of the LAST quarter of each side's future: did it end where the original ended"}
+  event_set_recall:       {level: semantic, alignment_policy: set, sample_unit: events, axis: E, construct: RF, scope: set, temporal_support: whole_clip, min_samples: 1, needs: [contact_detector], dependency_group_key: contact_detector, note: "recall of the original's post-PNR contact pairs anywhere in the generated future (time-free)"}
+  scene_graph_set_f1:     {level: semantic, alignment_policy: set, sample_unit: clip, axis: E, construct: RF, scope: set, temporal_support: whole_clip, min_samples: 1, needs: [scene_graph_builder], dependency_group_key: scene_graph_builder, note: "F1 between the edge SETS accumulated over the whole future (tempo-free)"}
+  scene_graph_triple_f1:  {level: dynamics, alignment_policy: warp, axis: E, construct: RF, scope: set, needs: [scene_graph_builder], dependency_group_key: scene_graph_builder}
+  scene_graph_vlm_f1:     {level: dynamics, alignment_policy: warp, axis: E, construct: RF, scope: set, needs: [scene_graph_builder_vlm], dependency_group_key: scene_graph_builder_vlm}
+  rcc8_frame_agreement:   {level: dynamics, alignment_policy: warp, axis: E, construct: RF, scope: instance_pair, needs: [spatial_relation, object_tracker], dependency_group_key: spatial_relation}
+  contact_event_score:    {level: dynamics, sample_unit: events, axis: E, construct: RF, scope: instance_pair, temporal_support: window_with_context, context_before_s: 0.3, context_after_s: 0.3, alignment_policy: event, reports_timing: true, needs: [object_detector, depth_estimator, contact_detector, object_tracker], dependency_group_key: contact_detector}
+  contact_f1:             {level: dynamics, sample_unit: events, axis: E, construct: RF, scope: instance_pair, temporal_support: window_with_context, context_before_s: 0.3, context_after_s: 0.3, alignment_policy: event, reports_timing: true, needs: [contact_detector, object_tracker], dependency_group_key: contact_detector}
+  contact_duration_iou:   {level: dynamics, sample_unit: events, axis: E, construct: RF, scope: instance_pair, temporal_support: window_with_context, context_before_s: 0.3, context_after_s: 0.3, alignment_policy: event, needs: [contact_detector, object_tracker], dependency_group_key: contact_detector, flat_by_default: true}
+  event_order_score:      {level: dynamics, sample_unit: events, axis: E, construct: RF, scope: instance_pair, alignment_policy: warp, reports_timing: true, min_samples: 2, needs: [contact_detector, object_tracker], dependency_group_key: contact_detector}
+  contact_precision:      {level: dynamics, sample_unit: events, axis: E, construct: RF, scope: instance_pair, alignment_policy: event, needs: [contact_detector, object_tracker], dependency_group_key: contact_detector, flat_by_default: true}
+
+  # Axis G — core-knowledge physics pass rates (PP); planned through skill checks
+  permanence_occlusion:     {axis: G, construct: PP, sides: candidate, scope: set, needs: [object_tracker, point_tracker, object_detector], dependency_group_key: object_tracker, plannable: false, note: "plan a skill check with skill_mode candidate_verdict instead"}
+  continuity_conservation:  {axis: G, construct: PP, sides: candidate, scope: set, needs: [object_tracker, optical_flow_estimator, point_tracker, depth_estimator], dependency_group_key: object_tracker, plannable: false, note: "plan a skill check with skill_mode candidate_verdict instead"}
+
+  end_pose_agreement:     {level: semantic, sample_unit: objects, axis: E, construct: RF, scope: set, temporal_support: whole_clip, min_samples: 1, alignment_policy: set, needs: [object_tracker], dependency_group_key: object_tracker, requires_actor: true, note: "posture of the focal actor at the END of each future (lying vs standing). PLANNABLE, not fixed: it needs a stable actor identity, and on a crowd the tracker does not reproduce one across two encodings of the same clip (OOPS 8714 ceiling 0.32); the Planner may name it where one instance is unambiguous, and calibration drops it where it is not"}
+
+  # Axis M — generation artefacts (PP, reference-free; section 5.7). Fixed always_on set, not plannable.
+  unexplained_entry_rate:  {sample_unit: objects, axis: M, construct: PP, sides: candidate, scope: set, min_samples: 1, needs: [object_tracker], dependency_group_key: object_tracker, plannable: false, note: "tracks that begin mid-window, interior and unoccluded"}
+  unexplained_exit_rate:   {sample_unit: objects, axis: M, construct: PP, sides: candidate, scope: set, min_samples: 1, needs: [object_tracker], dependency_group_key: object_tracker, plannable: false, note: "tracks that end mid-window, interior and unoccluded"}
+  shape_stability:         {sample_unit: objects, axis: M, construct: PP, sides: candidate, scope: set, min_samples: 1, needs: [object_tracker], dependency_group_key: object_tracker, plannable: false, note: "aspect / area jumps per step, class-tier thresholds"}
+  colour_stability:        {sample_unit: objects, axis: M, construct: PP, sides: candidate, scope: set, min_samples: 1, needs: [object_tracker, instance_appearance], dependency_group_key: instance_appearance, plannable: false, note: "Lab / hue change per step on the mask, global luma removed"}
+  motion_smoothness:       {sample_unit: objects, axis: M, construct: PP, sides: candidate, scope: set, min_samples: 1, needs: [object_tracker], dependency_group_key: object_tracker, plannable: false, note: "acceleration bound and reversals; contact frames exempt when contact_detector is present (optional)"}
+
+  # Axis H — RCC-8 logic
+  rcc8_composition_consistency: {axis: H_internal, construct: PP, sides: candidate, scope: set, needs: [spatial_relation], dependency_group_key: spatial_relation, flat_by_default: true}
+  cng_transition_legality:      {axis: H_internal, construct: PP, sides: candidate, scope: set, min_samples: 2, needs: [spatial_relation], dependency_group_key: spatial_relation}
+  rcc8_trajectory_similarity:   {level: dynamics, axis: H_paired, construct: RF, scope: instance_pair, alignment_policy: dtw, needs: [spatial_relation, object_tracker], dependency_group_key: spatial_relation}
+
+  # Axis I — paired logical agreement (RF); planned through skill checks (skill_mode agreement)
+  verdict_agreement:           {axis: I, construct: RF, scope: set, needs: [object_tracker, object_detector, depth_estimator, spatial_relation], dependency_group_key: skills, plannable: false, note: "plan a skill check with skill_mode agreement instead"}
+  depth_ordering_concordance:  {axis: I, construct: RF, scope: set, needs: [depth_estimator], dependency_group_key: depth_estimator, plannable: false, note: "plan skill depth_ordering with skill_mode agreement"}
+  topology_forecast_agreement: {axis: I, construct: RF, scope: instance_pair, needs: [spatial_relation, object_tracker], dependency_group_key: spatial_relation, plannable: false, note: "plan skill topological_forecasting with skill_mode agreement"}
+  material_consistency:        {axis: I, construct: RF, scope: label, temporal_support: whole_clip, min_samples: 1, needs: [material_classifier], dependency_group_key: material_classifier, plannable: false, note: "plan skill material_consistency with skill_mode agreement"}
+
+  # Axis J — pixel / perceptual
+  lpips_future:     {level: appearance, alignment_policy: warp, sample_unit: clip, axis: J, construct: RF, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [pixel_metrics], dependency_group_key: pixel_metrics, note: \"cached whole-window mean; no sub-window recomputation\"}
+  ssim_future:      {level: appearance, alignment_policy: warp, sample_unit: clip, axis: J, construct: RF, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [pixel_metrics], dependency_group_key: pixel_metrics, note: \"cached whole-window mean; no sub-window recomputation\"}
+  tlp_ratio:        {level: appearance, alignment_policy: warp, sample_unit: clip, axis: J, construct: RF, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [pixel_metrics], dependency_group_key: pixel_metrics, note: \"cached whole-window mean; no sub-window recomputation\"}
+  boundary_lpips:   {sample_unit: clip, axis: J, construct: VQ, sides: seam, scope: global, min_samples: 1, needs: [pixel_metrics], dependency_group_key: pixel_metrics}
+  boundary_change:  {sample_unit: clip, axis: J, construct: VQ, sides: seam, scope: global, min_samples: 1, needs: [pixel_metrics], dependency_group_key: pixel_metrics}
+
+  # Axis K — V-JEPA 2 dynamics (RF)
+  vjepa2_similarity:       {level: dynamics, alignment_policy: warp, sample_unit: windows, axis: K, construct: RF, scope: global, min_samples: 2, needs: [vjepa2_extractor], dependency_group_key: vjepa2_extractor}
+  vjepa2_global_distance:  {level: semantic, alignment_policy: set, sample_unit: clip, axis: K, construct: RF, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [vjepa2_extractor], dependency_group_key: vjepa2_extractor}
+  vjepa2_horizon_auc:      {level: dynamics, alignment_policy: warp, sample_unit: windows, axis: K, construct: RF, scope: global, min_samples: 2, needs: [vjepa2_extractor], dependency_group_key: vjepa2_extractor, flat_by_default: true}
+
+  # Axis L — long-range self-consistency (VQ; the original's statistic is the normaliser -> both sides)
+  clip_longrange_drift_match:    {axis: L, construct: VQ, sides: both, scope: global, needs: [clip_extractor], dependency_group_key: clip_extractor}
+  clip_adjacent_jump_match:      {axis: L, construct: VQ, sides: both, scope: global, needs: [clip_extractor], dependency_group_key: clip_extractor}
+  vjepa2_longrange_drift_match:  {sample_unit: windows, axis: L, construct: VQ, sides: both, scope: global, min_samples: 2, needs: [vjepa2_extractor], dependency_group_key: vjepa2_extractor}
+
+  # Axis F — conditioning adherence (CA; deferred calibration; fixed set only)
+  prompt_adherence_gen:      {sample_unit: clip, axis: F, construct: CA, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [clip_extractor], dependency_group_key: clip_text, calibration: deferred, plannable: false}
+  conditioning_realisation:  {sample_unit: clip, axis: F, construct: CA, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [clip_extractor], dependency_group_key: clip_text, calibration: deferred, plannable: false}
+  prompt_correctness_orig:   {sample_unit: clip, axis: F, construct: none, scope: global, temporal_support: whole_clip, min_samples: 1, needs: [clip_extractor], dependency_group_key: clip_text, plannable: false, note: "scores the anticipation text, not the video; reported with the anticipation results"}

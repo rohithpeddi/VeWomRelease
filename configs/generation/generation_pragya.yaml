@@ -1,0 +1,436 @@
+# =============================================================================
+# Generation Configuration — Cluster (Parent)
+# =============================================================================
+# Shared settings for all generation runs on the cluster.
+# Model-specific configs inherit from this file via _parent.
+#
+# Usage:
+#   python scripts/run_generation.py configs/generation_pragya_wan.yaml
+#   python scripts/run_generation.py configs/generation_pragya_ltx.yaml
+#   python scripts/run_generation.py configs/generation_pragya.yaml  # uses all models
+# =============================================================================
+
+# --- Paths ----------------------------------------------------------------
+model_dir: "/path/to/weights"
+
+output_dir: "/path/to/OUTPUTS/VideoGeneration"
+box_cache_dir:
+  root: "<YOUR_BOX_FOLDER_ID>"
+  box_cred_path: "/path/to/box_cred.json"
+
+# api.box.com is only reachable through the cluster proxy, and only from the
+# LOGIN node. Auto-exported by sync_generation_to_box.py (via
+# box_sync_common.apply_proxy); never overrides a hand-exported proxy.
+# box_proxy: "http://<proxy_host>:<port>"
+
+# --- Device defaults ------------------------------------------------------
+device: "cuda"
+torch_dtype: "bfloat16"
+
+# --- Dataset paths (generation environment) --------------------------------
+datasets:
+  captaincook:
+    pnr_annotations: "annotations/captaincook_pnr.json"
+    segments_root: "/path/to/DATASETS/VideoWorldOOD/segments/captaincook"
+    pnr_frames_root: "/path/to/DATASETS/VideoWorldOOD/frames/captaincook"
+  holoassist:
+    pnr_annotations: "annotations/holoassist_pnr.json"
+    segments_root: "/path/to/DATASETS/VideoWorldOOD/segments/holoassist"
+    pnr_frames_root: "/path/to/DATASETS/VideoWorldOOD/frames/holoassist"
+  oops:
+    pnr_annotations: "annotations/oops_pnr.json"
+    segments_root: "/path/to/DATASETS/VideoWorldOOD/segments/oops"
+    pnr_frames_root: "/path/to/DATASETS/VideoWorldOOD/frames/oops"
+  assembly:
+    pnr_annotations: "annotations/assembly_pnr.json"
+    segments_root: "/path/to/DATASETS/VideoWorldOOD/segments/assembly"
+    pnr_frames_root: "/path/to/DATASETS/VideoWorldOOD/frames/assembly"
+
+# --- Generation defaults ---------------------------------------------------
+generation:
+  models:
+    - "wan22"
+    - "ltx23"
+  v2v_models:
+    - "ltx23"
+    - "ltx25"
+    - "wan22_vace"
+    - "cosmos3_super"
+  default_prompt: "Continue the video naturally from this frame."
+  skip_existing: true
+  seed: 42                  # base seed; chunked V2V uses seed + chunk_index
+  resolution:
+    wan22:
+      width: 832
+      height: 480
+    ltx23:
+      width: 768
+      height: 512
+    ltx25:
+      width: 768
+      height: 512
+    wan22_vace:
+      width: 832
+      height: 480
+    cosmos3_super:      # matched to wan22_vace for cross-model comparability
+      width: 832
+      height: 480
+
+  # --- Prompt configuration -----------------------------------------------
+  # All prompt templates are now in configs/prompts/ (YAML files).
+  # See: configs/prompts/v2v/baseline.yaml, configs/prompts/negative/default.yaml, etc.
+  v2v:
+    max_context_frames: null
+    preserve_tail_ratio: 0.3  # fraction of context frames to preserve intact from end
+
+  # --- Anticipation mode ------------------------------------------------
+  anticipation:
+    state_memory: "vlm"
+    vlm:
+      model: "qwen25_vl_7b"
+      device: "cuda:1"
+      available_models:
+        - "qwen25_vl_7b"
+        - "qwen36"
+        - "keyevl"
+        - "internvl35"
+        - "internvl"
+        - "llava_ov"
+        - "ovis"
+    chunk_duration_seconds: 10
+    visual_prefix_seconds: 3
+    max_analysis_keyframes: 6
+    cache_state_summaries: true
+
+  # vLLM-Omni backend settings
+  vllm_omni:
+    # NOTE: drivers pass tensor parallelism via scripts.<driver>.
+    # tensor_parallel — this key is informational only.
+    tensor_parallel_size: 1
+    vae_use_tiling: true
+    vae_use_slicing: true
+    # Model-specific overrides, merged over this shared section by
+    # VLLMOmniBackend for the matching model only — LTX/Wan never
+    # inherit them.
+    model_overrides:
+      cosmos3_super:
+        # Official Cosmos3-Super 8-GPU topology (recipe: CFG=2 x
+        # Ulysses=4, HSDP shard 8, 1800 s init). Consumed via
+        # DiffusionParallelConfig.
+        cfg_parallel_size: 2
+        ulysses_degree: 4
+        use_hsdp: true
+        hsdp_shard_size: 8
+        init_timeout: 1800
+    model_classes:
+      ltx23: "LTX2ImageToVideoPipeline"
+      # NOTE: no ltx25 entry ON PURPOSE — vllm-omni support for 2.5 is
+      # unconfirmed and the vLLM path is not a goal; VLLMOmniBackend
+      # rejects ltx25 at construction (not in its class map).
+      wan22: "Wan2.2-I2V-A14B-Diffusers"
+      wan22_vace: "Wan2.1-VACE-14B-diffusers"
+      # Name registered by vllm-omni >= 0.22 (per the official
+      # Cosmos3-Super recipe).
+      cosmos3_super: "Cosmos3OmniDiffusersPipeline"
+
+  # --- LTX-2.5 plugin configuration ---------------------------------------
+  # ltx25 reads THIS section (plugin_config_for_model): the Wan-tuned
+  # 'plugins' block enables riflex/tedio, neither of which has an ltx25
+  # port (the ltx stack exposes no per-step latent access), and would
+  # hard-fail every run. All disabled = clean baseline. Only bachvid is
+  # ltx25-portable (torch-forward-hook cache/inject).
+  plugins_ltx25:
+    bachvid:
+      enabled: false
+      cache_every_n_calls: 3  # per-module CALL schedule (LTX has no step callbacks)
+      injection_strength: 0.7
+      move_cache_to_cpu: true
+      max_cache_mb: 512       # CPU cache budget; on exceed caching STOPS (recorded)
+      anchor_fraction: 0.1    # leading-sequence anchor; tune after GPU audit
+
+  # --- Cosmos3 plugin configuration ---------------------------------------
+  # cosmos3_super reads THIS section (plugin_config_for_model in
+  # scripts/run_generation_v2v.py), NOT the Wan-tuned 'plugins' block
+  # below — that block enables riflex, which has no cosmos3 port and
+  # would hard-fail every Cosmos run. All disabled = clean baseline;
+  # build explicit arms with run_plugin_ablation.py --variants
+  # tedio / bachvid / memalign / tedio+bachvid (cosmos-portable set).
+  plugins_cosmos3:
+    tedio:
+      enabled: false
+      smoothness_sigma: 3.0
+      correction_alpha: 0.1
+      threshold: 0.3
+      active_step_range: [0.15, 0.85]
+      target_layers: "all"
+    bachvid:
+      enabled: false
+      cache_layers: "auto"
+      cache_every_n_steps: 3
+      anchor_frame_count: 1
+      injection_strength: 0.7
+      move_cache_to_cpu: true
+    memalign:
+      enabled: false
+      mode: "diagnose"        # run diagnose FIRST; guide on the 64B
+      probe_blocks: [2]       # sharded model is a known VRAM risk
+      probe_heads: 4
+      spatial_pool: 4
+
+  # --- Inference-time quality enhancement plugins -------------------------
+  # Training-free DiT modifications applied during denoising.
+  # Only active for Wan22-VACE (V2V) pipeline; other models ignore these.
+  plugins:
+    # TeDiO: Temporal diagonal optimization — suppresses motion jitter
+    tedio:
+      enabled: true
+      smoothness_sigma: 3.0           # Temporal attention bandwidth
+      correction_alpha: 0.1           # Latent correction strength
+      threshold: 0.3                  # D(A) below which to correct
+      active_step_range: [0.15, 0.85] # Fraction of denoising steps
+      target_layers: "all"
+
+    # FreeLong: DEPRECATED 2026-07-20 (code moved to
+    # models/vid_gen/plugins/deprecated/freelong.py). Disabled since
+    # 2026-07-15 (quality regression at +25% cost); its local branch runs
+    # without RoPE (positional-arg bug) — fix and re-benchmark before
+    # re-adding a config block here.
+      fast_mode: false                # true = weighted avg, false = FFT fusion
+
+    # BachVid: identity feature caching — preserves character consistency
+    # across chunks. Requires the persistent plugin stack (the model
+    # wrapper reuses the stack across generate_continuation calls).
+    bachvid:
+      enabled: true
+      cache_layers: "auto"            # "auto" = first/last 25% of blocks
+      cache_every_n_steps: 3
+      anchor_frame_count: 1           # leading LATENT frames cached (frame 0)
+      injection_strength: 0.7
+      move_cache_to_cpu: true
+
+    # RIFLEx: RoPE frequency adjustment — prevents motion repetition when
+    # extrapolating BEYOND the model's native length. Auto-skips at or
+    # below native length (81 frames / 21 latent), so with 81-frame
+    # chunked generation it stays dormant — harmless to leave enabled.
+    riflex:
+      enabled: true
+      k: "auto"                       # Auto-detect intrinsic frequency index
+      safety_factor: 0.9
+
+    # IntentAlign: latent/intention alignment (test-time optimization,
+    # experimental — off by default). Gradient steps on the generated-
+    # region latents so the intention tokens of the prompt (anticipated
+    # events) achieve salient, correctly-ordered cross-attention.
+    # Run scripts/run_intent_attn_diagnostic.py first (mode: diagnose)
+    # to verify Wan's cross-attention localizes events on your data.
+    intent_align:
+      enabled: false
+      mode: "guide"                   # "guide" or "diagnose"
+      query_blocks: 6                 # shallow DiT blocks used as the probe
+      guidance_lr: 0.1                # latent step on RMS-normalized grad
+      inner_steps: 1                  # gradient steps per guided denoise step
+      every_n_steps: 2                # guide every Nth denoising step
+      active_step_range: [0.0, 0.5]   # early steps only (structure forms early)
+      w_salience: 1.0                 # event-token salience loss weight
+      w_ordering: 0.5                 # temporal-window ordering loss weight
+      salience_top_frac: 0.02         # top-token fraction defining salience
+      max_auto_terms: 8               # keyword fallback when no events exist
+      spatial_pool: 4                 # probe query pooling (memory bound)
+      probe_heads: 16                 # heads probed (0 = all)
+      bidirectional: false            # also nudge prompt_embeds (experimental)
+      embed_lr: 0.001
+      cfg_branch: "first"             # Wan runs the cond CFG branch first
+      diagnostic_dir: "outputs/intent_attn_diagnostics"
+
+    # FreeLOC / LVSA: RETIRED 2026-07-20. Both need a dense (seq×seq)
+    # attention mask, so they only run at reduced resolution — and the
+    # low-res runs underperformed. Docs: setup/OLD_GENERATION_PLUGINS.md.
+    # (The plugin code still exists; re-add a config block to revive.)
+
+    # UGFuture: model-intrinsic uncertainty estimation + guidance
+    # (experimental — off by default). Builds per-region uncertainty maps
+    # from the CFG delta and x̂0-trajectory variance; guide mode gates
+    # TeDiO per frame (and/or rescales CFG per region). Switched to guide
+    # mode 2026-07-20 so the ug_future ablation arm actually edits (diagnose
+    # is a no-op vs baseline). Only the tedio_gating actuator is on, so
+    # ug_future ONLY does something WITH tedio enabled. CAVEAT: validate the
+    # diagnose dumps first (maps track real artifacts, stable across seeds,
+    # do NOT fire on fast motion) — a naive "suppress uncertainty" loop can
+    # converge to frozen video. Flip mode back to "diagnose" to dump maps.
+    ug_future:
+      enabled: false
+      mode: "guide"                   # "diagnose" or "guide"
+      cfg_rescale: false              # per-region CFG actuator (guide)
+      omega_min: 0.6                  # effective-scale ratio bounds (O/g)
+      omega_max: 1.2
+      tedio_gating: true              # per-frame TeDiO alpha gate (guide)
+      conflict_step_range: [0.1, 0.9]
+      xhat_var_step_range: [0.4, 0.95] # LATE window — early churn is normal
+      conflict_ema: 0.7
+      w_xhat: 0.6                     # fusion weights for the U map
+      w_tedio: 0.4
+      cfg_scale_fallback: 5.0
+      cfg_branch: "first"
+      diagnostic_dir: "outputs/ug_future_diagnostics"
+
+    # MemAlign: retrieval-gated cross-chunk memory TTO (experimental —
+    # off by default). Caches shallow-block attention keys per chunk and
+    # pulls generated tokens toward confident, static, mutual cross-chunk
+    # matches. Needs >= 2 chunks. Switched to guide mode 2026-07-20 —
+    # the diagnose-mode ablation arm was a no-op (identical to baseline).
+    # If "scene snaps back" artifacts appear, raise gate_s0_age_ramp
+    # first; gate_s0 can still be re-calibrated from diagnose dumps.
+    memalign:
+      enabled: false
+      mode: "guide"                   # "diagnose" or "guide"
+      # NOTE 2026-07-23: guide-mode's probe (fwd+bwd through
+      # max(probe_blocks)+1 blocks) CANNOT fit captaincook chunks on 80 GB —
+      # cc denoise leaves ~3 GB headroom (78.8/81.9 GB single-process) and
+      # even a 1-block [0] probe OOMed in validation. MemAlign therefore
+      # self-disables on captaincook (works on oops multi-chunk, whose
+      # shorter chunks leave headroom). Shrinking these knobs does NOT fix
+      # cc and only changes oops behavior — keep shipped values. Real fix:
+      # rebuild flash-attn (frees base VRAM). Launch with
+      # PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True regardless.
+      probe_blocks: [2, 4]            # shallow attn1 blocks (sweep 0-5)
+      probe_heads: 8                  # strided head subset (0 = all)
+      spatial_pool: 4                 # 390 pooled tokens/frame @ 832x480
+      bank_capture_every_n: 4
+      bank_step_range: [0.0, 0.55]
+      guidance_lr: 0.05               # gentler than IntentAlign's 0.1
+      inner_steps: 1
+      every_n_steps: 2
+      active_step_range: [0.0, 0.5]
+      topk: 8
+      tau: 0.07
+      gate_s0: 0.55                   # CALIBRATE from diagnose dumps
+      gate_beta: 0.03
+      gate_s0_age_ramp: 0.02          # s0 += ramp per chunk of memory age
+      mutual_match: true
+      motion_exclude_frac: 0.25       # never anchor high-motion tokens
+      keep_last_chunks: 3             # bank eviction (chunk 0 always kept)
+      move_bank_to_cpu: true
+      cfg_branch: "first"
+      diagnostic_dir: "outputs/memalign_diagnostics"
+
+    # MixExperts: diverse multi-future sampling (experimental — off by
+    # default). Particle-guidance repulsion between batched samples
+    # (B >= 2, chunk 0 only under VACE conditioning) + CADS condition
+    # annealing (works on ordinary single-sample runs; the lever for
+    # seed-to-seed diversity across branch runs).
+    mix_experts:
+      enabled: false
+      repulsion_strength: 0.05        # RMS-normalized push (B >= 2 only)
+      rbf_bandwidth: "auto"           # median heuristic, or a float
+      active_step_range: [0.05, 0.6]
+      every_n_steps: 1
+      cads_enabled: true
+      cads_anneal_end: 0.4            # corruption reaches zero here
+      cads_noise_scale: 0.1
+      cads_rescale: true
+
+# --- Script run parameters --------------------------------------------------
+# All parameters previously passed via CLI argparse flags are now here.
+# Each script reads its section from this config file.
+scripts:
+  # Common run controls (shared across pipeline scripts)
+  run:
+    datasets:
+      - "captaincook"
+    dry_run: false
+    skip_existing: true
+    max_segments: null       # null = all segments
+    video_ids: null          # null = all videos, or list of IDs to filter
+    shard: null              # null or "N/M" format, e.g. "0/3"
+    backend: "native"        # "native" or "vllm-omni"
+    tensor_parallel: 1
+
+  # I2V generation (run_generation.py)
+  # Override in child configs to select specific models
+  generation:
+    models:
+      - "wan22"
+      - "ltx23"
+
+  # V2V generation (run_generation_v2v.py)
+  generation_v2v:
+    models:
+      - "ltx23"
+      - "wan22_vace"
+    max_context_frames: null  # null = use all pre-PNR frames
+    # Contiguous overlap/context window per chunk (Tier-0).
+    # MUST be ≡ 1 (mod 4) — Wan's VAE packs 4 pixel frames per latent
+    # frame, and a misaligned context/generate boundary creates a seam
+    # at the start of every chunk. 41 ctx + 40 gen = 81 total. ✓
+    chunk_context_frames: 41
+    anchor_frames: 1          # leading real frames used as persistent VACE identity anchor (0 disables)
+    prompt_style: "baseline"      # rich continuation prompt with camera anticipation
+    # FPS for conditioning + generation. "native" = the model's training
+    # cadence (Wan: 16, LTX: 24); an int forces that rate; null keeps the
+    # segment fps (legacy — causes a motion-speed mismatch for Wan).
+    # Context frames are temporally resampled to this rate; never
+    # upsampled above the segment fps.
+    generation_fps: "native"
+
+  # Context compression (run_context_compression.py)
+  context_compression:
+    vlm_model: null
+    vlm_device: null
+
+  # Box sync (sync_generation_to_box.py)
+  sync_to_box:
+    mode: "upload"
+    workers: 4
+    dry_run: false
+    include_ext: null
+    exclude_ext: null
+    box_folder_id: null
+    box_cred: null
+    # Subtrees of output_dir to sync (each into the SAME relative path
+    # under the Box root, created on demand). null = whole output tree.
+    # Per-model child configs (ltx25 / cosmos) set this so their upload
+    # never re-scans the full wan22/ltx23 history on Box.
+    subdirs: null
+
+  # Diffusion models demo (run_diffusion_models.py)
+  diffusion_models:
+    model: "cogview4"
+    prompt: "A photorealistic image of a cherry red sports car on a coastal road at golden hour, cinematic lighting"
+    image: null
+    edit_prompt: "Change the background to a sunset beach"
+    seed: 42
+    flux2_4bit: false
+
+  # Qwen 3.6 demo (run_qwen36.py)
+  qwen36:
+    model_id: null
+    enable_thinking: true
+    image: null
+    video: null
+    dtype: "auto"
+
+  # Wan2.2 I2V demo (run_wan22_i2v.py)
+  wan22_i2v:
+    model_id: null
+    image: null
+    prompt: "A cinematic video of the subject slowly moving, with subtle lighting changes and atmospheric depth"
+    num_frames: 81
+    height: 480
+    width: 832
+    steps: 30
+    seed: 42
+    cpu_offload: true
+
+  # Test all models (test_all_models.py)
+  test_all_models:
+    models:
+      - "all"
+
+  # Test Wan2.2 I2V (test_wan22_i2v.py)
+  test_wan22_i2v:
+    image: "examples/i2v_input.jpg"
+    prompt: "A white cat wearing sunglasses sits on a surfboard, beach scenery in background, cinematic style."
+    output: "outputs/wan22_output.mp4"
+    method: "diffusers"
+    ckpt_dir: null
+

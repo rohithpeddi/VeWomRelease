@@ -1,0 +1,44 @@
+model_id: "THUDM/CogView4-6B"
+local_dir: "CogView4-6B"
+model_type: "text-to-image-dit"
+pipeline: "diffusers"
+
+loading:
+  pipeline_class: "CogView4Pipeline"
+  torch_dtype: "bfloat16"
+  enable_cpu_offload: true
+  enable_vae_slicing: true
+  enable_vae_tiling: true
+
+architecture:
+  total_params: "6B"
+  base_model: "glm-4-9b (text encoder)"
+
+inference:
+  diffusers_pipeline: "CogView4Pipeline"
+  default_params:
+    guidance_scale: 3.5
+    num_inference_steps: 50
+    width: 1024
+    height: 1024
+  resolution_constraints:
+    min_px: 512
+    max_px: 2048
+    divisible_by: 32
+    max_total_pixels: 2097152
+
+precision_warning: "FP16 is NOT supported — causes overflow and black images. Use BF16 or FP32 only."
+
+capabilities:
+  - "text-to-image"
+  - "bilingual-en-zh"
+  - "chinese-text-rendering"
+
+requirements:
+  supported_dtypes:
+    - "bfloat16"
+    - "float32"
+  unsupported_dtypes:
+    - "float16"
+  min_gpu_vram_gb: 16
+  recommended_gpus: "24GB+ GPU"

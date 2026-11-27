@@ -1,0 +1,110 @@
+# =============================================================================
+# Generation Configuration — Cluster (Cosmos3-Super only)
+# =============================================================================
+# Inherits all settings from generation_pragya.yaml (incl. the
+# plugins_cosmos3 section and vllm_omni.model_overrides.cosmos3_super
+# topology), overriding only the model selection so the V2V driver
+# actually schedules Cosmos.
+#
+# Cosmos runs in its OWN environment and GPU footprint — do not mix it
+# into the wan/ltx model lists:
+#   env      : vewom_cosmos (NOT vewom_wan / vewom_ltx)
+#   native   : 1 process = 4x A100-80 (device_map="balanced"),
+#              2 processes per 8-GPU node (CUDA_VISIBLE_DEVICES=0,1,2,3
+#              / 4,5,6,7)
+#   native 2-GPU packing (speedup Phase 1 — UNVALIDATED, not for
+#              campaigns yet): layer sharding is SEQUENTIAL, so a
+#              2-GPU process is EXPECTED to match 4-GPU per-video
+#              speed → 4 procs/node (CUDA_VISIBLE_DEVICES=0,1 / 2,3 /
+#              4,5 / 6,7) at an expected ~2x throughput and expected
+#              identical outputs — all hypotheses until the TWO-part
+#              canary: (1) profiled run (COSMOS_PROFILE=1 +
+#              COSMOS_HASH_FRAMES=1) for VRAM/util/dispatch AND the
+#              identity check (compare frame digests across layouts;
+#              profiling never changes pixels) — its per-step sync
+#              overhead differs between layouts, so its timings never
+#              feed the A/B; (2) UNPROFILED throughput run, same
+#              segment(s) + seeds, 2x4-GPU vs 4x2-GPU concurrent, NO
+#              profiling/hashing env vars, comparing wall-clock +
+#              videos/hour.
+#              Wrapper auto-splits 27/37 layers at n=2 (~68/~72 GB of
+#              80); tune COSMOS3_GPU0_LAYERS=<n> on OOM, cap
+#              OMP_NUM_THREADS=8 when packing 4 procs.
+#   profiling: COSMOS_PROFILE=1 with any driver prints a per-chunk
+#              report (s/step, stage totals, per-GPU peak memory —
+#              also printed on OOM; device-synchronized timings, so
+#              profiled runs are slower: diagnostics only). Add
+#              COSMOS_PROFILE_KERNELS=1 for a one-step torch.profiler
+#              capture of the actually-dispatched CUDA kernels
+#              (re-armed per plugin variant). COSMOS_HASH_FRAMES=1
+#              (independent of profiling) prints per-chunk SHA-256 of
+#              the raw generated frames for identity comparisons.
+#   vllm-omni: 1 engine = ALL 8 GPUs (CFG=2 x Ulysses=4 + HSDP, from
+#              model_overrides) — do not co-schedule native processes
+#
+# Usage (native, the plugin/conditioning experiment path):
+#   python scripts/run_generation_v2v.py \
+#       configs/generation/generation_pragya_cosmos.yaml
+# Usage (vLLM-Omni serving, no plugins):
+#   set scripts.run.backend: "vllm-omni" below (the driver reads the
+#   backend from scripts.run — a backend key anywhere else is ignored)
+# =============================================================================
+_parent: "generation_pragya.yaml"
+
+# Override only the model lists — everything else comes from parent
+scripts:
+  # The V2V driver reads the backend from scripts.run (NOT
+  # generation_v2v): "native" = diffusers path (plugins possible; the
+  # experiment default), "vllm-omni" = 8-GPU serving engine (no
+  # plugins; topology from vllm_omni.model_overrides.cosmos3_super).
+  run:
+    backend: "native"
+
+  # Cosmos3 is V2V-only in this repo (no I2V wiring) — keep the I2V
+  # driver's model list empty so it cannot schedule Cosmos.
+  generation:
+    models: []
+
+  generation_v2v:
+    models:
+      - "cosmos3_super"
+
+  # Cosmos3 writes to its OWN output subdirs (see the launch scripts'
+  # --output-subdir). The drivers otherwise write model-agnostic paths, so
+  # sharing plugin_ablation/ + anticipation_guided/ with an ltx25 run made
+  # --skip-existing inherit ltx25's mp4s and silently skip the cosmos
+  # baseline/bachvid arms (observed 2026-08-16: 6 "exists → skip" lines).
+  # run_plugin_ablation.py has NO config fallback for output_subdir, so the
+  # flag must be passed on the command line; the guided driver reads the
+  # value below.
+  anticipation_guided:
+    output_subdir: "anticipation_guided_cosmos3"
+
+  # Box upload (sync_generation_to_box.py). The *_cosmos3 trees are NOT
+  # guaranteed cosmos-only: reorganising the earlier shared trees moved
+  # ltx25 files in (2026-08-16 — 123 ltx25 JSONs under
+  # anticipation_guided_cosmos3 with zero videos, plus 6 orphan ltx25
+  # bachvid.mp4.run.json under plugin_ablation_cosmos3). Uploading those
+  # unfiltered would relabel ltx25 data as cosmos on Box.
+  #
+  # no_run_json keeps exactly the videos with NO <video>.mp4.run.json
+  # sidecar, which IS the cosmos3_super signature (only ltx25 writes one)
+  # and drops every stray json. Do NOT swap in run_json_model here — it
+  # would match zero cosmos files.
+  # Box destinations mirror the ltx25 convention: the guided tree lands in
+  # paper_ablation_* (local anticipation_guided → Box paper_ablation), the
+  # ablation tree keeps its name.
+  sync_to_box:
+    # Cosmos syncs run WHILE generation is in flight (4 sharded writers
+    # finish a short oops video every minute or two). An upload only pushes
+    # paths absent from Box, so a video caught half-written would be stored
+    # truncated and never replaced — hold anything touched in the last 5
+    # minutes and pick it up on the next run.
+    min_age_minutes: 5
+    subdirs:
+      - local: "anticipation_guided_cosmos3"
+        box: "paper_ablation_cosmos3"
+        filter: "no_run_json"
+      - local: "plugin_ablation_cosmos3"
+        box: "plugin_ablation_cosmos3"
+        filter: "no_run_json"

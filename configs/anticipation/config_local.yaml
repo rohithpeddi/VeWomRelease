@@ -1,0 +1,69 @@
+# =============================================================================
+# Anticipation Pipeline — LOCAL (CPU / Data Prep) system config
+# =============================================================================
+# Local CPU workstation configuration. This box is used for DATA PREP and Box
+# sync, not GPU inference (there is no CUDA here), so the paths below document
+# the LOCAL folder layout — the sync scripts read them directly instead of
+# hardcoding absolute paths.
+#
+# Run a Box sync from here, e.g.:
+#   python scripts/sync_textual_anticipation_to_box.py \
+#       --config configs/anticipation/config_local.yaml --mode upload
+# =============================================================================
+_parent: "anticipation_base.yaml"
+
+# Model weights + output roots (local Windows). No GPU here — these mirror the
+# layout on the GPU boxes so configs stay structurally identical across machines.
+model_dir: "/path/to/weights"
+output_dir: "/path/to/VideoWorldOOD/OUTPUTS/VideoWorldOODAnticipation"
+
+# ── Box credentials + sync targets ───────────────────────────────────
+# CCG credentials (client_id / client_secret / user_id); override via $BOX_CRED_PATH or --box-cred:
+box_credentials_path: "/path/to/box_cred.json"
+video_context_box_folder_id: "<YOUR_BOX_FOLDER_ID>"   # VideoContext clips (same id on every machine)
+
+# Named Box-sync targets, one per purpose: {folder_id, local_root}. Every sync
+# script reads its own entry here (folder id + local root) rather than
+# hardcoding paths, so the same command works on any machine by swapping config.
+box_sync:
+  # TextualAnticipation GT-annotation root. Local layout mirrors Box:
+  #   <local_root>/GroundTruth/{gemini31pro,qwen3vl}/{dataset}/{video_id}_{seg}.json
+  # Box folder name: "TextualAnticipation".
+  textual_anticipation:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+    local_root: "/path/to/VideoWorldOOD/TextualAnticipation"
+  # VideoContext clips (pre-PNR trimmed .mp4). Per-dataset local roots come from
+  # scripts.anticipation.paths.context_root below.
+  video_context:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+  # Textual-anticipation predictions / ground-truth trees (legacy TextualAnticipations
+  # hierarchy). Local roots derive from output_dir in the respective scripts.
+  textual_predictions:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+  textual_groundtruth:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+  # Closed-model evaluation score JSONs (scripts/sync_closed_scores_to_box.py).
+  # Flat scores_{dataset}_{setting}_{model}.json under local_root → Box folder.
+  closed_scores:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+    local_root: "/path/to/VideoWorldOOD/OUTPUTS/ClosedVideoWorldOODScores"
+
+scripts:
+  anticipation:
+    vlm_device: "cpu"          # no CUDA on this workstation
+    parallel:
+      num_workers: 1
+    paths:
+      # Source segment videos.
+      segments_root:
+        captaincook: "/path/to/VideoWorldOOD/VideoOOD_segments/captaincook"
+        oops:        "/path/to/VideoWorldOOD/VideoOOD_segments/oops"
+      # Pre-PNR trimmed VideoContext clips.
+      context_root:
+        captaincook: "/path/to/VideoWorldOOD/video_context/captaincook"
+        oops:        "/path/to/VideoWorldOOD/video_context/oops"
+      # Perception-tool caches (placeholders — not built on this box).
+      tool_cache_root: "/path/to/VideoWorldOOD/VideoWorldOODCache"
+      context_tool_cache_root: "/path/to/VideoWorldOOD/VideoWorldOODContextCache"
+      # Predictions root.
+      output_dir: "/path/to/VideoWorldOOD/OUTPUTS/VideoWorldOODAnticipation"

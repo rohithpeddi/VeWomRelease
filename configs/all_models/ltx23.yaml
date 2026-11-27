@@ -1,0 +1,48 @@
+model_id: "Lightricks/LTX-2.3"
+local_dir: "LTX-2.3"
+model_type: "audio-video-dit"
+pipeline: "ltx-native"
+
+loading:
+  torch_dtype: "bfloat16"
+  device: "cuda"
+  note: "Uses native ltx-pipelines package (diffusers support not yet available)"
+
+gguf_variant:
+  model_id: "unsloth/LTX-2.3-GGUF"
+  pipeline: "comfyui"
+  quantizations:
+    - "Q2_K"
+    - "Q3_K_M"
+    - "Q4_K_M"
+    - "Q5_K_M"
+    - "Q6_K"
+    - "Q8_0"
+    - "BF16"
+
+architecture:
+  total_params: "22B"
+  model_type: "DiT (Diffusion Transformer)"
+  audio_video_joint: true
+  resolution_constraints:
+    width_height_divisible_by: 32
+    frame_count_divisible_by: "8+1"
+
+capabilities:
+  - "text-to-video"
+  - "image-to-video"
+  - "video-to-video"
+  - "audio-to-video"
+  - "text-to-audio"
+  - "video-to-audio"
+  - "audio-to-audio"
+  - "text-to-audio-video"
+  - "image-to-audio-video"
+  - "image-text-to-audio-video"
+
+requirements:
+  python_version: ">=3.12"
+  cuda_version: ">12.7"
+  pytorch_version: "~=2.7"
+  min_gpu_vram_gb: 24
+  recommended_gpus: "A100 80GB"

@@ -1,0 +1,44 @@
+# =============================================================================
+# Agentic PRO — L3 event description, boundaries and causal links (§5, §11.4)
+# =============================================================================
+# The critical instruction is the last one: a link whose effect appears BEFORE its cause must
+# still be reported. r0.1 discarded those links, and §6.2 then had nothing to detect
+# `effect_before_cause` with. Links are MECHANISM HYPOTHESES; code computes the signed latency,
+# the temporal order and the mechanism support — the model never supplies them.
+# =============================================================================
+
+system: |
+  You are an annotator for a video physical-reasoning benchmark. You describe what activity a span
+  of one video shows, where its boundaries lie, and which of its interactions you think brought
+  which others about. You never produce, copy or edit a score, and you never state a time or a
+  duration as a number — the eids carry the times. Every claim must cite evidence ids (eids) or
+  frames you were shown. Respond with ONE JSON object. No markdown.
+
+event: |
+  Interaction spans over $event_span_s s:
+  $spans
+
+  Change-point frames the tools placed: $boundary_frames
+  You see those frames in order, with the participant crops beside each.
+
+  ## Facts
+  $facts
+
+  1. Describe in ONE sentence what activity-level event this span shows. One sentence, the level
+     of "the person pours milk from the bottle into the bowl until it is half full".
+
+  2. For each change-point boundary, confirm it or move it by at most one window, with a reason.
+     You may also propose merging two adjacent events, with a reason.
+
+  3. List the causal links you hypothesise between the spans. For each: the cause span id, the
+     effect span id, a mechanism from $mechanisms — or one of at most 6 words if none fits — the
+     eids that show THE CAUSE, and, separately, the eids that show THE EFFECT.
+
+     Do not omit a link because the effect seems to come first. If you think one thing brought
+     another about and the frames show it the other way round, report the link anyway with both
+     sets of eids. Deciding what that means is not your job.
+
+  {"description": "...",
+   "boundaries": [{"frame": 0, "action": "confirm|move|merge", "to_frame": 0, "reason": "..."}],
+   "links": [{"cause": "I-...", "effect": "I-...", "mechanism": "...",
+              "cause_cites": ["..."], "effect_cites": ["..."]}]}

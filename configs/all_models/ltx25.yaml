@@ -1,0 +1,100 @@
+model_id: "Lightricks/LTX-2.5"
+local_dir: "ltx25"                  # folder name = model key (repo convention)
+model_type: "audio-video-dit"
+pipeline: "ltx-native"
+# GATED: LTX-2 Community License (contact agreement) — accept on the HF
+# page and export HF_TOKEN before downloading.
+gated: true
+
+# Split component pack (dev variant — the experiment standard).
+# Mirrors LTX25_COMPONENTS in models/vid_gen/ltx25.py and the selective
+# download in setup/download_models.sh — keep all three in sync. The
+# wrapper fail-closed-validates every file at init (no checkpoint
+# globbing).
+weights:
+  transformer: "diffusion_models/ltx-2.5-22b-dev-transformer-bf16.safetensors"
+  text_encoder: "text_encoders/gemma4-12b-with-proj-ltx-2.5-bf16.safetensors"   # bundled Gemma-4-12B (with-proj)
+  video_vae: "vae/ltx-2.5-video-vae-bf16.safetensors"
+  audio_vae: "vae/ltx-2.5-audio-vae-bf16.safetensors"
+
+loading:
+  # dtype is bf16, HARDCODED upstream (no wrapper knob); the memory
+  # lever is the constructor's quantization policy — not exposed yet.
+  device: "cuda"
+  # pipeline_mode: one_stage is the family-parity baseline (ltx23 also
+  # runs one-stage). Upstream recommends two-stage/distilled for peak
+  # quality — a future arm requiring the upscaler downloads.
+  pipeline_mode: "one_stage"
+  # Loaded via ModelPaths.from_split (NOT the 2.3-era checkpoint_path
+  # API) — requires the vewom_ltx25 env's pinned LTX-2 checkout;
+  # confirm with scripts/inspect_ltx25_api.py --strict.
+
+architecture:
+  total_params: "22B"
+  design: "Audio-video DiT, Gemma-4-12B text encoder, split pack"
+  audio_video_joint: true
+  resolution_constraints:
+    width_height_divisible_by: 32
+    frame_count_divisible_by: "8+1"
+
+# CANONICAL single-call frame budget (8*15+1 — VERIFY at the
+# 1-segment checkpoint). The wrapper (LTX25V2VModel.MAX_FRAMES), the
+# runner (MODEL_MAX_FRAMES["ltx25"]), and inference.default_params
+# .num_frames must all equal this — a contract test pins them
+# together so the three copies cannot drift.
+constraints:
+  max_frames_per_call: 121
+
+inference:
+  default_params:
+    num_frames: 121                 # 8*15+1 — VERIFY at 1-segment checkpoint
+    height: 512
+    width: 768
+    num_inference_steps: 30
+    guidance_scale: 3.0
+    fps: 24
+  # Per-frame conditioning strength policy (models/vid_gen/ltx25_v2v.py).
+  # "uniform" = every context frame at the caller's strength (the
+  # scientific baseline). "ramp" = older frames weaker (min_strength)
+  # rising linearly to 1.0 at the newest frame — an EXPLICIT
+  # experimental arm, never a silent default. Caller-provided
+  # conditioning_strengths always override this policy.
+  conditioning_strength_policy:
+    policy: uniform
+    min_strength: 0.4
+  # Guider parameters (read by models/vid_gen/ltx25.build_guiders).
+  # Values are the 2.3-integration carryover baseline — NOT validated
+  # against upstream LTX-2.5 defaults yet; sweep on GPU before
+  # treating them as the scientific default. video.cfg_scale null =
+  # use the per-call guidance_scale.
+  guiders:
+    video:
+      cfg_scale: null
+      stg_scale: 0.0
+      rescale_scale: 0.7
+      modality_scale: 3.0
+      skip_step: 0
+      stg_blocks: []
+    audio:
+      cfg_scale: 7.0
+      stg_scale: 0.0
+      rescale_scale: 0.7
+      modality_scale: 3.0
+      skip_step: 0
+      stg_blocks: []
+
+capabilities:
+  - "text-to-video"
+  - "image-to-video"
+  - "video-continuation"
+
+requirements:
+  python: ">=3.12"
+  cuda: ">12.7"
+  pytorch: "~=2.7"                  # PEP 440 minor-level: admits 2.8.0
+  transformers: ">=5.8,<5.15"       # Gemma-4; 5.15+ documented broken
+  # The bf16 transformer file ALONE is ~42-44 GB — an 80 GB-class GPU
+  # is required as implemented (quantization/offload not exposed).
+  min_gpu_vram_gb: 80
+  recommended_gpus: "A100 80GB"
+  conda_env: "vewom_ltx25"

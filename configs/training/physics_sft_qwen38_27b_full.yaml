@@ -1,0 +1,116 @@
+# =============================================================================
+# Physion post-training of Qwen3.8-27B (the design's base model, setup/MLLM_FT_PHYSICS.md)
+# 2026-09-28: the v4 recipe of physics_sft_qwen3vl8b_v4_{lora,full}.yaml moved to the 27B model.
+# Same data, prompt, contract, mixture and test sets as the 8B runs, so the tables compare.
+#
+# What changes for the 27B, and why:
+#   * architecture  Qwen3_5ForConditionalGeneration: 64 decoder layers, 48 of them LINEAR attention
+#                   (gated delta rule: in_proj_qkv / in_proj_z / out_proj) and 16 full attention
+#                   (q/k/v/o_proj).  LoRA covers BOTH kinds plus the MLP; in_proj_a / in_proj_b
+#                   (48-wide gate projections) are left out -- a rank-64 adapter on a 48-dim
+#                   output is larger than the weight it adapts.  The ViT names its projections
+#                   qkv / proj / linear_fc1 / linear_fc2, so the list never reaches it.
+#   * thinking OFF  the template defaults to thinking; every prompt is rendered with
+#                   enable_thinking=False (training/physics/sft_qwen3vl.py:render_chat).
+#   * loss          target_logits_only: the 248k-vocab projection runs on the answer tokens only.
+#   * epochs 1      the 8B test curves were flat after ~0.7 epoch; the second epoch only memorised.
+#   * 8 GPUs        one node: 64 sequences/step = 8 GPUs x accumulation 8.
+#   * linear attn   no fla / causal-conv1d kernels in vewom_cosmos: the torch fallback (slower).
+# =============================================================================
+version: physics_sft_qwen38_27b_full
+contract: configs/training/physics_contract.yaml
+
+base_model:
+  key: qwen38_27b
+  path: /path/to/weights/qwen38_27b
+  vit: frozen
+  patch_merger: train
+  lora:
+    r: 64
+    alpha: 128
+    dropout: 0.05
+    # full attention (16 layers) + linear attention (48 layers) + MLP (all 64); see the header
+    target_modules: [q_proj, k_proj, v_proj, o_proj, in_proj_qkv, in_proj_z, out_proj,
+                     gate_proj, up_proj, down_proj]
+
+prompt:
+  system_file: configs/prompts/physics/system.yaml
+  schema_file: configs/prompts/physics/schemas.yaml
+  forbidden_fields: [generator, caption, scene_id, split, has_glitches, glitch_severity]
+
+video:
+  max_pixels: 114688            # 448 x 256 per frame (§2.7)
+  fps_cap: 8                    # f_s = min(8, floor(64 / duration))
+  frame_budget: 64
+
+mixture:
+  slices:
+    captioning:
+      share: 0.33
+      tier: CAP
+      repeats: 1
+      schemas: {caption: 0.33}
+    physion_ab:
+      share: 0.33
+      tier: A
+      repeats: 1
+      schemas: {salient_one: 0.15, region_one: 0.09, verify_window_positive: 0.09}
+    physion_c:
+      share: 0.07
+      tier: C
+      repeats: 1
+      schemas: {verdict: 0.07}            # every glitched clip, full clip
+    verdict_clean:
+      share: 0.05
+      tier: N
+      repeats: 4                           # 9 % of clips are clean; oversampled for detection
+      row_weight: 1.0                      # a human "No Issue" is exactly a clip-level verdict
+      schemas: {verdict: 0.05}
+    physion_n:
+      share: 0.06
+      tier: N
+      repeats: 3
+      row_weight: 0.5
+      schemas: {anomaly_list_empty: 0.06}
+    physion_siblings:
+      share: 0.16
+      tier: K
+      repeats: 1
+      schemas: {contrast: 0.10, pairwise: 0.06}
+    audited_train: {share: 0.0, tier: X, repeats: 6, schemas: {}}
+    human_verified_clean: {share: 0.0, tier: X0, repeats: 1, schemas: {}}
+    real_plausible: {share: 0.0, tier: R+, repeats: 1, schemas: {}}
+    injected_edit_positive: {share: 0.0, tier: R+, repeats: 1, schemas: {}}
+  share_tolerance: 0.03
+
+recipe:
+  mode: full                    # all language-model weights + merger; ViT frozen; FSDP2
+  load_waves: 4                 # 2 ranks load at a time: 8 bf16 CPU copies (440 GB) > a 512 GB node
+  epochs: 1
+  lr: 1.0e-5                    # 10x below LoRA: every weight moves
+  schedule: cosine
+  warmup_ratio: 0.03
+  sequences_per_step: 64        # 8 GPUs x micro-batch 1 x accumulation 8
+  target_logits_only: true
+  micro_batch: 1
+  precision: bf16
+  gradient_checkpointing: true
+  attn_implementation: sdpa
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  save_every_steps: 25          # the allocations expire; every checkpoint is resumable
+  log_every_steps: 5
+  num_workers: 6
+  seed: 20260927
+
+evaluation:
+  # NO in-loop evaluation for the full 27B: generation needs every shard gathered (55 GB bf16)
+  # on top of the sharded fp32 weights, gradients and Adam state (~55 GB): it cannot fit in 80 GB.
+  # The exported final_model is evaluated by infer_qwen3vl.py instead (same test set).
+  rows: /path/to/OUTPUTS/PhysionFT/eval/test_mini.jsonl
+  every_steps: 0
+  at_start: false
+  at_end: false
+
+arms:
+  sft: {}

@@ -1,0 +1,160 @@
+# Agentic PRO — plausibility rubrics, keyed by `state_change_type` family (§6.3).
+#
+# EVERY question carries the §0.3 rule-12 header, evaluated BEFORE the question is asked:
+#   requires      observations that must be `observed` for the question to say anything.
+#                 An unmet requirement means the rule COULD NOT LOOK -> `unobservable`
+#                 (unknown mass), and the verdict it would bind is `undetermined`.
+#   applies_when  conditions under which the physical expectation holds at all.
+#   exceptions    legitimate reasons the expectation may fail; any one present -> `not_applicable`
+#                 (no mass either way).
+# Neither an unmet requirement nor an exception ever makes an interaction `implausible`.
+#
+# `necessary: true` questions decide the verdict: any `no` whose header passed -> implausible;
+# all necessary `yes` -> plausible; any necessary `unknown`/`not_applicable` -> undetermined.
+version: agentic_pro_rubrics_v1
+
+requirement_channels:      # `requires` names -> the cache/timeline channel that must be processed
+  source_orientation_visible: {tool: object_tracker, kind: entity_visible, entity: tool_object}
+  destination_interior_visible: {tool: object_tracker, kind: entity_visible, entity: destination}
+  path_region_visible: {tool: object_detector, kind: region_visible}
+  patient_motion_processed: {tool: motion_estimator, kind: processed}
+  patient_shape_processed: {tool: object_tracker, kind: processed}
+  patient_depth_processed: {tool: depth_estimator, kind: processed}
+  relations_processed: {tool: spatial_relation, kind: processed}
+  contact_processed: {tool: contact_detector, kind: processed}
+  actor_pose_processed: {tool: vitpose_poses, kind: processed}
+
+rubrics:
+
+  transfer/pour:
+    questions:
+      - q: leaves_only_when_tilted
+        necessary: true
+        expectation: >-
+          material leaves the source only while the source is tilted toward the destination (any
+          angle that brings the fill line to the opening; not "past horizontal")
+        requires: [source_orientation_visible]
+        applies_when: {tool_object_tier: rigid}
+        exceptions: [squeezed_or_flexible_source, spout_with_pump]
+      - q: destination_fill_monotone
+        necessary: true
+        expectation: >-
+          the destination's fill does not decrease during the pour unless material also leaves
+          the destination
+        requires: [destination_interior_visible]
+        applies_when: {}
+        exceptions: [overflow, second_interaction_removes_material]
+      - q: material_on_path
+        necessary: false
+        expectation: material appears only along the path from the opening to the destination
+        requires: [path_region_visible]
+        applies_when: {}
+        exceptions: [splash_near_rim]
+
+  transfer/place:
+    questions:
+      - q: contact_precedes_release
+        necessary: true
+        expectation: the object touches the destination before the hand lets go of it
+        requires: [contact_processed, actor_pose_processed]
+        applies_when: {}
+        exceptions: [object_dropped_deliberately, destination_is_liquid]
+      - q: object_stays_where_placed
+        necessary: true
+        expectation: after release the object stays where it was put unless something moves it
+        requires: [patient_motion_processed]
+        applies_when: {patient_free: true}
+        exceptions: [unstable_surface, later_interaction_on_patient]
+
+  transfer/pick_up:
+    questions:
+      - q: grasp_precedes_lift
+        necessary: true
+        expectation: the hand closes on the object before the object leaves its support
+        requires: [actor_pose_processed, contact_processed]
+        applies_when: {}
+        exceptions: [object_scooped_in_a_container, two_handed_lift_off_screen]
+      - q: support_relation_released
+        necessary: false
+        expectation: the object's support relation ends when it is lifted
+        requires: [relations_processed]
+        applies_when: {}
+        exceptions: [support_class_undetected]
+
+  contact/*:
+    questions:
+      - q: contact_transfers_motion
+        necessary: true
+        expectation: >-
+          a moving body touching a free body changes that body's motion within the mechanism's
+          latency
+        requires: [contact_processed, patient_motion_processed]
+        applies_when: {patient_free: true, cause_carries_impulse: true}
+        exceptions: [mass_ratio_exempt, glancing_contact, cause_decelerates_before_contact]
+      - q: contact_precedes_effect
+        necessary: true
+        expectation: the effect on the patient begins at or after the contact, never before it
+        requires: [contact_processed, patient_motion_processed]
+        applies_when: {}
+        exceptions: [upstream_unobserved_cause]
+      - q: bodies_do_not_interpenetrate
+        necessary: false
+        expectation: the two bodies' visible extents do not pass through one another
+        requires: [patient_depth_processed]
+        applies_when: {}
+        exceptions: [transparent_class, low_depth_confidence]
+
+  motion/*:
+    questions:
+      - q: motion_is_smooth
+        necessary: true
+        expectation: >-
+          speed and direction change continuously at the sampling stride, apart from contacts
+        requires: [patient_motion_processed]
+        applies_when: {patient_free: true}
+        exceptions: [contact_within_two_frames, camera_motion, sampling_stride_too_coarse]
+      - q: motion_conserves_momentum
+        necessary: true
+        expectation: >-
+          a free body does not start, stop or reverse without a contact or a support change
+        requires: [patient_motion_processed, contact_processed]
+        applies_when: {patient_free: true}
+        exceptions: [contact_within_two_frames, thrown_object_arc_start, off_screen_interaction]
+      - q: fall_is_downward
+        necessary: false
+        expectation: an unsupported body accelerates downward, not upward
+        requires: [patient_motion_processed, relations_processed]
+        applies_when: {patient_free: true, patient_unsupported: true}
+        exceptions: [camera_motion, buoyant_or_airborne_class]
+
+  structural/*:
+    questions:
+      - q: parts_stay_attached
+        necessary: true
+        expectation: parts of one object stay attached unless a tool separates them
+        requires: [patient_shape_processed]
+        applies_when: {patient_tier: rigid}
+        exceptions: [cutting_tool_in_contact, partial_occlusion]
+      - q: join_persists
+        necessary: true
+        expectation: a structural change persists after the interaction; it does not undo itself
+        requires: [patient_shape_processed]
+        applies_when: {}
+        exceptions: [later_interaction_reverses_it, occlusion_at_end]
+
+  deform/*:
+    questions:
+      - q: deformation_follows_force
+        necessary: true
+        expectation: the object deforms where and while a force is applied to it, not elsewhere
+        requires: [patient_shape_processed, contact_processed]
+        applies_when: {patient_tier_in: [deformable, granular, liquid]}
+        exceptions: [partial_occlusion, off_screen_force]
+      - q: shape_change_persists
+        necessary: false
+        expectation: >-
+          a plastic deformation persists after the force is removed; an elastic one returns
+          smoothly, not instantly
+        requires: [patient_shape_processed]
+        applies_when: {}
+        exceptions: [elastic_class, later_interaction_on_patient]

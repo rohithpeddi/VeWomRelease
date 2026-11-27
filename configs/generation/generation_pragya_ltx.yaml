@@ -1,0 +1,21 @@
+# =============================================================================
+# Generation Configuration — Cluster (LTX-2.3 only)
+# =============================================================================
+# Inherits all settings from generation_pragya.yaml, overriding only the
+# model selections to use LTX-2.3 exclusively.
+#
+# Usage:
+#   python scripts/run_generation.py configs/generation_pragya_ltx.yaml
+#   python scripts/run_generation_v2v.py configs/generation_pragya_ltx.yaml
+# =============================================================================
+_parent: "generation_pragya.yaml"
+
+# Override only the model lists — everything else comes from parent
+scripts:
+  generation:
+    models:
+      - "ltx23"
+
+  generation_v2v:
+    models:
+      - "ltx23"

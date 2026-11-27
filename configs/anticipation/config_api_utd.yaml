@@ -1,0 +1,50 @@
+# =============================================================================
+# API-based Anticipation Pipeline — UTD system config
+# =============================================================================
+# Inherits the API model registry + API-tuned knobs from api_base.yaml
+# (which itself inherits anticipation_base.yaml) and supplies the UTD paths.
+#
+# Outputs and ThinkingCaches share the local runs' output root but live in
+# api_-prefixed namespaces, so nothing collides:
+#   <output_dir>/api_detection/...      <output_dir>/api_anticipation/...
+#   <output_dir>/thinking/api_detection/...  /thinking/api_anticipation/...
+#
+# Run:
+#   python scripts/run_api_early_detection.py --config configs/anticipation/config_api_utd.yaml
+#   python scripts/run_api_anticipation.py    --config configs/anticipation/config_api_utd.yaml
+# =============================================================================
+_parent: "api_base.yaml"
+
+# Kept for config-loader compatibility; API runs load no local weights.
+model_dir: "/path/to/weights"
+output_dir: "/path/to/VideoWorldOODAnticipation"
+
+scripts:
+  anticipation:
+    # ── Cost control (recommended before large CaptainCook runs) ──────
+    # Each rollout step is one API call re-uploading all context frames;
+    # uncapped long segments reach K≈570 → >1100 calls/segment across the
+    # two temporal phases. Uncomment to bound the horizon:
+    # timestamps:
+    #   max_horizon_sec: 10.0
+    #   max_frames: 30
+
+    paths:
+      # Per-dataset VideoContext clip directories (pre-PNR trimmed).
+      context_root:
+        captaincook: "/path/to/VideoWorldOOD/video_context/captaincook"
+        oops:        "/path/to/VideoWorldOOD/video_context/oops"
+      # Per-video precomputed perception-tool cache (full segment videos).
+      tool_cache_root: "/path/to/VideoWorldOODCache"
+      # PNR-truncated mirror (built by scripts/create_context_tool_cache.py).
+      # Agent-mode s3 reflection + the forecast tool context read THIS so
+      # they never see post-PNR frames. Read-only for API runs.
+      context_tool_cache_root: "/path/to/VideoWorldOODContextCache"
+      # Persistent COMPRESSED tool cache (one <tool>.txt per tool per
+      # segment; built once by scripts/create_compressed_tool_cache.py from
+      # the context cache above). When set, the API driver loads each
+      # agent-anticipation segment's tool_evidence slot from here directly —
+      # no compression at run time. Unset → runtime evidence computation.
+      compressed_tool_cache_root: "/path/to/VideoWorldOODContextCompressedCache"
+      # Predictions root (api_* namespaces are created beneath it).
+      output_dir: "/path/to/VideoWorldOODAnticipation"

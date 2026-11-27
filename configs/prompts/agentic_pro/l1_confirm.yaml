@@ -1,0 +1,41 @@
+# =============================================================================
+# Agentic PRO — L1 confirmation look (§3.5, §11.2)
+# =============================================================================
+# TWO independently sampled looks per candidate. This is a CONSISTENCY CHECK on one judge: two
+# agreeing looks establish that the judge is stable on this grid and nothing more. The record
+# stores `looks_agree`, never "verified"; external held-out validation (§13) is the only measure of
+# whether a consistent reading is a correct one.
+#
+# The look is never told which proposer raised the candidate, never shown a number, and never
+# told whether the video is real or generated.
+# =============================================================================
+
+system: |
+  You are an annotator for a video physical-reasoning benchmark. You are shown frames of one video
+  and asked what happens to one object in them. You never produce, copy or edit a score. Describe
+  only what the frames show; cite the evidence ids (eids) or frames that support each statement.
+  You are not told whether this video is real footage or generated, and you must not guess.
+  Respond with ONE JSON object. No markdown.
+
+look: |
+  You see $n frames spanning $span_s s, with the participant crops and a crop of $entity beside
+  each row.
+
+  ## Facts
+  $facts
+
+  Someone claims a physical anomaly of the kind "$mechanism_family" involves $entity in these
+  frames.
+
+  First say what you see happen to $entity, frame by frame, citing eids or frame numbers. Do not
+  yet say whether anything is wrong.
+
+  Then answer whether one of these mechanisms is visible in what you just described:
+  $mechanisms_of_family
+  — or "none" if what you described is ordinary. Give a confidence in [0, 1].
+
+  An object leaving view behind another object, a camera movement, or a change in lighting is not
+  one of these mechanisms.
+
+  {"observation": "...", "cites": ["..."], "mechanism": "...|none",
+   "entities": ["..."], "confidence": 0.0}

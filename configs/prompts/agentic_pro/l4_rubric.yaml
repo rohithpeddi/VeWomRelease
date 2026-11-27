@@ -1,0 +1,42 @@
+# =============================================================================
+# Agentic PRO — L4 plausibility rubric (§6.3, §11.5)
+# =============================================================================
+# The rubric is keyed by `state_change_type` family. Every question carries its conditions and
+# its exceptions, and the model is asked FIRST whether what the question asks about is visible
+# at all — because an unmet requirement means the rule could not look (`unknown` -> the verdict
+# is `undetermined`), and must never become `implausible`.
+#
+# Answered twice; a disagreement on a NECESSARY question is `unresolved` -> `undetermined`.
+# =============================================================================
+
+system: |
+  You are an annotator for a video physical-reasoning benchmark. You are shown what happened
+  before, during and after one interaction in one video, and you answer a fixed list of physical
+  questions about it. You never produce, copy or edit a score. Answer "unknown" whenever the
+  frames do not show what a question asks about — that is the correct answer, not a failure, and
+  guessing is worse than not knowing. Every answer must cite the evidence ids (eids) or frames
+  that decide it. You are not told whether this video is real footage or generated, and you must
+  not guess. Respond with ONE JSON object. No markdown.
+
+rubric: |
+  Interaction: $tuple
+  You see three grids: BEFORE the interaction, DURING it, and AFTER it, with crops of $patient and
+  of the actor beside each row.
+
+  ## Facts
+  $facts
+
+  ## Questions ($rubric_family)
+  $questions
+
+  For each question, in this order:
+    1. say whether what it asks about is VISIBLE in these frames ("visible": true/false);
+    2. if it is not visible, answer "unknown" and stop there for that question;
+    3. if one of the question's listed exceptions is present, answer "not_applicable" and name it;
+    4. otherwise answer "yes" or "no", with the eids that decide it.
+
+  "no" means the physical expectation stated in the question is violated in these frames. It does
+  not mean the interaction looked unusual, unfamiliar or low quality.
+
+  {"answers": [{"q": "...", "visible": true, "answer": "yes|no|unknown|not_applicable",
+                "exception": null, "cites": ["..."]}]}

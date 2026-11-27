@@ -1,0 +1,112 @@
+# =============================================================================
+# RESHARD SPEED-UP — captaincook conditioning cells 2 -> 3/4 shards
+# Written 2026-07-23 18:50 from the live GPU survey. Env: vewom_wan.
+# =============================================================================
+# WHY: cc conditioning cells (baseline/detection/event/interaction/sg x FULL)
+# are the long pole: 100 left/cell x ~1.35 h at 2 shards = ~67 h (~2.8 days).
+# gpu-node is fully free (8 GPUs, ~38 h walltime — longest runway). Adding its
+# 8 GPUs to these 5 cells cuts them to ~34-45 h. Everything else is on pace:
+# anti-cc cells (3-shard) ~34 h; oops cells (2-shard) ~29-31 h.
+#
+# WHAT STAYS UNTOUCHED (do NOT kill):
+#   gpu-node GPUs 2-7 : anti_full_cc 0-2/3 + anti_baseline_cc 0-2/3
+#   gpu-node all      : oops baseline/detection/event/interaction (2-shard)
+#   gpu-node all      : oops sg/anti/baseline + 2 supp — runs until its
+#                        walltime kill (~6 h); afterwards rerun its old Node-4
+#                        block on the NEXT node you grab (routine resume).
+#
+# STEP 1 — KILL the 10 old 2-shard conditioning procs (they must die BEFORE
+# the /3 and /4 relaunches, or shards overlap and race on the same segments):
+#   on gpu-node:  pkill -u <username> -f run_generation_anticipation_guided
+#   on gpu-node:  pkill -u <username> -f "conditioning sg_chunked"
+#   (verify: ps | grep run_generation — 017 shows 0, 021 shows 6 anti procs)
+#
+# STEP 2 — relaunch per node below (conda activate vewom_wan first).
+# --skip-existing resumes; new shard denominators are disjoint by seg_idx%N.
+# NOTE gpu-node is a SHARED node — GPUs are free NOW but another user can
+# land later; if a proc dies with a CUDA-OOM naming a foreign PID, just
+# relaunch that line on a then-free GPU.
+#
+# ETA after reshard: 4-shard cells ~34 h, 3-shard cells ~45 h, oops ~30 h,
+# anti-cc ~34 h. 017/021 hit walltime in ~29 h -> one final relaunch round for
+# the last few hours of work (or grab a fresh node then). To go faster still:
+# grab 1-2 more EMPTY nodes (like 036) and I will emit 5-6-shard versions.
+# =============================================================================
+
+# #############################################################################
+# NODE gpu-node — 8 GPUs: first two shards of baseline/detection/event ( /4 )
+#                  + interaction ( /3 )
+# #############################################################################
+
+# GPU 0 — baseline x FULL cc shard 0/4
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 0/4 --conditioning baseline --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_baseline_cc_s0of4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 1 — baseline x FULL cc shard 1/4
+CUDA_VISIBLE_DEVICES=1 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 1/4 --conditioning baseline --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_baseline_cc_s1of4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 2 — detection_text x FULL cc shard 0/4
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 0/4 --conditioning detection_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_detection_cc_s0of4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 3 — detection_text x FULL cc shard 1/4
+CUDA_VISIBLE_DEVICES=3 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 1/4 --conditioning detection_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_detection_cc_s1of4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 4 — event_text x FULL cc shard 0/4
+CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 0/4 --conditioning event_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_event_cc_s0of4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 5 — event_text x FULL cc shard 1/4
+CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 1/4 --conditioning event_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_event_cc_s1of4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 6 — interaction_chunked x FULL cc shard 0/3
+CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 0/3 --conditioning interaction_chunked --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_interaction_cc_s0of3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 7 — interaction_chunked x FULL cc shard 1/3
+CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 1/3 --conditioning interaction_chunked --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_interaction_cc_s1of3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+
+# #############################################################################
+# NODE gpu-node — GPUs 0-1 ONLY (GPUs 2-7 keep the running anti-cc procs!)
+# #############################################################################
+
+# GPU 0 — sg_chunked x FULL cc shard 0/3
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 0/3 --conditioning sg_chunked --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_sg_cc_s0of3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 1 — sg_chunked x FULL cc shard 1/3
+CUDA_VISIBLE_DEVICES=1 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 1/3 --conditioning sg_chunked --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_sg_cc_s1of3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+
+# #############################################################################
+# NODE gpu-node — 8 GPUs (all free at survey time): remaining shards
+# #############################################################################
+
+# GPU 0 — baseline x FULL cc shard 2/4
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 2/4 --conditioning baseline --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_baseline_cc_s2of4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 1 — baseline x FULL cc shard 3/4
+CUDA_VISIBLE_DEVICES=1 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 3/4 --conditioning baseline --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_baseline_cc_s3of4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 2 — detection_text x FULL cc shard 2/4
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 2/4 --conditioning detection_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_detection_cc_s2of4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 3 — detection_text x FULL cc shard 3/4
+CUDA_VISIBLE_DEVICES=3 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 3/4 --conditioning detection_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_detection_cc_s3of4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 4 — event_text x FULL cc shard 2/4
+CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 2/4 --conditioning event_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_event_cc_s2of4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 5 — event_text x FULL cc shard 3/4
+CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 3/4 --conditioning event_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_event_cc_s3of4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 6 — interaction_chunked x FULL cc shard 2/3
+CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 2/3 --conditioning interaction_chunked --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_interaction_cc_s2of3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 7 — sg_chunked x FULL cc shard 2/3
+CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 2/3 --conditioning sg_chunked --variants tedio+bachvid+memalign --memalign-mode guide > gen_rs_sg_cc_s2of3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+
+# =============================================================================
+# Monitor:  nvidia-smi ; tail -f gen_rs_*.log
+#   find <output_dir>/paper_ablation -name '*.mp4' -not -path '*/.chunks_*' \
+#     -path '*/captaincook/*' | sed 's#.*/paper_ablation/##; s#/1/.*##' | sort | uniq -c
+# WHEN gpu-node dies (~6 h): rerun its old Node-4 oops block + supp lines on
+# the next node you grab (all resume via --skip-existing).
+# =============================================================================

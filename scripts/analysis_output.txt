@@ -1,0 +1,526 @@
+﻿
+================================================================================
+  DATASET: OOPS
+================================================================================
+  Total segments: 1561
+  Segments with pnr_start/pnr_end: 1549
+  Segments WITHOUT pnr_start/pnr_end: 12
+
+  --- Context Duration (pnr_start ΓåÆ pnr_frame_ts) ---
+  Min:    -2.686s
+  Max:    10.375s
+  Mean:   1.779s
+  Median: 1.540s
+
+  --- Pre-PNR from Segment Start (start ΓåÆ pnr_frame_ts) ---
+  Min:    0.000s
+  Max:    44.877s
+  Mean:   4.343s
+  Median: 3.276s
+
+  --- Segments with context < 2.0s ---
+  Count: 1038 / 1561 (66.5%)
+  Duration distribution of short-context segments:
+    [0.0s, 0.5s): 94
+    [0.5s, 1.0s): 280
+    [1.0s, 1.5s): 377
+    [1.5s, 2.0s): 284
+
+  --- Segments with context >= 2.0s ---
+  Count: 523 / 1561 (33.5%)
+
+  --- PNR Window Duration (pnr_start ΓåÆ pnr_end) ---
+  Min:    -4.629s
+  Max:    16.020s
+  Mean:   3.522s
+  Median: 3.209s
+
+  --- Exact segment lengths for context < 2.0s ---
+    ood_oops_280 seg0: context=-2.686s, pnr_start=5.209, pnr_frame_ts=2.523, pnr_end=0.580, start=0.000, end=-1.000, pre_pnr_from_start=2.523s
+    ood_oops_207 seg0: context=-0.859s, pnr_start=3.970, pnr_frame_ts=3.111, pnr_end=-1.000, start=0.000, end=-1.000, pre_pnr_from_start=3.111s
+    ood_oops_6239 seg0: context=-0.341s, pnr_start=0.541, pnr_frame_ts=0.200, pnr_end=2.364, start=0.000, end=-1.000, pre_pnr_from_start=0.200s
+    ood_oops_201 seg0: context=0.000s, pnr_start=2.378, pnr_frame_ts=2.378, pnr_end=3.010, start=0.000, end=-1.000, pre_pnr_from_start=2.378s
+    ood_oops_2662 seg0: context=0.000s, pnr_start=0.000, pnr_frame_ts=0.000, pnr_end=2.191, start=0.000, end=-1.000, pre_pnr_from_start=0.000s
+    ood_oops_4134 seg0: context=0.038s, pnr_start=5.382, pnr_frame_ts=5.420, pnr_end=7.880, start=0.000, end=-1.000, pre_pnr_from_start=5.420s
+    ood_oops_1789 seg0: context=0.047s, pnr_start=0.000, pnr_frame_ts=0.047, pnr_end=1.503, start=0.000, end=-1.000, pre_pnr_from_start=0.047s
+    ood_oops_4025 seg1: context=0.050s, pnr_start=18.217, pnr_frame_ts=18.267, pnr_end=19.810, start=0.000, end=-1.000, pre_pnr_from_start=18.267s
+    ood_oops_6115 seg0: context=0.100s, pnr_start=0.000, pnr_frame_ts=0.100, pnr_end=3.564, start=0.000, end=-1.000, pre_pnr_from_start=0.100s
+    ood_oops_2378 seg0: context=0.117s, pnr_start=0.000, pnr_frame_ts=0.117, pnr_end=2.043, start=0.000, end=-1.000, pre_pnr_from_start=0.117s
+    ood_oops_20439 seg0: context=0.120s, pnr_start=0.000, pnr_frame_ts=0.120, pnr_end=1.698, start=0.000, end=-1.000, pre_pnr_from_start=0.120s
+    ood_oops_22183 seg0: context=0.133s, pnr_start=0.167, pnr_frame_ts=0.300, pnr_end=1.489, start=0.000, end=-1.000, pre_pnr_from_start=0.300s
+    ood_oops_487 seg0: context=0.133s, pnr_start=4.040, pnr_frame_ts=4.173, pnr_end=5.680, start=0.000, end=-1.000, pre_pnr_from_start=4.173s
+    ood_oops_485 seg0: context=0.143s, pnr_start=3.920, pnr_frame_ts=4.063, pnr_end=4.966, start=0.000, end=-1.000, pre_pnr_from_start=4.063s
+    ood_oops_1399 seg0: context=0.148s, pnr_start=0.000, pnr_frame_ts=0.148, pnr_end=3.551, start=0.000, end=-1.000, pre_pnr_from_start=0.148s
+    ood_oops_3925 seg0: context=0.177s, pnr_start=0.160, pnr_frame_ts=0.337, pnr_end=1.168, start=0.000, end=-1.000, pre_pnr_from_start=0.337s
+    ood_oops_7366 seg0: context=0.180s, pnr_start=0.000, pnr_frame_ts=0.180, pnr_end=1.740, start=0.000, end=-1.000, pre_pnr_from_start=0.180s
+    ood_oops_6753 seg0: context=0.200s, pnr_start=0.000, pnr_frame_ts=0.200, pnr_end=2.181, start=0.000, end=-1.000, pre_pnr_from_start=0.200s
+    ood_oops_1381 seg0: context=0.214s, pnr_start=1.410, pnr_frame_ts=1.624, pnr_end=3.318, start=0.000, end=-1.000, pre_pnr_from_start=1.624s
+    ood_oops_1290 seg0: context=0.220s, pnr_start=0.000, pnr_frame_ts=0.220, pnr_end=1.250, start=0.000, end=-1.000, pre_pnr_from_start=0.220s
+    ood_oops_6936 seg1: context=0.239s, pnr_start=13.827, pnr_frame_ts=14.066, pnr_end=15.607, start=0.000, end=-1.000, pre_pnr_from_start=14.066s
+    ood_oops_18060 seg1: context=0.240s, pnr_start=11.940, pnr_frame_ts=12.180, pnr_end=14.128, start=0.000, end=-1.000, pre_pnr_from_start=12.180s
+    ood_oops_1514 seg0: context=0.244s, pnr_start=0.000, pnr_frame_ts=0.244, pnr_end=1.763, start=0.000, end=-1.000, pre_pnr_from_start=0.244s
+    ood_oops_209 seg0: context=0.246s, pnr_start=0.250, pnr_frame_ts=0.496, pnr_end=1.120, start=0.000, end=-1.000, pre_pnr_from_start=0.496s
+    ood_oops_2186 seg0: context=0.250s, pnr_start=0.100, pnr_frame_ts=0.350, pnr_end=3.139, start=0.000, end=-1.000, pre_pnr_from_start=0.350s
+    ood_oops_1970 seg0: context=0.257s, pnr_start=0.283, pnr_frame_ts=0.540, pnr_end=1.954, start=0.000, end=-1.000, pre_pnr_from_start=0.540s
+    ood_oops_5257 seg0: context=0.260s, pnr_start=3.520, pnr_frame_ts=3.780, pnr_end=5.201, start=0.000, end=-1.000, pre_pnr_from_start=3.780s
+    ood_oops_1531 seg0: context=0.260s, pnr_start=0.000, pnr_frame_ts=0.260, pnr_end=2.845, start=0.000, end=-1.000, pre_pnr_from_start=0.260s
+    ood_oops_496 seg0: context=0.268s, pnr_start=5.170, pnr_frame_ts=5.438, pnr_end=6.010, start=0.000, end=-1.000, pre_pnr_from_start=5.438s
+    ood_oops_4648 seg0: context=0.272s, pnr_start=1.290, pnr_frame_ts=1.562, pnr_end=2.410, start=0.000, end=-1.000, pre_pnr_from_start=1.562s
+    ood_oops_2023 seg0: context=0.273s, pnr_start=3.577, pnr_frame_ts=3.850, pnr_end=6.645, start=0.000, end=-1.000, pre_pnr_from_start=3.850s
+    ood_oops_4424 seg0: context=0.289s, pnr_start=3.378, pnr_frame_ts=3.667, pnr_end=4.401, start=0.000, end=-1.000, pre_pnr_from_start=3.667s
+    ood_oops_4136 seg0: context=0.290s, pnr_start=0.000, pnr_frame_ts=0.290, pnr_end=1.168, start=0.000, end=-1.000, pre_pnr_from_start=0.290s
+    ood_oops_1598 seg0: context=0.290s, pnr_start=1.750, pnr_frame_ts=2.040, pnr_end=2.760, start=0.000, end=-1.000, pre_pnr_from_start=2.040s
+    ood_oops_18515 seg0: context=0.290s, pnr_start=1.270, pnr_frame_ts=1.560, pnr_end=2.876, start=0.000, end=-1.000, pre_pnr_from_start=1.560s
+    ood_oops_6548 seg0: context=0.300s, pnr_start=0.100, pnr_frame_ts=0.400, pnr_end=1.880, start=0.000, end=-1.000, pre_pnr_from_start=0.400s
+    ood_oops_26386 seg0: context=0.304s, pnr_start=5.357, pnr_frame_ts=5.661, pnr_end=7.838, start=0.000, end=-1.000, pre_pnr_from_start=5.661s
+    ood_oops_57 seg0: context=0.313s, pnr_start=3.360, pnr_frame_ts=3.673, pnr_end=5.280, start=0.000, end=-1.000, pre_pnr_from_start=3.673s
+    ood_oops_2939 seg0: context=0.315s, pnr_start=0.560, pnr_frame_ts=0.875, pnr_end=2.824, start=0.000, end=-1.000, pre_pnr_from_start=0.875s
+    ood_oops_3174 seg0: context=0.323s, pnr_start=1.370, pnr_frame_ts=1.693, pnr_end=2.267, start=0.000, end=-1.000, pre_pnr_from_start=1.693s
+    ood_oops_421 seg0: context=0.325s, pnr_start=1.320, pnr_frame_ts=1.645, pnr_end=2.816, start=0.000, end=-1.000, pre_pnr_from_start=1.645s
+    ood_oops_698 seg0: context=0.330s, pnr_start=0.900, pnr_frame_ts=1.230, pnr_end=1.970, start=0.000, end=-1.000, pre_pnr_from_start=1.230s
+    ood_oops_333 seg0: context=0.340s, pnr_start=0.890, pnr_frame_ts=1.230, pnr_end=2.190, start=0.000, end=-1.000, pre_pnr_from_start=1.230s
+    ood_oops_5035 seg0: context=0.340s, pnr_start=0.000, pnr_frame_ts=0.340, pnr_end=1.440, start=0.000, end=-1.000, pre_pnr_from_start=0.340s
+    ood_oops_5747 seg0: context=0.340s, pnr_start=0.040, pnr_frame_ts=0.380, pnr_end=1.100, start=0.000, end=-1.000, pre_pnr_from_start=0.380s
+    ood_oops_3329 seg0: context=0.344s, pnr_start=0.776, pnr_frame_ts=1.120, pnr_end=4.254, start=0.000, end=-1.000, pre_pnr_from_start=1.120s
+    ood_oops_25858 seg0: context=0.347s, pnr_start=1.742, pnr_frame_ts=2.089, pnr_end=5.018, start=0.000, end=-1.000, pre_pnr_from_start=2.089s
+    ood_oops_6081 seg0: context=0.348s, pnr_start=0.220, pnr_frame_ts=0.568, pnr_end=1.338, start=0.000, end=-1.000, pre_pnr_from_start=0.568s
+    ood_oops_19147 seg0: context=0.350s, pnr_start=0.000, pnr_frame_ts=0.350, pnr_end=1.470, start=0.000, end=-1.000, pre_pnr_from_start=0.350s
+    ood_oops_2657 seg0: context=0.357s, pnr_start=0.010, pnr_frame_ts=0.367, pnr_end=1.384, start=0.000, end=-1.000, pre_pnr_from_start=0.367s
+    ... and 988 more
+
+  --- Extension Options for Segments with context < 2.0s ---
+  Can reach >= 2.0s by extending pnr_start back to segment start: 693
+  Still < 2.0s even using full startΓåÆpnr_frame_ts: 345
+
+  Segments that are still short even from segment start:
+    ood_oops_2662 seg0: startΓåÆpnr=0.000s, context(pnr_startΓåÆpnr)=0.000s
+    ood_oops_1789 seg0: startΓåÆpnr=0.047s, context(pnr_startΓåÆpnr)=0.047s
+    ood_oops_6115 seg0: startΓåÆpnr=0.100s, context(pnr_startΓåÆpnr)=0.100s
+    ood_oops_2378 seg0: startΓåÆpnr=0.117s, context(pnr_startΓåÆpnr)=0.117s
+    ood_oops_20439 seg0: startΓåÆpnr=0.120s, context(pnr_startΓåÆpnr)=0.120s
+    ood_oops_1399 seg0: startΓåÆpnr=0.148s, context(pnr_startΓåÆpnr)=0.148s
+    ood_oops_7366 seg0: startΓåÆpnr=0.180s, context(pnr_startΓåÆpnr)=0.180s
+    ood_oops_6239 seg0: startΓåÆpnr=0.200s, context(pnr_startΓåÆpnr)=-0.341s
+    ood_oops_6753 seg0: startΓåÆpnr=0.200s, context(pnr_startΓåÆpnr)=0.200s
+    ood_oops_1290 seg0: startΓåÆpnr=0.220s, context(pnr_startΓåÆpnr)=0.220s
+    ood_oops_1514 seg0: startΓåÆpnr=0.244s, context(pnr_startΓåÆpnr)=0.244s
+    ood_oops_1531 seg0: startΓåÆpnr=0.260s, context(pnr_startΓåÆpnr)=0.260s
+    ood_oops_4136 seg0: startΓåÆpnr=0.290s, context(pnr_startΓåÆpnr)=0.290s
+    ood_oops_22183 seg0: startΓåÆpnr=0.300s, context(pnr_startΓåÆpnr)=0.133s
+    ood_oops_3925 seg0: startΓåÆpnr=0.337s, context(pnr_startΓåÆpnr)=0.177s
+    ood_oops_5035 seg0: startΓåÆpnr=0.340s, context(pnr_startΓåÆpnr)=0.340s
+    ood_oops_19147 seg0: startΓåÆpnr=0.350s, context(pnr_startΓåÆpnr)=0.350s
+    ood_oops_2186 seg0: startΓåÆpnr=0.350s, context(pnr_startΓåÆpnr)=0.250s
+    ood_oops_17358 seg0: startΓåÆpnr=0.360s, context(pnr_startΓåÆpnr)=0.360s
+    ood_oops_154 seg0: startΓåÆpnr=0.367s, context(pnr_startΓåÆpnr)=0.367s
+    ood_oops_2657 seg0: startΓåÆpnr=0.367s, context(pnr_startΓåÆpnr)=0.357s
+    ood_oops_5747 seg0: startΓåÆpnr=0.380s, context(pnr_startΓåÆpnr)=0.340s
+    ood_oops_6548 seg0: startΓåÆpnr=0.400s, context(pnr_startΓåÆpnr)=0.300s
+    ood_oops_1147 seg0: startΓåÆpnr=0.410s, context(pnr_startΓåÆpnr)=0.410s
+    ood_oops_1096 seg0: startΓåÆpnr=0.430s, context(pnr_startΓåÆpnr)=0.430s
+    ood_oops_29227 seg0: startΓåÆpnr=0.430s, context(pnr_startΓåÆpnr)=0.430s
+    ood_oops_24438 seg0: startΓåÆpnr=0.469s, context(pnr_startΓåÆpnr)=0.469s
+    ood_oops_1397 seg0: startΓåÆpnr=0.477s, context(pnr_startΓåÆpnr)=0.477s
+    ood_oops_13428 seg0: startΓåÆpnr=0.480s, context(pnr_startΓåÆpnr)=0.480s
+    ood_oops_647 seg0: startΓåÆpnr=0.484s, context(pnr_startΓåÆpnr)=0.484s
+    ood_oops_209 seg0: startΓåÆpnr=0.496s, context(pnr_startΓåÆpnr)=0.246s
+    ood_oops_2672 seg0: startΓåÆpnr=0.501s, context(pnr_startΓåÆpnr)=0.501s
+    ood_oops_1933 seg0: startΓåÆpnr=0.510s, context(pnr_startΓåÆpnr)=0.510s
+    ood_oops_4760 seg0: startΓåÆpnr=0.520s, context(pnr_startΓåÆpnr)=0.430s
+    ood_oops_684 seg0: startΓåÆpnr=0.524s, context(pnr_startΓåÆpnr)=0.524s
+    ood_oops_131 seg0: startΓåÆpnr=0.528s, context(pnr_startΓåÆpnr)=0.528s
+    ood_oops_10473 seg0: startΓåÆpnr=0.531s, context(pnr_startΓåÆpnr)=0.531s
+    ood_oops_6315 seg0: startΓåÆpnr=0.531s, context(pnr_startΓåÆpnr)=0.481s
+    ood_oops_1970 seg0: startΓåÆpnr=0.540s, context(pnr_startΓåÆpnr)=0.257s
+    ood_oops_7411 seg0: startΓåÆpnr=0.560s, context(pnr_startΓåÆpnr)=0.400s
+    ood_oops_6081 seg0: startΓåÆpnr=0.568s, context(pnr_startΓåÆpnr)=0.348s
+    ood_oops_285 seg0: startΓåÆpnr=0.580s, context(pnr_startΓåÆpnr)=0.580s
+    ood_oops_6616 seg0: startΓåÆpnr=0.590s, context(pnr_startΓåÆpnr)=0.590s
+    ood_oops_8734 seg0: startΓåÆpnr=0.590s, context(pnr_startΓåÆpnr)=0.590s
+    ood_oops_7393 seg0: startΓåÆpnr=0.595s, context(pnr_startΓåÆpnr)=0.595s
+    ood_oops_1436 seg0: startΓåÆpnr=0.600s, context(pnr_startΓåÆpnr)=0.520s
+    ood_oops_865 seg0: startΓåÆpnr=0.603s, context(pnr_startΓåÆpnr)=0.603s
+    ood_oops_4481 seg0: startΓåÆpnr=0.640s, context(pnr_startΓåÆpnr)=0.570s
+    ood_oops_4122 seg0: startΓåÆpnr=0.643s, context(pnr_startΓåÆpnr)=0.643s
+    ood_oops_7048 seg0: startΓåÆpnr=0.650s, context(pnr_startΓåÆpnr)=0.650s
+    ood_oops_109 seg0: startΓåÆpnr=0.667s, context(pnr_startΓåÆpnr)=0.667s
+    ood_oops_11350 seg0: startΓåÆpnr=0.677s, context(pnr_startΓåÆpnr)=0.677s
+    ood_oops_332 seg0: startΓåÆpnr=0.677s, context(pnr_startΓåÆpnr)=0.497s
+    ood_oops_1872 seg0: startΓåÆpnr=0.697s, context(pnr_startΓåÆpnr)=0.697s
+    ood_oops_4872 seg0: startΓåÆpnr=0.697s, context(pnr_startΓåÆpnr)=0.697s
+    ood_oops_8542 seg0: startΓåÆpnr=0.730s, context(pnr_startΓåÆpnr)=0.730s
+    ood_oops_4065 seg0: startΓåÆpnr=0.738s, context(pnr_startΓåÆpnr)=0.738s
+    ood_oops_8491 seg0: startΓåÆpnr=0.760s, context(pnr_startΓåÆpnr)=0.630s
+    ood_oops_6559 seg0: startΓåÆpnr=0.768s, context(pnr_startΓåÆpnr)=0.568s
+    ood_oops_6758 seg0: startΓåÆpnr=0.773s, context(pnr_startΓåÆpnr)=0.673s
+    ood_oops_16745 seg0: startΓåÆpnr=0.777s, context(pnr_startΓåÆpnr)=0.507s
+    ood_oops_2859 seg0: startΓåÆpnr=0.793s, context(pnr_startΓåÆpnr)=0.543s
+    ood_oops_26768 seg0: startΓåÆpnr=0.801s, context(pnr_startΓåÆpnr)=0.510s
+    ood_oops_2728 seg0: startΓåÆpnr=0.810s, context(pnr_startΓåÆpnr)=0.410s
+    ood_oops_5247 seg0: startΓåÆpnr=0.817s, context(pnr_startΓåÆpnr)=0.697s
+    ood_oops_20259 seg0: startΓåÆpnr=0.830s, context(pnr_startΓåÆpnr)=0.640s
+    ood_oops_81 seg0: startΓåÆpnr=0.850s, context(pnr_startΓåÆpnr)=0.850s
+    ood_oops_7407 seg0: startΓåÆpnr=0.860s, context(pnr_startΓåÆpnr)=0.560s
+    ood_oops_2039 seg0: startΓåÆpnr=0.864s, context(pnr_startΓåÆpnr)=0.464s
+    ood_oops_146 seg0: startΓåÆpnr=0.870s, context(pnr_startΓåÆpnr)=0.870s
+    ood_oops_5677 seg0: startΓåÆpnr=0.871s, context(pnr_startΓåÆpnr)=0.771s
+    ood_oops_2939 seg0: startΓåÆpnr=0.875s, context(pnr_startΓåÆpnr)=0.315s
+    ood_oops_7251 seg0: startΓåÆpnr=0.887s, context(pnr_startΓåÆpnr)=0.887s
+    ood_oops_7485 seg0: startΓåÆpnr=0.893s, context(pnr_startΓåÆpnr)=0.823s
+    ood_oops_82 seg0: startΓåÆpnr=0.903s, context(pnr_startΓåÆpnr)=0.903s
+    ood_oops_20758 seg0: startΓåÆpnr=0.918s, context(pnr_startΓåÆpnr)=0.878s
+    ood_oops_19154 seg0: startΓåÆpnr=0.920s, context(pnr_startΓåÆpnr)=0.920s
+    ood_oops_418 seg0: startΓåÆpnr=0.936s, context(pnr_startΓåÆpnr)=0.936s
+    ood_oops_6135 seg0: startΓåÆpnr=0.939s, context(pnr_startΓåÆpnr)=0.939s
+    ood_oops_3217 seg0: startΓåÆpnr=0.945s, context(pnr_startΓåÆpnr)=0.405s
+    ood_oops_7753 seg0: startΓåÆpnr=0.947s, context(pnr_startΓåÆpnr)=0.747s
+    ood_oops_25577 seg0: startΓåÆpnr=0.963s, context(pnr_startΓåÆpnr)=0.453s
+    ood_oops_1927 seg0: startΓåÆpnr=0.974s, context(pnr_startΓåÆpnr)=0.974s
+    ood_oops_6503 seg0: startΓåÆpnr=0.979s, context(pnr_startΓåÆpnr)=0.979s
+    ood_oops_8903 seg0: startΓåÆpnr=1.000s, context(pnr_startΓåÆpnr)=1.000s
+    ood_oops_5749 seg0: startΓåÆpnr=1.017s, context(pnr_startΓåÆpnr)=0.707s
+    ood_oops_5273 seg0: startΓåÆpnr=1.033s, context(pnr_startΓåÆpnr)=1.033s
+    ood_oops_5394 seg0: startΓåÆpnr=1.033s, context(pnr_startΓåÆpnr)=0.383s
+    ood_oops_8675 seg0: startΓåÆpnr=1.043s, context(pnr_startΓåÆpnr)=0.953s
+    ood_oops_13194 seg0: startΓåÆpnr=1.046s, context(pnr_startΓåÆpnr)=0.956s
+    ood_oops_1832 seg0: startΓåÆpnr=1.063s, context(pnr_startΓåÆpnr)=0.417s
+    ood_oops_24928 seg0: startΓåÆpnr=1.065s, context(pnr_startΓåÆpnr)=1.005s
+    ood_oops_2370 seg0: startΓåÆpnr=1.085s, context(pnr_startΓåÆpnr)=1.085s
+    ood_oops_4670 seg0: startΓåÆpnr=1.109s, context(pnr_startΓåÆpnr)=0.624s
+    ood_oops_5181 seg0: startΓåÆpnr=1.113s, context(pnr_startΓåÆpnr)=0.403s
+    ood_oops_2961 seg0: startΓåÆpnr=1.120s, context(pnr_startΓåÆpnr)=0.570s
+    ood_oops_3329 seg0: startΓåÆpnr=1.120s, context(pnr_startΓåÆpnr)=0.344s
+    ood_oops_2079 seg0: startΓåÆpnr=1.130s, context(pnr_startΓåÆpnr)=0.990s
+    ood_oops_58 seg0: startΓåÆpnr=1.143s, context(pnr_startΓåÆpnr)=1.143s
+    ood_oops_7468 seg0: startΓåÆpnr=1.145s, context(pnr_startΓåÆpnr)=1.085s
+    ood_oops_27026 seg0: startΓåÆpnr=1.168s, context(pnr_startΓåÆpnr)=1.168s
+    ood_oops_2453 seg0: startΓåÆpnr=1.185s, context(pnr_startΓåÆpnr)=1.185s
+    ood_oops_2987 seg0: startΓåÆpnr=1.190s, context(pnr_startΓåÆpnr)=0.823s
+    ood_oops_18 seg0: startΓåÆpnr=1.200s, context(pnr_startΓåÆpnr)=1.200s
+    ood_oops_2025 seg0: startΓåÆpnr=1.200s, context(pnr_startΓåÆpnr)=0.430s
+    ood_oops_2969 seg0: startΓåÆpnr=1.200s, context(pnr_startΓåÆpnr)=1.200s
+    ood_oops_681 seg0: startΓåÆpnr=1.200s, context(pnr_startΓåÆpnr)=0.712s
+    ood_oops_5127 seg0: startΓåÆpnr=1.201s, context(pnr_startΓåÆpnr)=0.839s
+    ood_oops_27973 seg0: startΓåÆpnr=1.203s, context(pnr_startΓåÆpnr)=0.643s
+    ood_oops_1928 seg0: startΓåÆpnr=1.210s, context(pnr_startΓåÆpnr)=1.210s
+    ood_oops_148 seg0: startΓåÆpnr=1.217s, context(pnr_startΓåÆpnr)=0.947s
+    ood_oops_9550 seg0: startΓåÆpnr=1.217s, context(pnr_startΓåÆpnr)=0.567s
+    ood_oops_5550 seg0: startΓåÆpnr=1.223s, context(pnr_startΓåÆpnr)=0.483s
+    ood_oops_8888 seg0: startΓåÆpnr=1.223s, context(pnr_startΓåÆpnr)=1.223s
+    ood_oops_3857 seg0: startΓåÆpnr=1.227s, context(pnr_startΓåÆpnr)=1.227s
+    ood_oops_189 seg0: startΓåÆpnr=1.228s, context(pnr_startΓåÆpnr)=1.228s
+    ood_oops_4310 seg0: startΓåÆpnr=1.229s, context(pnr_startΓåÆpnr)=0.757s
+    ood_oops_333 seg0: startΓåÆpnr=1.230s, context(pnr_startΓåÆpnr)=0.340s
+    ood_oops_698 seg0: startΓåÆpnr=1.230s, context(pnr_startΓåÆpnr)=0.330s
+    ood_oops_5033 seg0: startΓåÆpnr=1.231s, context(pnr_startΓåÆpnr)=0.991s
+    ood_oops_22456 seg0: startΓåÆpnr=1.240s, context(pnr_startΓåÆpnr)=0.930s
+    ood_oops_25148 seg0: startΓåÆpnr=1.240s, context(pnr_startΓåÆpnr)=1.240s
+    ood_oops_7692 seg0: startΓåÆpnr=1.240s, context(pnr_startΓåÆpnr)=1.200s
+    ood_oops_2421 seg0: startΓåÆpnr=1.243s, context(pnr_startΓåÆpnr)=1.083s
+    ood_oops_2725 seg0: startΓåÆpnr=1.243s, context(pnr_startΓåÆpnr)=1.153s
+    ood_oops_1542 seg0: startΓåÆpnr=1.250s, context(pnr_startΓåÆpnr)=1.020s
+    ood_oops_8511 seg0: startΓåÆpnr=1.250s, context(pnr_startΓåÆpnr)=0.990s
+    ood_oops_9440 seg0: startΓåÆpnr=1.250s, context(pnr_startΓåÆpnr)=1.250s
+    ood_oops_4192 seg0: startΓåÆpnr=1.252s, context(pnr_startΓåÆpnr)=0.762s
+    ood_oops_7676 seg0: startΓåÆpnr=1.259s, context(pnr_startΓåÆpnr)=1.069s
+    ood_oops_10510 seg0: startΓåÆpnr=1.263s, context(pnr_startΓåÆpnr)=1.213s
+    ood_oops_12361 seg0: startΓåÆpnr=1.263s, context(pnr_startΓåÆpnr)=1.263s
+    ood_oops_8507 seg0: startΓåÆpnr=1.267s, context(pnr_startΓåÆpnr)=0.567s
+    ood_oops_349 seg0: startΓåÆpnr=1.268s, context(pnr_startΓåÆpnr)=0.708s
+    ood_oops_27821 seg0: startΓåÆpnr=1.275s, context(pnr_startΓåÆpnr)=0.835s
+    ood_oops_7067 seg0: startΓåÆpnr=1.277s, context(pnr_startΓåÆpnr)=0.797s
+    ood_oops_3243 seg0: startΓåÆpnr=1.283s, context(pnr_startΓåÆpnr)=0.463s
+    ood_oops_379 seg0: startΓåÆpnr=1.284s, context(pnr_startΓåÆpnr)=0.514s
+    ood_oops_6225 seg0: startΓåÆpnr=1.287s, context(pnr_startΓåÆpnr)=0.997s
+    ood_oops_133 seg0: startΓåÆpnr=1.290s, context(pnr_startΓåÆpnr)=1.290s
+    ood_oops_12729 seg0: startΓåÆpnr=1.291s, context(pnr_startΓåÆpnr)=1.291s
+    ood_oops_14058 seg0: startΓåÆpnr=1.293s, context(pnr_startΓåÆpnr)=0.693s
+    ood_oops_361 seg0: startΓåÆpnr=1.298s, context(pnr_startΓåÆpnr)=0.918s
+    ood_oops_3796 seg0: startΓåÆpnr=1.302s, context(pnr_startΓåÆpnr)=1.302s
+    ood_oops_5881 seg0: startΓåÆpnr=1.318s, context(pnr_startΓåÆpnr)=0.978s
+    ood_oops_2410 seg0: startΓåÆpnr=1.327s, context(pnr_startΓåÆpnr)=0.997s
+    ood_oops_1577 seg0: startΓåÆpnr=1.335s, context(pnr_startΓåÆpnr)=1.315s
+    ood_oops_2032 seg0: startΓåÆpnr=1.340s, context(pnr_startΓåÆpnr)=0.491s
+    ood_oops_6617 seg0: startΓåÆpnr=1.345s, context(pnr_startΓåÆpnr)=0.636s
+    ood_oops_991 seg0: startΓåÆpnr=1.353s, context(pnr_startΓåÆpnr)=1.353s
+    ood_oops_21955 seg0: startΓåÆpnr=1.357s, context(pnr_startΓåÆpnr)=1.063s
+    ood_oops_10384 seg0: startΓåÆpnr=1.368s, context(pnr_startΓåÆpnr)=1.368s
+    ood_oops_4197 seg0: startΓåÆpnr=1.370s, context(pnr_startΓåÆpnr)=1.290s
+    ood_oops_25584 seg0: startΓåÆpnr=1.374s, context(pnr_startΓåÆpnr)=1.374s
+    ood_oops_3858 seg0: startΓåÆpnr=1.381s, context(pnr_startΓåÆpnr)=1.381s
+    ood_oops_15948 seg0: startΓåÆpnr=1.384s, context(pnr_startΓåÆpnr)=1.314s
+    ood_oops_4288 seg0: startΓåÆpnr=1.388s, context(pnr_startΓåÆpnr)=0.367s
+    ood_oops_4445 seg0: startΓåÆpnr=1.389s, context(pnr_startΓåÆpnr)=0.999s
+    ood_oops_142 seg0: startΓåÆpnr=1.390s, context(pnr_startΓåÆpnr)=0.590s
+    ood_oops_1897 seg0: startΓåÆpnr=1.390s, context(pnr_startΓåÆpnr)=1.040s
+    ood_oops_123 seg0: startΓåÆpnr=1.394s, context(pnr_startΓåÆpnr)=1.394s
+    ood_oops_25883 seg0: startΓåÆpnr=1.401s, context(pnr_startΓåÆpnr)=1.039s
+    ood_oops_10496 seg0: startΓåÆpnr=1.403s, context(pnr_startΓåÆpnr)=1.403s
+    ood_oops_2305 seg0: startΓåÆpnr=1.410s, context(pnr_startΓåÆpnr)=0.960s
+    ood_oops_2045 seg0: startΓåÆpnr=1.415s, context(pnr_startΓåÆpnr)=0.722s
+    ood_oops_3413 seg0: startΓåÆpnr=1.431s, context(pnr_startΓåÆpnr)=0.821s
+    ood_oops_22885 seg0: startΓåÆpnr=1.436s, context(pnr_startΓåÆpnr)=1.108s
+    ood_oops_29007 seg0: startΓåÆpnr=1.444s, context(pnr_startΓåÆpnr)=1.444s
+    ood_oops_4510 seg0: startΓåÆpnr=1.457s, context(pnr_startΓåÆpnr)=1.207s
+    ood_oops_90 seg0: startΓåÆpnr=1.457s, context(pnr_startΓåÆpnr)=1.457s
+    ood_oops_11111 seg0: startΓåÆpnr=1.463s, context(pnr_startΓåÆpnr)=1.463s
+    ood_oops_4471 seg0: startΓåÆpnr=1.464s, context(pnr_startΓåÆpnr)=0.802s
+    ood_oops_19618 seg0: startΓåÆpnr=1.475s, context(pnr_startΓåÆpnr)=0.825s
+    ood_oops_29342 seg0: startΓåÆpnr=1.477s, context(pnr_startΓåÆpnr)=0.917s
+    ood_oops_2303 seg0: startΓåÆpnr=1.479s, context(pnr_startΓåÆpnr)=1.157s
+    ood_oops_1144 seg0: startΓåÆpnr=1.485s, context(pnr_startΓåÆpnr)=1.045s
+    ood_oops_8358 seg0: startΓåÆpnr=1.486s, context(pnr_startΓåÆpnr)=1.146s
+    ood_oops_6554 seg0: startΓåÆpnr=1.493s, context(pnr_startΓåÆpnr)=0.743s
+    ood_oops_748 seg0: startΓåÆpnr=1.498s, context(pnr_startΓåÆpnr)=1.178s
+    ood_oops_6900 seg0: startΓåÆpnr=1.500s, context(pnr_startΓåÆpnr)=1.500s
+    ood_oops_7091 seg0: startΓåÆpnr=1.500s, context(pnr_startΓåÆpnr)=1.500s
+    ood_oops_7733 seg0: startΓåÆpnr=1.503s, context(pnr_startΓåÆpnr)=1.503s
+    ood_oops_933 seg0: startΓåÆpnr=1.507s, context(pnr_startΓåÆpnr)=0.563s
+    ood_oops_11675 seg0: startΓåÆpnr=1.510s, context(pnr_startΓåÆpnr)=0.640s
+    ood_oops_5489 seg0: startΓåÆpnr=1.513s, context(pnr_startΓåÆpnr)=0.373s
+    ood_oops_2715 seg0: startΓåÆpnr=1.514s, context(pnr_startΓåÆpnr)=1.246s
+    ood_oops_1999 seg0: startΓåÆpnr=1.516s, context(pnr_startΓåÆpnr)=0.628s
+    ood_oops_4224 seg0: startΓåÆpnr=1.533s, context(pnr_startΓåÆpnr)=1.533s
+    ood_oops_4437 seg0: startΓåÆpnr=1.535s, context(pnr_startΓåÆpnr)=1.122s
+    ood_oops_1652 seg0: startΓåÆpnr=1.540s, context(pnr_startΓåÆpnr)=0.600s
+    ood_oops_196 seg0: startΓåÆpnr=1.543s, context(pnr_startΓåÆpnr)=1.193s
+    ood_oops_73 seg0: startΓåÆpnr=1.550s, context(pnr_startΓåÆpnr)=1.200s
+    ood_oops_5269 seg0: startΓåÆpnr=1.555s, context(pnr_startΓåÆpnr)=1.005s
+    ood_oops_18515 seg0: startΓåÆpnr=1.560s, context(pnr_startΓåÆpnr)=0.290s
+    ood_oops_4648 seg0: startΓåÆpnr=1.562s, context(pnr_startΓåÆpnr)=0.272s
+    ood_oops_6485 seg0: startΓåÆpnr=1.562s, context(pnr_startΓåÆpnr)=1.042s
+    ood_oops_5340 seg0: startΓåÆpnr=1.567s, context(pnr_startΓåÆpnr)=1.567s
+    ood_oops_7475 seg0: startΓåÆpnr=1.568s, context(pnr_startΓåÆpnr)=1.428s
+    ood_oops_21313 seg0: startΓåÆpnr=1.570s, context(pnr_startΓåÆpnr)=1.330s
+    ood_oops_22741 seg0: startΓåÆpnr=1.573s, context(pnr_startΓåÆpnr)=0.765s
+    ood_oops_2907 seg0: startΓåÆpnr=1.576s, context(pnr_startΓåÆpnr)=1.576s
+    ood_oops_4223 seg0: startΓåÆpnr=1.577s, context(pnr_startΓåÆpnr)=0.539s
+    ood_oops_16559 seg0: startΓåÆpnr=1.580s, context(pnr_startΓåÆpnr)=1.580s
+    ood_oops_6890 seg0: startΓåÆpnr=1.580s, context(pnr_startΓåÆpnr)=1.580s
+    ood_oops_1960 seg0: startΓåÆpnr=1.582s, context(pnr_startΓåÆpnr)=0.549s
+    ood_oops_7201 seg0: startΓåÆpnr=1.586s, context(pnr_startΓåÆpnr)=1.566s
+    ood_oops_7094 seg0: startΓåÆpnr=1.587s, context(pnr_startΓåÆpnr)=1.077s
+    ood_oops_1086 seg0: startΓåÆpnr=1.598s, context(pnr_startΓåÆpnr)=0.914s
+    ood_oops_558 seg0: startΓåÆpnr=1.600s, context(pnr_startΓåÆpnr)=1.600s
+    ood_oops_7231 seg0: startΓåÆpnr=1.600s, context(pnr_startΓåÆpnr)=0.972s
+    ood_oops_7389 seg0: startΓåÆpnr=1.600s, context(pnr_startΓåÆpnr)=1.130s
+    ood_oops_17358 seg1: startΓåÆpnr=1.604s, context(pnr_startΓåÆpnr)=0.674s
+    ood_oops_70 seg0: startΓåÆpnr=1.607s, context(pnr_startΓåÆpnr)=0.817s
+    ood_oops_4978 seg0: startΓåÆpnr=1.610s, context(pnr_startΓåÆpnr)=1.430s
+    ood_oops_152 seg0: startΓåÆpnr=1.612s, context(pnr_startΓåÆpnr)=1.612s
+    ood_oops_28122 seg0: startΓåÆpnr=1.618s, context(pnr_startΓåÆpnr)=0.998s
+    ood_oops_6049 seg0: startΓåÆpnr=1.620s, context(pnr_startΓåÆpnr)=1.620s
+    ood_oops_1381 seg0: startΓåÆpnr=1.624s, context(pnr_startΓåÆpnr)=0.214s
+    ood_oops_5579 seg0: startΓåÆpnr=1.626s, context(pnr_startΓåÆpnr)=0.667s
+    ood_oops_677 seg0: startΓåÆpnr=1.626s, context(pnr_startΓåÆpnr)=0.971s
+    ood_oops_111 seg0: startΓåÆpnr=1.627s, context(pnr_startΓåÆpnr)=1.627s
+    ood_oops_6156 seg0: startΓåÆpnr=1.627s, context(pnr_startΓåÆpnr)=1.226s
+    ood_oops_4126 seg0: startΓåÆpnr=1.633s, context(pnr_startΓåÆpnr)=0.566s
+    ood_oops_22080 seg0: startΓåÆpnr=1.635s, context(pnr_startΓåÆpnr)=1.335s
+    ood_oops_9693 seg0: startΓåÆpnr=1.640s, context(pnr_startΓåÆpnr)=1.460s
+    ood_oops_7476 seg0: startΓåÆpnr=1.644s, context(pnr_startΓåÆpnr)=0.684s
+    ood_oops_421 seg0: startΓåÆpnr=1.645s, context(pnr_startΓåÆpnr)=0.325s
+    ood_oops_5341 seg0: startΓåÆpnr=1.648s, context(pnr_startΓåÆpnr)=0.678s
+    ood_oops_8614 seg0: startΓåÆpnr=1.655s, context(pnr_startΓåÆpnr)=1.655s
+    ood_oops_21802 seg0: startΓåÆpnr=1.660s, context(pnr_startΓåÆpnr)=0.960s
+    ood_oops_120 seg0: startΓåÆpnr=1.662s, context(pnr_startΓåÆpnr)=1.662s
+    ood_oops_3163 seg0: startΓåÆpnr=1.667s, context(pnr_startΓåÆpnr)=1.193s
+    ood_oops_952 seg0: startΓåÆpnr=1.667s, context(pnr_startΓåÆpnr)=1.300s
+    ood_oops_3621 seg0: startΓåÆpnr=1.670s, context(pnr_startΓåÆpnr)=1.200s
+    ood_oops_2083 seg0: startΓåÆpnr=1.677s, context(pnr_startΓåÆpnr)=1.447s
+    ood_oops_4534 seg0: startΓåÆpnr=1.680s, context(pnr_startΓåÆpnr)=1.039s
+    ood_oops_6149 seg0: startΓåÆpnr=1.681s, context(pnr_startΓåÆpnr)=1.051s
+    ood_oops_3152 seg0: startΓåÆpnr=1.685s, context(pnr_startΓåÆpnr)=1.305s
+    ood_oops_9338 seg0: startΓåÆpnr=1.685s, context(pnr_startΓåÆpnr)=1.685s
+    ood_oops_226 seg0: startΓåÆpnr=1.687s, context(pnr_startΓåÆpnr)=1.157s
+    ood_oops_24412 seg0: startΓåÆpnr=1.690s, context(pnr_startΓåÆpnr)=1.250s
+    ood_oops_335 seg0: startΓåÆpnr=1.690s, context(pnr_startΓåÆpnr)=0.770s
+    ood_oops_3174 seg0: startΓåÆpnr=1.693s, context(pnr_startΓåÆpnr)=0.323s
+    ood_oops_4903 seg0: startΓåÆpnr=1.693s, context(pnr_startΓåÆpnr)=0.783s
+    ood_oops_134 seg0: startΓåÆpnr=1.705s, context(pnr_startΓåÆpnr)=1.705s
+    ood_oops_15654 seg0: startΓåÆpnr=1.707s, context(pnr_startΓåÆpnr)=1.117s
+    ood_oops_4025 seg0: startΓåÆpnr=1.717s, context(pnr_startΓåÆpnr)=1.717s
+    ood_oops_6387 seg0: startΓåÆpnr=1.717s, context(pnr_startΓåÆpnr)=1.537s
+    ood_oops_5843 seg0: startΓåÆpnr=1.718s, context(pnr_startΓåÆpnr)=1.718s
+    ood_oops_7767 seg0: startΓåÆpnr=1.730s, context(pnr_startΓåÆpnr)=0.880s
+    ood_oops_10877 seg0: startΓåÆpnr=1.737s, context(pnr_startΓåÆpnr)=1.737s
+    ood_oops_18284 seg0: startΓåÆpnr=1.737s, context(pnr_startΓåÆpnr)=0.747s
+    ood_oops_11443 seg0: startΓåÆpnr=1.740s, context(pnr_startΓåÆpnr)=1.740s
+    ood_oops_1996 seg0: startΓåÆpnr=1.740s, context(pnr_startΓåÆpnr)=1.740s
+    ood_oops_2952 seg0: startΓåÆpnr=1.740s, context(pnr_startΓåÆpnr)=1.540s
+    ood_oops_2697 seg0: startΓåÆpnr=1.743s, context(pnr_startΓåÆpnr)=0.773s
+    ood_oops_29723 seg0: startΓåÆpnr=1.743s, context(pnr_startΓåÆpnr)=1.313s
+    ood_oops_3344 seg0: startΓåÆpnr=1.744s, context(pnr_startΓåÆpnr)=1.237s
+    ood_oops_9695 seg0: startΓåÆpnr=1.747s, context(pnr_startΓåÆpnr)=1.637s
+    ood_oops_3201 seg0: startΓåÆpnr=1.759s, context(pnr_startΓåÆpnr)=1.329s
+    ood_oops_359 seg0: startΓåÆpnr=1.760s, context(pnr_startΓåÆpnr)=0.660s
+    ood_oops_331 seg0: startΓåÆpnr=1.770s, context(pnr_startΓåÆpnr)=0.870s
+    ood_oops_6314 seg0: startΓåÆpnr=1.770s, context(pnr_startΓåÆpnr)=0.437s
+    ood_oops_17528 seg0: startΓåÆpnr=1.773s, context(pnr_startΓåÆpnr)=1.773s
+    ood_oops_7947 seg0: startΓåÆpnr=1.777s, context(pnr_startΓåÆpnr)=1.247s
+    ood_oops_17359 seg0: startΓåÆpnr=1.780s, context(pnr_startΓåÆpnr)=1.780s
+    ood_oops_1028 seg0: startΓåÆpnr=1.790s, context(pnr_startΓåÆpnr)=0.552s
+    ood_oops_4834 seg0: startΓåÆpnr=1.793s, context(pnr_startΓåÆpnr)=0.973s
+    ood_oops_5692 seg0: startΓåÆpnr=1.793s, context(pnr_startΓåÆpnr)=1.183s
+    ood_oops_1599 seg0: startΓåÆpnr=1.796s, context(pnr_startΓåÆpnr)=1.796s
+    ood_oops_4765 seg0: startΓåÆpnr=1.800s, context(pnr_startΓåÆpnr)=1.000s
+    ood_oops_60 seg0: startΓåÆpnr=1.814s, context(pnr_startΓåÆpnr)=1.054s
+    ood_oops_7356 seg0: startΓåÆpnr=1.814s, context(pnr_startΓåÆpnr)=1.164s
+    ood_oops_10967 seg0: startΓåÆpnr=1.817s, context(pnr_startΓåÆpnr)=1.817s
+    ood_oops_2042 seg0: startΓåÆpnr=1.820s, context(pnr_startΓåÆpnr)=1.699s
+    ood_oops_2058 seg0: startΓåÆpnr=1.820s, context(pnr_startΓåÆpnr)=1.372s
+    ood_oops_6161 seg0: startΓåÆpnr=1.822s, context(pnr_startΓåÆpnr)=0.842s
+    ood_oops_106 seg0: startΓåÆpnr=1.827s, context(pnr_startΓåÆpnr)=1.827s
+    ood_oops_27789 seg0: startΓåÆpnr=1.830s, context(pnr_startΓåÆpnr)=1.500s
+    ood_oops_7453 seg0: startΓåÆpnr=1.830s, context(pnr_startΓåÆpnr)=1.230s
+    ood_oops_3369 seg0: startΓåÆpnr=1.837s, context(pnr_startΓåÆpnr)=0.407s
+    ood_oops_10090 seg0: startΓåÆpnr=1.840s, context(pnr_startΓåÆpnr)=0.910s
+    ood_oops_20016 seg0: startΓåÆpnr=1.840s, context(pnr_startΓåÆpnr)=1.460s
+    ood_oops_2055 seg0: startΓåÆpnr=1.840s, context(pnr_startΓåÆpnr)=1.360s
+    ood_oops_330 seg0: startΓåÆpnr=1.841s, context(pnr_startΓåÆpnr)=1.171s
+    ood_oops_23988 seg0: startΓåÆpnr=1.842s, context(pnr_startΓåÆpnr)=1.006s
+    ood_oops_721 seg0: startΓåÆpnr=1.846s, context(pnr_startΓåÆpnr)=1.846s
+    ood_oops_1781 seg0: startΓåÆpnr=1.857s, context(pnr_startΓåÆpnr)=1.597s
+    ood_oops_13082 seg0: startΓåÆpnr=1.860s, context(pnr_startΓåÆpnr)=1.130s
+    ood_oops_18731 seg0: startΓåÆpnr=1.860s, context(pnr_startΓåÆpnr)=0.980s
+    ood_oops_1662 seg0: startΓåÆpnr=1.864s, context(pnr_startΓåÆpnr)=1.554s
+    ood_oops_14955 seg0: startΓåÆpnr=1.867s, context(pnr_startΓåÆpnr)=0.527s
+    ood_oops_2219 seg0: startΓåÆpnr=1.868s, context(pnr_startΓåÆpnr)=1.418s
+    ood_oops_3069 seg0: startΓåÆpnr=1.869s, context(pnr_startΓåÆpnr)=1.458s
+    ood_oops_5520 seg0: startΓåÆpnr=1.870s, context(pnr_startΓåÆpnr)=1.080s
+    ood_oops_761 seg0: startΓåÆpnr=1.871s, context(pnr_startΓåÆpnr)=0.653s
+    ood_oops_2762 seg0: startΓåÆpnr=1.875s, context(pnr_startΓåÆpnr)=1.595s
+    ood_oops_2061 seg0: startΓåÆpnr=1.877s, context(pnr_startΓåÆpnr)=0.897s
+    ood_oops_229 seg0: startΓåÆpnr=1.877s, context(pnr_startΓåÆpnr)=1.167s
+    ood_oops_13597 seg0: startΓåÆpnr=1.887s, context(pnr_startΓåÆpnr)=0.967s
+    ood_oops_23537 seg0: startΓåÆpnr=1.887s, context(pnr_startΓåÆpnr)=0.645s
+    ood_oops_31 seg0: startΓåÆpnr=1.887s, context(pnr_startΓåÆpnr)=1.517s
+    ood_oops_2251 seg0: startΓåÆpnr=1.888s, context(pnr_startΓåÆpnr)=0.660s
+    ood_oops_518 seg0: startΓåÆpnr=1.890s, context(pnr_startΓåÆpnr)=1.090s
+    ood_oops_5525 seg0: startΓåÆpnr=1.890s, context(pnr_startΓåÆpnr)=1.280s
+    ood_oops_3908 seg0: startΓåÆpnr=1.893s, context(pnr_startΓåÆpnr)=0.561s
+    ood_oops_6085 seg0: startΓåÆpnr=1.895s, context(pnr_startΓåÆpnr)=1.465s
+    ood_oops_683 seg0: startΓåÆpnr=1.896s, context(pnr_startΓåÆpnr)=1.896s
+    ood_oops_17539 seg0: startΓåÆpnr=1.900s, context(pnr_startΓåÆpnr)=0.410s
+    ood_oops_74 seg0: startΓåÆpnr=1.903s, context(pnr_startΓåÆpnr)=1.903s
+    ood_oops_422 seg0: startΓåÆpnr=1.904s, context(pnr_startΓåÆpnr)=0.494s
+    ood_oops_39 seg0: startΓåÆpnr=1.910s, context(pnr_startΓåÆpnr)=1.910s
+    ood_oops_8242 seg0: startΓåÆpnr=1.910s, context(pnr_startΓåÆpnr)=1.910s
+    ood_oops_5252 seg0: startΓåÆpnr=1.914s, context(pnr_startΓåÆpnr)=1.244s
+    ood_oops_29549 seg0: startΓåÆpnr=1.920s, context(pnr_startΓåÆpnr)=1.920s
+    ood_oops_3125 seg0: startΓåÆpnr=1.920s, context(pnr_startΓåÆpnr)=0.990s
+    ood_oops_108 seg0: startΓåÆpnr=1.926s, context(pnr_startΓåÆpnr)=1.926s
+    ood_oops_8666 seg0: startΓåÆpnr=1.929s, context(pnr_startΓåÆpnr)=1.929s
+    ood_oops_25531 seg0: startΓåÆpnr=1.930s, context(pnr_startΓåÆpnr)=1.282s
+    ood_oops_7653 seg0: startΓåÆpnr=1.933s, context(pnr_startΓåÆpnr)=1.389s
+    ood_oops_307 seg0: startΓåÆpnr=1.938s, context(pnr_startΓåÆpnr)=0.908s
+    ood_oops_10602 seg0: startΓåÆpnr=1.940s, context(pnr_startΓåÆpnr)=0.440s
+    ood_oops_25481 seg0: startΓåÆpnr=1.940s, context(pnr_startΓåÆpnr)=0.934s
+    ood_oops_53 seg0: startΓåÆpnr=1.940s, context(pnr_startΓåÆpnr)=1.870s
+    ood_oops_150 seg0: startΓåÆpnr=1.943s, context(pnr_startΓåÆpnr)=1.943s
+    ood_oops_7889 seg0: startΓåÆpnr=1.947s, context(pnr_startΓåÆpnr)=1.237s
+    ood_oops_7678 seg0: startΓåÆpnr=1.950s, context(pnr_startΓåÆpnr)=1.860s
+    ood_oops_1515 seg0: startΓåÆpnr=1.953s, context(pnr_startΓåÆpnr)=1.443s
+    ood_oops_55 seg0: startΓåÆpnr=1.955s, context(pnr_startΓåÆpnr)=1.875s
+    ood_oops_638 seg0: startΓåÆpnr=1.958s, context(pnr_startΓåÆpnr)=0.918s
+    ood_oops_6416 seg0: startΓåÆpnr=1.959s, context(pnr_startΓåÆpnr)=1.750s
+    ood_oops_7691 seg0: startΓåÆpnr=1.960s, context(pnr_startΓåÆpnr)=1.310s
+    ood_oops_17811 seg0: startΓåÆpnr=1.967s, context(pnr_startΓåÆpnr)=1.197s
+    ood_oops_11003 seg0: startΓåÆpnr=1.970s, context(pnr_startΓåÆpnr)=1.500s
+    ood_oops_20416 seg0: startΓåÆpnr=1.973s, context(pnr_startΓåÆpnr)=1.283s
+    ood_oops_7990 seg0: startΓåÆpnr=1.973s, context(pnr_startΓåÆpnr)=0.973s
+    ood_oops_4387 seg0: startΓåÆpnr=1.975s, context(pnr_startΓåÆpnr)=1.048s
+    ood_oops_5599 seg0: startΓåÆpnr=1.978s, context(pnr_startΓåÆpnr)=0.914s
+    ood_oops_1526 seg0: startΓåÆpnr=1.980s, context(pnr_startΓåÆpnr)=1.170s
+    ood_oops_24886 seg0: startΓåÆpnr=1.980s, context(pnr_startΓåÆpnr)=1.980s
+    ood_oops_315 seg0: startΓåÆpnr=1.980s, context(pnr_startΓåÆpnr)=1.670s
+    ood_oops_363 seg0: startΓåÆpnr=1.980s, context(pnr_startΓåÆpnr)=1.740s
+    ood_oops_86 seg0: startΓåÆpnr=1.995s, context(pnr_startΓåÆpnr)=1.255s
+    ood_oops_12041 seg0: startΓåÆpnr=1.997s, context(pnr_startΓåÆpnr)=1.997s
+    ood_oops_239 seg0: startΓåÆpnr=1.999s, context(pnr_startΓåÆpnr)=0.909s
+
+================================================================================
+  DATASET: CAPTAINCOOK
+================================================================================
+  Total segments: 148
+  Segments with pnr_start/pnr_end: 147
+  Segments WITHOUT pnr_start/pnr_end: 1
+
+  --- Context Duration (pnr_start ΓåÆ pnr_frame_ts) ---
+  Min:    0.342s
+  Max:    34.162s
+  Mean:   5.805s
+  Median: 4.270s
+
+  --- Pre-PNR from Segment Start (start ΓåÆ pnr_frame_ts) ---
+  Min:    0.667s
+  Max:    165.465s
+  Mean:   22.059s
+  Median: 16.017s
+
+  --- Segments with context < 2.0s ---
+  Count: 24 / 148 (16.2%)
+  Duration distribution of short-context segments:
+    [0.0s, 0.5s): 4
+    [0.5s, 1.0s): 4
+    [1.0s, 1.5s): 6
+    [1.5s, 2.0s): 10
+
+  --- Segments with context >= 2.0s ---
+  Count: 124 / 148 (83.8%)
+
+  --- PNR Window Duration (pnr_start ΓåÆ pnr_end) ---
+  Min:    1.871s
+  Max:    38.438s
+  Mean:   14.113s
+  Median: 12.594s
+
+  --- Full Segment Duration (start ΓåÆ end) ---
+  Min:    5.055s
+  Max:    191.108s
+  Mean:   40.686s
+  Median: 31.293s
+
+  --- Exact segment lengths for context < 2.0s ---
+    ood_captaincook_130 seg1: context=0.342s, pnr_start=914.991, pnr_frame_ts=915.333, pnr_end=920.026, start=908.354, end=924.386, pre_pnr_from_start=6.979s
+    ood_captaincook_190 seg1: context=0.366s, pnr_start=188.467, pnr_frame_ts=188.833, pnr_end=194.108, start=181.570, end=195.146, pre_pnr_from_start=7.263s
+    ood_captaincook_160 seg2: context=0.418s, pnr_start=403.849, pnr_frame_ts=404.267, pnr_end=408.163, start=337.036, end=409.440, pre_pnr_from_start=67.231s
+    ood_captaincook_98 seg0: context=0.444s, pnr_start=648.956, pnr_frame_ts=649.400, pnr_end=652.788, start=602.435, end=685.288, pre_pnr_from_start=46.965s
+    ood_captaincook_210 seg0: context=0.611s, pnr_start=358.103, pnr_frame_ts=358.714, pnr_end=359.974, start=335.949, end=361.344, pre_pnr_from_start=22.765s
+    ood_captaincook_141 seg0: context=0.667s, pnr_start=453.000, pnr_frame_ts=453.667, pnr_end=469.298, start=453.000, end=469.298, pre_pnr_from_start=0.667s
+    ood_captaincook_88 seg2: context=0.819s, pnr_start=553.914, pnr_frame_ts=554.733, pnr_end=561.103, start=553.914, end=561.103, pre_pnr_from_start=0.819s
+    ood_captaincook_66 seg0: context=0.917s, pnr_start=169.416, pnr_frame_ts=170.333, pnr_end=177.312, start=166.268, end=182.255, pre_pnr_from_start=4.065s
+    ood_captaincook_42 seg1: context=1.129s, pnr_start=331.338, pnr_frame_ts=332.467, pnr_end=335.476, start=330.177, end=371.294, pre_pnr_from_start=2.290s
+    ood_captaincook_84 seg3: context=1.157s, pnr_start=469.010, pnr_frame_ts=470.167, pnr_end=478.644, start=469.010, end=478.644, pre_pnr_from_start=1.157s
+    ood_captaincook_59 seg0: context=1.164s, pnr_start=222.236, pnr_frame_ts=223.400, pnr_end=228.593, start=202.624, end=261.691, pre_pnr_from_start=20.776s
+    ood_captaincook_87 seg0: context=1.426s, pnr_start=882.541, pnr_frame_ts=883.967, pnr_end=901.660, start=882.541, end=901.660, pre_pnr_from_start=1.426s
+    ood_captaincook_185 seg0: context=1.450s, pnr_start=382.750, pnr_frame_ts=384.200, pnr_end=389.936, start=361.468, end=391.883, pre_pnr_from_start=22.732s
+    ood_captaincook_180 seg0: context=1.488s, pnr_start=119.312, pnr_frame_ts=120.800, pnr_end=131.484, start=106.709, end=138.002, pre_pnr_from_start=14.091s
+    ood_captaincook_143 seg0: context=1.625s, pnr_start=57.408, pnr_frame_ts=59.033, pnr_end=62.408, start=11.022, end=71.032, pre_pnr_from_start=48.011s
+    ood_captaincook_54 seg0: context=1.659s, pnr_start=18.408, pnr_frame_ts=20.067, pnr_end=24.686, start=1.980, end=44.024, pre_pnr_from_start=18.087s
+    ood_captaincook_204 seg0: context=1.712s, pnr_start=163.438, pnr_frame_ts=165.150, pnr_end=167.018, start=139.031, end=182.654, pre_pnr_from_start=26.119s
+    ood_captaincook_122 seg1: context=1.715s, pnr_start=460.052, pnr_frame_ts=461.767, pnr_end=469.162, start=460.052, end=651.000, pre_pnr_from_start=1.715s
+    ood_captaincook_102 seg0: context=1.728s, pnr_start=464.605, pnr_frame_ts=466.333, pnr_end=470.328, start=452.991, end=474.353, pre_pnr_from_start=13.342s
+    ood_captaincook_183 seg0: context=1.755s, pnr_start=275.512, pnr_frame_ts=277.267, pnr_end=281.625, start=270.629, end=285.794, pre_pnr_from_start=6.638s
+    ood_captaincook_130 seg0: context=1.761s, pnr_start=455.472, pnr_frame_ts=457.233, pnr_end=470.876, start=455.472, end=470.876, pre_pnr_from_start=1.761s
+    ood_captaincook_156 seg0: context=1.782s, pnr_start=87.218, pnr_frame_ts=89.000, pnr_end=94.236, start=52.167, end=100.441, pre_pnr_from_start=36.833s
+    ood_captaincook_163 seg0: context=1.879s, pnr_start=337.954, pnr_frame_ts=339.833, pnr_end=345.389, start=318.321, end=345.745, pre_pnr_from_start=21.512s
+    ood_captaincook_160 seg5: context=1.969s, pnr_start=1209.798, pnr_frame_ts=1211.767, pnr_end=1229.798, start=1140.375, end=1269.668, pre_pnr_from_start=71.392s
+
+  --- Extension Options for Segments with context < 2.0s ---
+  Can reach >= 2.0s by extending pnr_start back to segment start: 18
+  Still < 2.0s even using full startΓåÆpnr_frame_ts: 6
+
+  Segments that are still short even from segment start:
+    ood_captaincook_141 seg0: startΓåÆpnr=0.667s, context(pnr_startΓåÆpnr)=0.667s
+    ood_captaincook_88 seg2: startΓåÆpnr=0.819s, context(pnr_startΓåÆpnr)=0.819s
+    ood_captaincook_84 seg3: startΓåÆpnr=1.157s, context(pnr_startΓåÆpnr)=1.157s
+    ood_captaincook_87 seg0: startΓåÆpnr=1.426s, context(pnr_startΓåÆpnr)=1.426s
+    ood_captaincook_122 seg1: startΓåÆpnr=1.715s, context(pnr_startΓåÆpnr)=1.715s
+    ood_captaincook_130 seg0: startΓåÆpnr=1.761s, context(pnr_startΓåÆpnr)=1.761s
+
+================================================================================
+  CROSS-DATASET SUMMARY (threshold = 2.0s)
+================================================================================
+  OOPS: 523/1561 segments OK (>= 2.0s), 1038/1561 too short (< 2.0s)
+  CaptainCook: 124/148 segments OK (>= 2.0s), 24/148 too short (< 2.0s)

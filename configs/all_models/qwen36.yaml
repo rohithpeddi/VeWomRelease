@@ -1,0 +1,56 @@
+model_id: "Qwen/Qwen3.6-35B-A3B"
+# local_dir must match the static key 'qwen36' used by setup/download_vlms.sh
+# (and setup/download_models.sh) — weights live at <model_dir>/qwen36.
+local_dir: "qwen36"
+model_type: "vision-language-moe"
+pipeline: "transformers"
+
+loading:
+  device_map: "auto"
+  torch_dtype: "auto"
+  trust_remote_code: true
+
+architecture:
+  total_params: "35B"
+  active_params: "3B"
+  num_layers: 40
+  hidden_dim: 2048
+  num_experts: 256
+  active_experts: 9
+  context_length: 262144
+  max_context_with_yarn: 1010000
+
+sampling:
+  thinking_mode:
+    temperature: 1.0
+    top_p: 0.95
+    top_k: 20
+    min_p: 0.0
+    presence_penalty: 1.5
+    repetition_penalty: 1.0
+  thinking_mode_coding:
+    temperature: 0.6
+    top_p: 0.95
+    top_k: 20
+    min_p: 0.0
+    presence_penalty: 0.0
+    repetition_penalty: 1.0
+  instruct_mode:
+    temperature: 0.7
+    top_p: 0.8
+    top_k: 20
+    min_p: 0.0
+    presence_penalty: 1.5
+    repetition_penalty: 1.0
+
+capabilities:
+  - "text-generation"
+  - "image-understanding"
+  - "video-understanding"
+  - "tool-calling"
+  - "reasoning"
+  - "multi-token-prediction"
+
+requirements:
+  min_gpu_vram_gb: 24
+  recommended_gpus: "8x A100 80GB"

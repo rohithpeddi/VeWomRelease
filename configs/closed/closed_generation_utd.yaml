@@ -1,0 +1,28 @@
+# =============================================================================
+# Closed-Loop Generation Configuration — UTD Compute
+# =============================================================================
+# Inherits from closed_generation.yaml (local PC defaults) and overrides
+# paths for the UTD cluster filesystem.
+#
+# Primary use case: download extended videos from Box to UTD.
+#
+# Usage:
+#   python scripts/sync_generation_closed_to_box.py configs/closed_generation_utd.yaml
+# =============================================================================
+
+_parent: "closed_generation.yaml"
+
+# --- Paths (UTD filesystem) ---------------------------------------------------
+input_dir: "/path/to/VideoWorldOOD/ClosedVideoContext"
+output_dir: "/path/to/VideoWorldOOD/ClosedVideoExtend"
+
+# --- Box sync (download from Box to UTD) --------------------------------------
+box_cache_dir:
+  root: "<YOUR_BOX_FOLDER_ID>"
+  box_cred_path: "/path/to/box_cred.json"
+
+scripts:
+  sync_to_box:
+    mode: "download"
+    workers: 4
+    dry_run: false

@@ -1,0 +1,127 @@
+# =============================================================================
+# Ground-Truth generation prompts (OpenRouter multimodal models).
+#
+# The complete segment video is annotated in two kinds of pass so the FULL
+# post-PNR window is covered even when it spans hundreds of 1/3-s frames:
+#
+#   EVENT pass (once): sparse frames spanning the whole post-PNR window →
+#       a description + one-line event for the entire post-PNR segment.
+#   FRAME pass (chunked): the post-PNR frames at `fps` are split into batches
+#       of at most `max_images_per_call`; each batch is annotated with an
+#       interaction tuple and a grounded scene graph per frame.
+#
+# Because the model SEES the actual future, these are ground-truth annotations.
+# Placeholders (string.Template): $context, $fps, $dt, $n_event, $n_post,
+# $n_context, $idx_start, $idx_end, $timestamps_block, $event_description
+# (whole-window summary fed into frame passes), $prev_state (last annotated
+# scene graph + interactions — chains chunks so node ids and edge_deltas stay
+# consistent across chunk boundaries). Literal JSON braces pass through since
+# string.Template only expands $name.
+# =============================================================================
+
+# ── EVENT pass (whole post-PNR window) ───────────────────────────────────
+event_system: |
+  You are a meticulous video annotator building ground-truth labels for a
+  physical-reasoning benchmark. You are given the FULL video of a short action
+  segment, so you can see exactly what happens. Report only what is visually
+  evident. Always respond with a single valid JSON object and nothing else.
+
+event_instruction: |
+  This segment has a decision point (the "point of no return", PNR). You are
+  shown $n_context pre-PNR context frame(s) followed by $n_event frames sampled
+  uniformly across the ENTIRE post-PNR window.
+
+  $context
+
+  Describe everything that happens AFTER the PNR across the whole window, then
+  name the activity-level event. Return ONLY this JSON object:
+  {
+    "description": "a detailed paragraph covering the full post-PNR window: the scene, the objects, the action(s) performed, and the resulting state changes / outcome (including any failure).",
+    "event": "one concise activity-level sentence naming what happens after the PNR."
+  }
+
+# ── FRAME pass (a chunk of post-PNR frames at fps) ────────────────────────
+frame_system: |
+  You are a meticulous frame-by-frame video annotator for a physical-reasoning
+  benchmark. You are shown actual video frames, so report only what is visually
+  evident. Keep object and relation names short and canonical, and keep node
+  ids stable across frames for the same object. Always respond with a single
+  valid JSON object and nothing else.
+
+frame_instruction: |
+  This segment has a point of no return (PNR). You are shown $n_context pre-PNR
+  context frame(s) for grounding, followed by $n_post post-PNR frames sampled at
+  $fps fps (one every ${dt} s). These post-PNR frames are frames
+  $idx_start..$idx_end of the full post-PNR sequence, with these timestamps in
+  seconds AFTER the PNR:
+  $timestamps_block
+
+  $context
+
+  ## WHAT HAPPENS OVER THE WHOLE POST-PNR WINDOW (from a prior whole-window pass)
+  $event_description
+
+  ## STATE AT THE LAST PREVIOUSLY-ANNOTATED FRAME
+  Carry node ids forward from this graph (same object -> same id), and compute
+  your FIRST frame's `edge_deltas` relative to THIS state:
+  $prev_state
+
+  Annotate EACH of the $n_post post-PNR frames. Return ONLY this JSON object:
+  {
+    "interactions": [
+      {
+        "frame_index": $idx_start,
+        "timestamp_sec": 0.0,
+        "interactions": [
+          {
+            "verb": "the action verb at this moment (e.g. cut, pour, crack, drop, slip, spill)",
+            "primary_object": "the object or substance that changes state",
+            "tool_object": "the tool/instrument acting on it, or empty string",
+            "destination": "where the object/material ends up, or empty string",
+            "state_change_type": "category, e.g. transfer/pour, transfer/spill, structural/break, deform/separate, contact/support",
+            "final_state": "the object's resulting state at this moment"
+          }
+        ]
+      }
+    ],
+    "scene_graphs": [
+      {
+        "frame_index": $idx_start,
+        "timestamp_sec": 0.0,
+        "nodes": [
+          {"id": "o1", "label": "object name", "bbox": [x, y, w, h]}
+        ],
+        "edges": [
+          {"subject": "o1", "predicate": "relation", "object": "o2"}
+        ],
+        "edge_deltas": [
+          {"change": "added|removed|changed", "subject": "o1", "predicate": "relation", "object": "o2"}
+        ]
+      }
+    ]
+  }
+
+  Rules:
+    - `interactions` and `scene_graphs` MUST each have exactly $n_post entries,
+      one per post-PNR frame shown, in order, using the exact frame_index and
+      timestamp_sec values listed above.
+    - Each frame's inner `interactions` list holds ONE tuple per distinct
+      interaction at that moment — as many tuples as there genuinely are
+      (typically 1-4; no fixed cap). The FIRST is the primary/most salient
+      interaction. Different objects changing state are DIFFERENT
+      interactions: give each its own tuple — ESPECIALLY unintended ones: a
+      substance spilling / leaking / overflowing from a container, an object
+      tipping over, sliding, falling, or breaking.  For those, the changing
+      substance/object is the `primary_object` (e.g. verb "spill",
+      primary_object "milk", tool_object "cup", destination "table",
+      state_change_type "transfer/spill").  Never merge two objects' changes
+      into one tuple.
+    - Substances (liquids, powders, contents) are valid `primary_object`
+      values and valid scene-graph nodes — bbox their visible extent — with
+      predicates like `spilling_from`, `dripping_onto`, `pooled_on`.
+    - `bbox` is [x, y, width, height] in pixels of that frame; use [0,0,0,0]
+      only if you truly cannot localize the object.
+    - `edge_deltas` lists relations that changed versus the previous frame.
+      For the FIRST frame shown here, compute the deltas relative to the
+      previous-state graph above; an empty list is correct only at
+      frame_index 0 of the whole sequence (no previous state exists).

@@ -1,0 +1,123 @@
+# =============================================================================
+# Agentic evaluation — phenomenon -> check mapping (setup/AGENTIC_EVALUATION.md §3.4)
+# =============================================================================
+# Injected into the Planner prompt and used by the parser to fill defaults when
+# the Planner names a phenomenon without a full check. Every metric / skill /
+# cache name must exist in agentic_vocabulary.yaml (asserted by tests).
+# Construct codes: RF reference fidelity, PP physical plausibility,
+# VQ visual/temporal quality, CA conditioning adherence.
+# =============================================================================
+version: 1
+
+phenomena:
+  contact_event:
+    triggers: [hit, land, catch, place, touch]
+    checks:
+      - {kind: metric, metric: contact_event_score, construct: RF}
+      - {kind: metric, metric: contact_f1, construct: RF}
+      - {kind: metric, metric: event_order_score, construct: RF}
+      - {kind: skill, skill: spatiotemporal_continuity, skill_mode: candidate_verdict, construct: PP}
+      - {kind: skill, skill: spatiotemporal_continuity, skill_mode: agreement, construct: RF}
+    dependency_keys: [contact_detector]
+    caches: [object_detector, depth_estimator, contact_detector]
+
+  loss_of_support:
+    triggers: [fall, tip, slip, drop, collapse]
+    checks:
+      - {kind: metric, metric: motion_profile_correlation, construct: RF}
+      - {kind: metric, metric: ade_2d, construct: RF}
+      - {kind: metric, metric: pose_fidelity, construct: RF, when: person}
+      - {kind: metric, metric: pose_pck, construct: RF, when: person}
+    unavailable: [{skill: support_relation, reason: parameter_only}]
+    dependency_keys: [object_tracker, vitpose_poses]
+    caches: [object_tracker, motion_estimator, vitpose_poses]
+
+  containment:
+    aliases: [pour, insert, fill]
+    triggers: [pour, fill, put in, insert, spoon]
+    checks:
+      - {kind: metric, metric: rcc8_trajectory_similarity, construct: RF}
+      - {kind: metric, metric: rcc8_frame_agreement, construct: RF}
+      - {kind: skill, skill: topological_forecasting, skill_mode: agreement, construct: RF}
+      - {kind: metric, metric: cng_transition_legality, construct: PP}
+    unavailable: [{skill: container_affordance, reason: parameter_only}]
+    dependency_keys: [spatial_relation]
+    caches: [spatial_relation, scene_graph_builder, object_tracker]
+
+  object_permanence:
+    aliases: [occlusion]
+    triggers: [goes behind, hidden, covered]
+    checks:
+      - {kind: skill, skill: object_permanence, skill_mode: candidate_verdict, construct: PP}
+      - {kind: skill, skill: solidity_violation, skill_mode: candidate_verdict, construct: PP}
+      - {kind: skill, skill: object_permanence, skill_mode: agreement, construct: RF}
+      - {kind: metric, metric: visibility_agreement, construct: RF, presence_check: true}
+    dependency_keys: [object_tracker]
+    caches: [object_tracker, point_tracker, depth_estimator]
+
+  state_change:
+    triggers: [cut, crack, mix, whisk, break, melt]
+    checks:
+      - {kind: metric, metric: object_presence_f1, construct: RF, presence_check: true}
+      - {kind: metric, metric: frame_caption_agreement, construct: RF}
+      - {kind: metric, metric: scene_graph_triple_f1, construct: RF}
+      - {kind: metric, metric: scene_graph_vlm_f1, construct: RF}
+    dependency_keys: [object_detector, frame_captioner, scene_graph_builder]
+    caches: [frame_captioner, scene_graph_builder, scene_graph_builder_vlm]
+
+  rigid_motion:
+    aliases: [throw, roll]
+    triggers: [throw, roll, slide, swing]
+    checks:
+      - {kind: metric, metric: track_similarity, construct: RF}
+      - {kind: metric, metric: ade_2d, construct: RF}
+      - {kind: metric, metric: fde_2d, construct: RF}
+      - {kind: metric, metric: motion_profile_correlation, construct: RF}
+      - {kind: skill, skill: size_constancy, skill_mode: candidate_verdict, construct: PP}
+    dependency_keys: [point_tracker, object_tracker]
+    caches: [point_tracker, optical_flow_estimator, depth_estimator]
+
+  human_action:
+    triggers: [jump, climb, kick, reach]
+    checks:
+      - {kind: metric, metric: pose_fidelity, construct: RF}
+      - {kind: metric, metric: pose_pck, construct: RF}
+      - {kind: metric, metric: pose_oks, construct: RF}
+      - {kind: metric, metric: geometric_agreement, construct: RF}
+    dependency_keys: [vitpose_poses]
+    caches: [vitpose_poses, object_detector]
+
+  camera_motion:
+    triggers: [egocentric, pan, camera]
+    checks:
+      - {kind: metric, metric: camera_agreement, construct: RF}
+      - {kind: metric, metric: camera_rotation_geodesic, construct: RF}
+      - {kind: metric, metric: global_motion_ratio, construct: RF}
+    dependency_keys: [scene_flow_estimator, optical_flow_estimator]
+    caches: [scene_flow_estimator, optical_flow_estimator]
+
+  identity_persistence:
+    triggers: [long horizon, plugin, chunked]
+    checks:
+      - {kind: metric, metric: clip_longrange_drift_match, construct: VQ}
+      - {kind: metric, metric: vjepa2_longrange_drift_match, construct: VQ}
+    dependency_keys: [clip_extractor, vjepa2_extractor]
+    caches: [clip_extractor, vjepa2_extractor]
+
+  material_behaviour:
+    triggers: [liquid, cloth, glass]
+    checks:
+      - {kind: skill, skill: material_consistency, skill_mode: agreement, construct: RF}
+      - {kind: metric, metric: material_agreement, construct: RF}
+    dependency_keys: [material_classifier]
+    caches: [material_classifier, contact_detector]
+
+  depth_layout:
+    triggers: [in front of, behind, stacking]
+    checks:
+      - {kind: skill, skill: depth_ordering, skill_mode: agreement, construct: RF}
+      - {kind: metric, metric: size_3d_agreement, construct: RF}
+    dependency_keys: [depth_estimator, boxer_3d_obbs]
+    caches: [depth_estimator, boxer_3d_obbs]
+
+# Fixed phenomena live in agentic_always_on.yaml (topology_legality, base_quality, conditioning).

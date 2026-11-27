@@ -1,0 +1,105 @@
+# =============================================================================
+# Agentic evaluation — calibration policy (setup/AGENTIC_EVALUATION.md §3.3, §5.4)
+# =============================================================================
+# Floors are PER CONSTRUCT. A check must separate the ceiling from at least one
+# floor of ITS construct by >= min_span to be `discriminates`. A construct whose
+# floor videos do not exist yet takes the `ceiling_validated` path (raw scores,
+# `provisional`). The corruption types listed under `corruptions` are
+# calibration-only and MUST be disjoint from configs/evaluation/agentic_validation.yaml
+# (a test asserts this). Part of `evaluator_version`.
+# =============================================================================
+version: 1
+
+# ceiling - floor below this on a segment -> the check cannot discriminate there
+min_span: 0.02
+# a check must reach this on the ceiling pair (original vs itself re-encoded)
+ceiling_pass: 0.66
+
+ceiling:
+  role: ceiling            # original vs itself re-encoded at the generation's fps/resolution
+
+floors:
+  reference_fidelity:
+    - {role: floor_frozen,   corruption: frozen_frame,        exists: true}
+    - {role: floor_mismatch, corruption: mismatched_segment,  exists: true}
+  physical_plausibility:
+    # r3.17: cache-edited floors from the ceiling's caches (scripts/build_artefact_floors.py) —
+    # exact, cheap, and precisely the violation each artefact check must detect.
+    - {role: floor_pp_entry,     corruption: unexplained_entry,        exists: true}
+    - {role: floor_pp_exit,      corruption: unexplained_exit,         exists: true}
+    - {role: floor_pp_shape,     corruption: shape_jitter,             exists: true}
+    - {role: floor_pp_colour,    corruption: hue_shift,                exists: true}
+    - {role: floor_pp_teleport,  corruption: track_teleport,           exists: true}
+    - {role: floor_pp_deletion,  corruption: occluded_object_deletion, exists: false}
+    - {role: floor_pp_scale,     corruption: scale_jump,               exists: false}
+    - {role: floor_pp_relation,  corruption: relation_jump,            exists: false}
+  visual_quality:
+    - {role: floor_vq_flicker,   corruption: flicker,                  exists: false}
+    - {role: floor_vq_seam,      corruption: seam_cut,                 exists: false}
+    - {role: floor_vq_dropped,   corruption: dropped_frames,           exists: false}
+  conditioning_adherence: deferred
+
+# Deferred policy: frozen at Phase A WITHOUT text, executed per candidate in
+# Phase B from that candidate's own anticipated text.
+deferred:
+  conditioning_adherence:
+    ceiling: candidate_text_vs_original_future
+    floor:   candidate_text_vs_mismatched_generation
+    collapsed_reason: collapsed_span_candidate
+    missing_input_reason: missing_text
+
+# Semantic verdict rule (§5.6.1, `semantic_rules_v2`): a level-S check "votes"
+# same_event when its score >= its tau_same and different_outcome when <= its
+# tau_diff; the verdict needs at least min_agree of the OBSERVED level-S checks
+# to agree and at least min_s_checks observed, else `undecidable`.
+# v2 (review 11): a check's thresholds come from ITS OWN floors on the segment
+# (anchored: worst floor 0, ceiling 1) — different at or below the highest floor
+# + floor_margin, same beyond same_fraction of the way from that floor to the
+# ceiling. tau_same / tau_diff are only the fallback for a check without a
+# discriminating calibration record. This closes open question 10.
+#
+# v3 (r4.0, §5a.6): the majority is taken over EVIDENCE SOURCES, not over checks.
+# `relation_transition_f1` and `end_state_relation_f1` are both scene-graph edges;
+# `clip_trajectory_dtw` and `end_state_clip_similarity` are both CLIP features of the
+# same frames. Three CLIP-derived checks agreeing is one measurement agreeing with
+# itself, and under a 0.6 majority of CHECKS that was enough to carry a verdict. A
+# source folds its own checks first (majority inside the group, ties abstain), and at
+# least `min_sources` sources must vote.
+semantic:
+  rules_version: semantic_rules_v3   # semantic_rules_v2 keeps the r3.18 per-check majority
+  tau_same: 0.6
+  tau_diff: 0.3
+  min_agree: 0.6
+  min_s_checks: 2       # v2 only
+  min_sources: 2        # v3: independent evidence sources that must vote
+  floor_margin: 0.05
+  same_fraction: 0.5
+  min_same_band: 0.2    # a check whose best floor sits within this of the ceiling cannot vote "same" on the segment
+
+# Tempo estimate (§5.6.2): DTW over CLIP frame features of the compared futures,
+# refined by matched contact onsets. The ratio is clipped to [1/max_ratio, max_ratio];
+# outside it, or above max_cost (mean 1 - cosine along the path), no warp is used.
+tempo:
+  source: clip_extractor
+  max_ratio: 3.0
+  max_cost: 0.5
+  band_fraction: 1.0      # Sakoe-Chiba band as a fraction of the longer series (1.0 = none: a band would forbid legitimate tempos; the cap bounds the path instead)
+  knot_spacing_s: 0.25    # knot spacing of an events-only warp
+  knot_tolerance_s: 0.06  # straight-segment tolerance (about two frames): segments are least-squares refits, so local slopes are exact for a uniform tempo
+  min_span_s: 0.5         # shorter matched spans cannot estimate a tempo
+
+# Calibration-only corruption types (disjoint from agentic_validation.yaml).
+corruptions:
+  - frozen_frame
+  - mismatched_segment
+  - occluded_object_deletion
+  - scale_jump
+  - track_teleport
+  - relation_jump
+  - unexplained_entry
+  - unexplained_exit
+  - shape_jitter
+  - hue_shift
+  - flicker
+  - seam_cut
+  - dropped_frames

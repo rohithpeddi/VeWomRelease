@@ -1,0 +1,88 @@
+# =============================================================================
+# MLLM_FT_PHYSICS — Stage 2, RL (setup/MLLM_FT_PHYSICS.md §5)
+# =============================================================================
+# CONDITIONAL: RL runs only against a documented SFT failure (§5, §10 step 7).  Nothing here
+# authorises a launch; `training/physics/grpo.py` refuses to start without
+# `--failure-report`, the written statement of which SFT endpoint failed and how.
+# =============================================================================
+version: physics_grpo_v1
+contract: configs/training/physics_contract.yaml
+sft_config: configs/training/physics_sft.yaml
+
+init:
+  from: sft                       # the SFT checkpoint, with the patch merger BAKED IN
+  merger_frozen: true             # vLLM LoRA on multimodal connectors is experimental (§3)
+  require_baked_merger: true      # grpo.py refuses a checkpoint whose merger is still adapters
+
+# §5.1 groups
+groups:
+  unit: video                     # per-VIDEO groups only; per-scene normalisation is §9 follow-up
+  G: 8
+  temperature: 1.0
+  top_p: 0.95
+  dynamic_sampling: true
+  groups_per_step: 32
+
+# §5.2 reward.  Every R_k in [-1, 1]; an invalid output is -2, strictly below the -1.25 floor a
+# valid output can reach, so "emit nothing parseable" can never beat "answer badly".
+reward:
+  weights:
+    loc: 1.5
+    span: 0.75
+    prec: 1.0
+    cat: 0.5
+    sev: 0.5
+    count: 1.0
+    verify: 1.0
+    contrast: 1.0
+    probe: 1.0
+    rank: 1.0
+    expl_struct: 0.5
+    # §E extension terms, unused in the anomaly-focused mixture
+    prov: 1.0
+    seam: 1.0
+  invalid: -2.0
+  valid_floor: -1.25
+  count_penalty_per_extra: 0.2
+  count_penalty_clean: 0.5
+  cat_adjacent_credit: 0.5
+  sev_scale: 5.0
+  log_constant_policies: true     # total reward of valid constant policies, every step (§5.2)
+
+# §5.7 recipe and parity
+recipe:
+  steps: 600
+  lr: 1.0e-6
+  kl_beta: 0.02                   # to the SFT policy; 0 on tier C rows
+  kl_beta_tier_c: 0.0
+  clip_low: 0.2
+  clip_high: 0.28
+  rollout:
+    engine: vllm
+    gpus: 2
+    lora_refresh_steps: 10
+  parity:
+    prompts: 64                   # a FIXED set, re-run after every adapter refresh
+    max_nats_per_token: 1.0e-2
+    on_violation: stop            # a desynced rollout engine invalidates the gradient
+    prompt_file: OUTPUTS/PhysionFT/rl/parity_prompts.jsonl
+
+# §5.5 controls — measured and reported, never gates
+controls:
+  random_phase: true
+  codec_resolution_intervention: true
+  static_frame_baseline: true
+  shuffled_video_loc: true        # a `loc` that survives shuffling is not reading the video
+  text_only_prompt: true
+  crop_ablation: true
+  truncation_vs_event_count: true
+  explanation_without_video: true # the floor §6.2 must beat
+
+# §5.6 Stage 2b — tool-corroborated rewards on unlabelled repo generations.
+# Reported SEPARATELY, never pooled with the labelled numbers.
+stage_2b:
+  enabled: false
+  categories: [C1, C2, C6, C7]
+  corroboration: evaluation/scoring/artefact_corroboration.py
+  require_class: confirmed
+  cache_root: null

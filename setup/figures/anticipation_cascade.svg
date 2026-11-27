@@ -1,0 +1,135 @@
+<svg viewBox="0 0 980 640" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L9,4 L0,8 z" fill="#475569"/>
+    </marker>
+    <marker id="arrA" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L9,4 L0,8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrB" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L9,4 L0,8 z" fill="#2563eb"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="640" fill="#ffffff"/>
+  <text x="490" y="26" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">Hierarchical anticipation — coarse to fine, each level conditioning on the ones above it</text>
+  <text x="490" y="46" text-anchor="middle" font-size="11.5" fill="#475569">the cascade forecasts THE DETECTED FAILURE, not a generic continuation — that is what the essence buys</text>
+
+  <!-- ============ the seed ============ -->
+  <rect x="18" y="64" width="212" height="120" rx="8" fill="#fef3c7" stroke="#d97706"/>
+  <text x="124" y="84" text-anchor="middle" font-size="12.5" font-weight="600" fill="#92400e">essence() — the seed</text>
+  <text x="124" y="101" text-anchor="middle" font-size="10.5" fill="#92400e">from the detection cache</text>
+  <text x="32" y="121" font-size="10" fill="#78350f" font-family="Consolas, monospace">will_fail: true</text>
+  <text x="32" y="136" font-size="10" fill="#78350f" font-family="Consolas, monospace">mishap_type:</text>
+  <text x="32" y="149" font-size="10" fill="#78350f" font-family="Consolas, monospace">  balance violation</text>
+  <text x="32" y="164" font-size="10" fill="#78350f" font-family="Consolas, monospace">consequence:</text>
+  <text x="32" y="177" font-size="10" fill="#78350f" font-family="Consolas, monospace">  body drops</text>
+
+  <rect x="18" y="196" width="212" height="92" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="124" y="216" text-anchor="middle" font-size="12.5" font-weight="600" fill="#1e3a8a">scene</text>
+  <text x="124" y="233" text-anchor="middle" font-size="10.5" fill="#1e40af">from the detection cache</text>
+  <text x="124" y="252" text-anchor="middle" font-size="10.5" fill="#1e40af">grounds every level:</text>
+  <text x="124" y="267" text-anchor="middle" font-size="10" fill="#1e40af">objects · equipment · items</text>
+  <text x="124" y="281" text-anchor="middle" font-size="10" fill="#64748b">→ the object inventory / node hints</text>
+
+  <!-- arrows into the levels -->
+  <line x1="230" y1="124" x2="266" y2="124" stroke="#d97706" stroke-width="1.5" marker-end="url(#arrA)"/>
+  <path d="M 230,150 C 250,150 250,240 250,300 C 250,360 254,392 264,392" fill="none" stroke="#d97706" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrA)"/>
+  <path d="M 230,164 C 244,164 244,300 244,420 C 244,510 254,530 264,530" fill="none" stroke="#d97706" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrA)"/>
+  <path d="M 230,242 C 246,242 246,180 262,180" fill="none" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrB)"/>
+  <path d="M 230,252 C 238,252 238,340 238,408 C 238,430 254,430 264,430" fill="none" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrB)"/>
+  <path d="M 230,262 C 234,262 234,400 234,540 C 234,562 254,562 264,562" fill="none" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrB)"/>
+
+  <!-- ============ L1 ============ -->
+  <rect x="266" y="64" width="480" height="132" rx="8" fill="#f8fafc" stroke="#64748b"/>
+  <rect x="266" y="64" width="6" height="132" fill="#d97706"/>
+  <text x="286" y="86" font-size="13.5" font-weight="600" fill="#0f172a">L1 — event</text>
+  <rect x="380" y="72" width="104" height="18" rx="9" fill="#e2e8f0"/>
+  <text x="432" y="85" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">scene-level</text>
+  <rect x="492" y="72" width="86" height="18" rx="9" fill="#e2e8f0"/>
+  <text x="535" y="85" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">single call</text>
+  <text x="286" y="106" font-size="11" fill="#475569">"given the anticipated failure and the scene, what event happens next?"</text>
+
+  <rect x="286" y="116" width="440" height="66" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="298" y="134" font-size="10.5" font-weight="600" fill="#1e293b">predicts</text>
+  <text x="298" y="152" font-size="11" fill="#92400e" font-family="Consolas, monospace">"person loses balance and falls"</text>
+  <text x="298" y="172" font-size="10" fill="#64748b">one text label covering the WHOLE post-PNR window — no per-frame timestamp</text>
+
+  <line x1="506" y1="196" x2="506" y2="218" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="516" y="211" font-size="10.5" font-weight="600" fill="#475569">conditions</text>
+
+  <!-- ============ L2 ============ -->
+  <rect x="266" y="220" width="480" height="152" rx="8" fill="#f8fafc" stroke="#64748b"/>
+  <rect x="266" y="220" width="6" height="152" fill="#d97706"/>
+  <text x="286" y="242" font-size="13.5" font-weight="600" fill="#0f172a">L2 — interaction</text>
+  <rect x="410" y="228" width="104" height="18" rx="9" fill="#e2e8f0"/>
+  <text x="462" y="241" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">object-level</text>
+  <rect x="522" y="228" width="112" height="18" rx="9" fill="#fde68a"/>
+  <text x="578" y="241" text-anchor="middle" font-size="10" font-weight="600" fill="#78350f">TEMPORAL · K calls</text>
+  <text x="286" y="262" font-size="11" fill="#475569">"which object is the LOCUS OF CHANGE, via what verb / tool / destination?"</text>
+
+  <rect x="286" y="272" width="440" height="86" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="298" y="290" font-size="10.5" font-weight="600" fill="#1e293b">predicts, per timestep</text>
+  <text x="298" y="308" font-size="10.5" fill="#92400e" font-family="Consolas, monospace">interactions[0] = {verb: "releases", primary_object: "hand",</text>
+  <text x="298" y="321" font-size="10.5" fill="#92400e" font-family="Consolas, monospace">                  destination: "support", final_state: "…"}</text>
+  <text x="298" y="337" font-size="10" fill="#64748b">a LIST — primary first, plus concurrent / unintended ones (a spill, a slip). Clipped at 8.</text>
+  <text x="298" y="351" font-size="10" fill="#64748b">verbs + state_change_type drawn from the closed event_taxonomy vocabularies.</text>
+
+  <line x1="506" y1="372" x2="506" y2="394" stroke="#475569" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="516" y="387" font-size="10.5" font-weight="600" fill="#475569">conditions — via the COMPACT view</text>
+
+  <!-- ============ L3 ============ -->
+  <rect x="266" y="396" width="480" height="164" rx="8" fill="#f8fafc" stroke="#64748b"/>
+  <rect x="266" y="396" width="6" height="164" fill="#d97706"/>
+  <text x="286" y="418" font-size="13.5" font-weight="600" fill="#0f172a">L3 — scene graph</text>
+  <rect x="418" y="404" width="96" height="18" rx="9" fill="#e2e8f0"/>
+  <text x="466" y="417" text-anchor="middle" font-size="10" font-weight="600" fill="#475569">relational</text>
+  <rect x="522" y="404" width="112" height="18" rx="9" fill="#fde68a"/>
+  <text x="578" y="417" text-anchor="middle" font-size="10" font-weight="600" fill="#78350f">TEMPORAL · K calls</text>
+  <text x="286" y="438" font-size="11" fill="#475569">"which RELATIONS change because of the event?"</text>
+
+  <rect x="286" y="448" width="440" height="98" rx="5" fill="#ffffff" stroke="#cbd5e1"/>
+  <text x="298" y="466" font-size="10.5" font-weight="600" fill="#1e293b">predicts, per timestep</text>
+  <text x="298" y="484" font-size="10.5" fill="#92400e" font-family="Consolas, monospace">nodes: [person, floor]   ← labels only, NO bbox</text>
+  <text x="298" y="499" font-size="10.5" fill="#92400e" font-family="Consolas, monospace">edge_deltas: person –standing_on→ floor</text>
+  <text x="298" y="512" font-size="10.5" fill="#92400e" font-family="Consolas, monospace">                    ⇒ –fallen_on→ floor</text>
+  <text x="298" y="530" font-size="10" fill="#64748b">strip_node_geometry removes bbox: future positions cannot be localized, so only</text>
+  <text x="298" y="542" font-size="10" fill="#64748b">objects + relations are scored. Ground-truth nodes KEEP their bbox.</text>
+
+  <!-- ============ right column: why compact ============ -->
+  <rect x="762" y="220" width="200" height="152" rx="8" fill="#fef3c7" stroke="#d97706"/>
+  <text x="862" y="240" text-anchor="middle" font-size="11.5" font-weight="600" fill="#92400e">compact_interaction_view</text>
+  <text x="862" y="257" text-anchor="middle" font-size="10" fill="#92400e">is a REQUIREMENT, not an</text>
+  <text x="862" y="270" text-anchor="middle" font-size="10" fill="#92400e">optimization.</text>
+  <text x="862" y="290" text-anchor="middle" font-size="10" fill="#92400e">L3 runs K rollout steps and</text>
+  <text x="862" y="303" text-anchor="middle" font-size="10" fill="#92400e">the L2 context rides on EVERY</text>
+  <text x="862" y="316" text-anchor="middle" font-size="10" fill="#92400e">one of them — the full K-frame</text>
+  <text x="862" y="329" text-anchor="middle" font-size="10" fill="#92400e">result alone can overflow the</text>
+  <text x="862" y="342" text-anchor="middle" font-size="10" fill="#92400e">context window.</text>
+  <text x="862" y="360" text-anchor="middle" font-size="10" fill="#78350f">keeps: endpoints + distinct tuples</text>
+
+  <rect x="762" y="396" width="200" height="164" rx="8" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="862" y="416" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e3a8a">candidate nodes</text>
+  <text x="862" y="434" text-anchor="middle" font-size="10" fill="#1e40af">scene objects</text>
+  <text x="862" y="447" text-anchor="middle" font-size="10" fill="#1e40af">∪ every object named in</text>
+  <text x="862" y="460" text-anchor="middle" font-size="10" fill="#1e40af">L2's tuples</text>
+  <text x="862" y="480" text-anchor="middle" font-size="10" fill="#1e40af">(primary_object, tool_object,</text>
+  <text x="862" y="493" text-anchor="middle" font-size="10" fill="#1e40af">destination) — including the</text>
+  <text x="862" y="506" text-anchor="middle" font-size="10" font-weight="600" fill="#1e3a8a">unintended ones</text>
+  <text x="862" y="526" text-anchor="middle" font-size="10" fill="#64748b">so a substance that spills in L2</text>
+  <text x="862" y="539" text-anchor="middle" font-size="10" fill="#64748b">becomes a node L3 can relate</text>
+  <text x="862" y="552" text-anchor="middle" font-size="10" fill="#64748b">to the floor</text>
+
+  <rect x="762" y="64" width="200" height="132" rx="8" fill="#f8fafc" stroke="#94a3b8"/>
+  <text x="862" y="84" text-anchor="middle" font-size="11.5" font-weight="600" fill="#0f172a">the altitudes</text>
+  <text x="862" y="103" text-anchor="middle" font-size="10" fill="#475569">L1 plans over the SCENE</text>
+  <text x="862" y="118" text-anchor="middle" font-size="10" fill="#475569">L2 plans over OBJECTS</text>
+  <text x="862" y="133" text-anchor="middle" font-size="10" fill="#475569">L3 plans over RELATIONS</text>
+  <text x="862" y="154" text-anchor="middle" font-size="10" fill="#64748b">each is one LevelSpec —</text>
+  <text x="862" y="167" text-anchor="middle" font-size="10" fill="#64748b">same engine, different</text>
+  <text x="862" y="180" text-anchor="middle" font-size="10" fill="#64748b">context_fn + prompts</text>
+
+  <!-- ============ footer ============ -->
+  <rect x="18" y="574" width="944" height="52" rx="6" fill="#f8fafc" stroke="#64748b"/>
+  <text x="34" y="594" font-size="11.5" font-weight="600" fill="#0f172a">Every level runs the same PLAN → OBSERVE → REFLECT loop; L2 and L3 run it per timestep across a K-step autoregressive rollout.</text>
+  <text x="34" y="613" font-size="10.5" fill="#475569">L1's slot feeds L2's context; L1 + L2's slots feed L3's. The slots live in the anticipation cache; scene and essence come from the detection cache. K is an oracle input (see the rollout figure).</text>
+</svg>

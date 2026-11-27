@@ -1,0 +1,37 @@
+# =============================================================================
+# Agentic evaluation — calibration bank (setup/AGENTIC_EVALUATION.md §5a.3)
+# =============================================================================
+# The `floor_mismatch` anchor of a segment: the OTHER segment whose future the
+# original is paired against to show what "a different outcome" scores.
+#
+# Why this file exists: until r4.0 the partner was picked from the CURRENT
+# candidate pool when no floor_mismatch cache existed, so Phase A calibration —
+# and therefore every per-check threshold and every verdict — depended on which
+# candidates happened to be evaluated together. §6.1 forbids exactly that.
+#
+# Resolution order (evaluation/agentic/calibration_bank.py):
+#   1. an explicit entry under `partners`
+#   2. derived deterministically from the segment's own stem over `universe`
+#      (same source video excluded)
+#   3. nothing -> the caller reports `anchor_missing` and the construct's
+#      calibration gap is published. A missing anchor is a fact, not a hole to
+#      fill with whatever cache is nearest.
+#
+# `universe` is FROZEN with this file's version. Adding segments to the universe
+# changes derived partners, so it is a version bump and a re-run — which is the
+# point: an anchor change must be as visible as a metric change.
+# =============================================================================
+version: 1
+
+allow_derived: true
+
+# Explicit partners (highest precedence). Fill this for segments whose derived
+# partner is unsuitable (e.g. the two clips show the same activity), with the
+# reason in a comment.
+partners: {}
+  # oops_8714_seg0: captaincook_112_seg0   # crowd beach vs kitchen: clearly different futures
+
+# The frozen universe the derivation draws from. Empty = derivation is inert and
+# every mismatch floor resolves to `anchor_missing` until the bank is populated
+# (scripts/agentic_validation_suite.py --write-bank builds it from a cache root).
+universe: []

@@ -1,0 +1,82 @@
+# =============================================================================
+# Agentic evaluation — outcome predicate vocabulary (§5a.4)
+# =============================================================================
+# The closed, audited set of predicate names the outcome representation may use.
+# A raw relation string from a scene-graph cache is accepted only if it maps to a
+# name here; anything else is DROPPED with a warning rather than invented.
+#
+# Small on purpose. Every entry has to be one a human rater can answer from the
+# video ("does the actor end lying down?"), because the §6.5 agreement study is
+# what would calibrate these predicates. Growing the list is a version bump.
+# =============================================================================
+version: 1
+
+# raw relation (lower-cased, spaces -> underscores)  ->  predicate name
+# NB: keys are quoted because YAML 1.1 reads a bare `on` / `no` as a boolean.
+relations:
+  "on": supported_by
+  "on_top_of": supported_by
+  "sitting_on": supported_by
+  "standing_on": supported_by
+  "lying_on": supported_by
+  "supported_by": supported_by
+
+  "above": above
+  "over": above
+  "under": below
+  "below": below
+  "beneath": below
+  "underneath": below
+
+  "in": inside
+  "inside": inside
+  "within": inside
+  "contains": contains
+
+  "holding": held_by
+  "held_by": held_by
+  "carrying": held_by
+  "grasping": held_by
+
+  "touching": in_contact
+  "contact": in_contact
+  "in_contact": in_contact
+  "attached_to": in_contact
+  "connected_to": in_contact
+
+  "next_to": beside
+  "beside": beside
+  "near": beside
+  "left_of": beside
+  "right_of": beside
+  "adjacent_to": beside
+
+  "in_front_of": in_front_of
+  "behind": behind
+  "occluding": in_front_of
+  "occluded_by": behind
+
+# Inverses, so a predicate keeps its DIRECTION when the actor is the graph edge's target.
+# `box above person` must become `person below box`, never `person above box`: without this the
+# derivation silently reverses half the predicates and the evaluation then accepts either
+# ordering, which makes "the actor ends under the box" and "on top of it" the same claim.
+# A relation that is its own inverse is symmetric and is listed as such.
+inverses:
+  supported_by: supports
+  supports: supported_by
+  above: below
+  below: above
+  inside: contains
+  contains: inside
+  held_by: holds
+  holds: held_by
+  in_front_of: behind
+  behind: in_front_of
+  in_contact: in_contact      # symmetric
+  beside: beside              # symmetric
+
+# postures of the focal actor's end state (evaluation/scoring/axis_e_relational.posture)
+postures: [upright, compact, flat, unknown]
+
+# per stage (initial / interaction / resulting): a cap that keeps the description readable
+max_predicates_per_stage: 4

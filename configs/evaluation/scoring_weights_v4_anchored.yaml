@@ -1,0 +1,170 @@
+# =========================================================================
+# Scoring weights v4 — ANCHORED profile.
+#
+# Same axis/headline weights as v3 (scoring_weights_v3_ablation.yaml) with
+# three changes, all motivated by the 2026-09-03 scoring review:
+#
+#   * Metrics that were flat for every method in both the Wan2.2 and the
+#     Cosmos-3 ablations are removed from the composite (weight 0). They
+#     stay in the per-video report as diagnostics / gates:
+#       quality_retention (~0.97 for every generator),
+#       rcc8_composition_consistency (~0.98, never violated by detector
+#       output), contact_duration_iou (~0.01), action_keyword_overlap
+#       (constant 0 on oops).
+#   * An `anchoring` block: every remaining metric is renormalised per
+#     segment between a measured floor and ceiling BEFORE aggregation
+#     (run_scoring --anchors; evaluation/scoring/anchors.py). This
+#     replaces the hand-picked tau scales with "as good as the real video
+#     under pipeline noise" = 1 and "no better than a frozen frame or an
+#     unrelated clip" = 0.
+#   * The per-axis JND written by the anchoring is what
+#     scripts/run_pairwise_bt.py uses to declare ties.
+#
+# The intended headline instrument under v4 is the per-axis pairwise
+# Bradley–Terry table, not the composite; the composite weights below
+# carry the v3 axis proportions.
+#
+# Usage:
+#   python -m evaluation.run_scoring ... #       --weights configs/evaluation/scoring_weights_v4_anchored.yaml #       --anchors results/anchors/anchors_<dataset>.json
+#
+# NOTE: composites under v1 / v2 / v3 / v4 are on DIFFERENT scales, and
+# anchored vs unanchored v4 reports are too (the anchors hash is part of
+# the comparison compat key). Never mix rows in one table.
+# =========================================================================
+
+anchoring:
+  # ceiling - floor below this on a segment -> metric uninformative there
+  min_span: 0.02
+  # lower bound on the per-axis tie threshold (anchored units)
+  min_jnd: 0.01
+  # stems without their own anchors use dataset-level medians ("global")
+  # or drop the metric ("none")
+  fallback: global
+
+# Publication-mode integrity gates (defaults are off in the built-in
+# weights; the ablation profile turns them on):
+#   * strict_pair_checks — a geometry mismatch invalidates the
+#     pixel-space paired axes (C/D/J); a frame_interval mismatch
+#     invalidates the frame-index-paired axes (C/D). Without this the
+#     mismatches only log a warning and stay in the headlines.
+#     "require" FAILS CLOSED: the axes are also gated when the check is
+#     unknown (missing metadata), not only on a confirmed mismatch.
+#   * coverage — an axis (headline) score computed from less than
+#     min_axis (min_headline) of its intended weight is dropped instead
+#     of silently renormalising onto whatever metrics survived. Per-pair
+#     coverage is reported either way (axis_coverage / headline_coverage
+#     in each video entry; mean_axis_coverage + *_n in the aggregate).
+strict_pair_checks:
+  geometry: require
+  frame_interval: require
+coverage:
+  min_axis: 0.5
+  min_headline: 0.6
+  # No composite when either headline is missing — otherwise composite
+  # silently equals the surviving (usually higher) headline for exactly
+  # the pairs with the least evidence.
+  require_both_headlines: true
+
+metric_params:
+  clip_divergence_tau: 0.80
+  divergence_patience: 3
+  caption_stride: 8
+  # exp(-err/norm) mapping (see axis_c geometric_agreement); 0.25 keeps
+  # exp(-1) at a quarter-diagonal mean center error.
+  center_error_norm: 0.25
+  pose_kp_conf_min: 0.3
+  pose_error_norm: 0.5
+  pose_pck_thresh: 0.1
+  tau_event_s: 1.0
+  instance_iou_floor: 0.1
+  ade_scale: 0.1
+  use_clip_text: false
+  clip_text_sim_range: [0.10, 0.35]
+  max_pairs: 40
+  max_triples: 30
+  max_screens_per_object: 2
+  # Axis L params
+  longrange_lags_s: [1.0, 2.0, 4.0]
+  longrange_drift_scale: 0.10
+  adjacent_jump_scale: 0.05
+
+axis_metric_weights:
+  A:                               # Intrinsic quality
+    quality_absolute: 1.0
+    quality_retention: 0.0         # ~0.97 for every generator — gate, not score
+  H_internal:                      # RCC-8 logic (internal)
+    rcc8_composition_consistency: 0.0  # ~0.98, never violated — gate, not score
+    cng_transition_legality: 1.0
+  B:                               # Semantic fidelity (paired)
+    clip_trajectory_similarity: 0.40
+    divergence_horizon: 0.30
+    clip_horizon_auc: 0.0          # duplicate of clip_trajectory_similarity
+    video_caption_agreement: 0.20
+    frame_caption_agreement: 0.10
+    action_keyword_overlap: 0.0    # constant 0 on oops — diagnostic only
+  C:                               # Entity fidelity — future-dependent terms up
+    object_presence_f1: 0.15       # set-over-window, inherited from context
+    geometric_agreement: 0.20      # live again after the exp() remap
+    instance_iou: 0.25
+    count_mae: 0.10
+    visibility_agreement: 0.10
+    material_agreement: 0.10
+    size_3d_agreement: 0.10
+  D:                               # Dynamics — trajectory error terms up,
+    track_similarity: 0.10         # ratio_score / cosine_to_unit terms down
+    ade_2d: 0.20
+    fde_2d: 0.12
+    flow_consistency: 0.08
+    flow_angular_error: 0.03
+    flow_magnitude_ratio: 0.02
+    scene_flow_agreement: 0.03
+    scene_flow_epe: 0.08
+    scene_flow_angular: 0.02
+    motion_profile_correlation: 0.10
+    speed_mae: 0.06
+    accel_mae: 0.04
+    jerk_ratio: 0.01
+    path_length_ratio: 0.01
+    global_motion_ratio: 0.02
+    camera_agreement: 0.02
+    camera_rotation_geodesic: 0.01
+    pose_fidelity: 0.02
+    pose_pck: 0.02
+    pose_oks: 0.01
+  E:                               # Relational & event fidelity (paired)
+    scene_graph_triple_f1: 0.18
+    scene_graph_vlm_f1: 0.07
+    rcc8_frame_agreement: 0.15
+    contact_event_score: 0.25
+    contact_f1: 0.25
+    contact_duration_iou: 0.0      # ~0.01 for every method — diagnostic only
+    event_order_score: 0.10
+    contact_precision: 0.0
+  J:                               # Pixel/perceptual (step-20 cache)
+    lpips_future: 0.45
+    ssim_future: 0.15
+    tlp_ratio: 0.15
+    boundary_lpips: 0.15
+    boundary_change: 0.10
+  K:                               # V-JEPA 2 (step-21 cache) — near-saturated,
+    vjepa2_similarity: 0.4         # keep small; AUC duplicate zeroed
+    vjepa2_global_distance: 0.6
+    vjepa2_horizon_auc: 0.0
+  L:                               # Long-range self-consistency (new)
+    clip_longrange_drift_match: 0.4
+    clip_adjacent_jump_match: 0.3
+    vjepa2_longrange_drift_match: 0.3
+
+# Fidelity: J/K included (v2 convention), L added with real weight; B/C/D
+# trimmed to pay for it. Missing axes renormalise per pair as before.
+headline_axis_weights:
+  fidelity:
+    B: 0.17
+    C: 0.15
+    D: 0.15
+    E: 0.13
+    H_paired: 0.04
+    I: 0.10
+    J: 0.10
+    K: 0.04
+    L: 0.12

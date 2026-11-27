@@ -1,0 +1,70 @@
+# =============================================================================
+# VLM Prompts — World-State Extraction
+# =============================================================================
+# Used by: VLMStateMemory (models/vlms/context_compressor.py)
+#
+# The VLM is purely observational — it is never told that errors exist
+# or what to look for.  It simply describes what it sees in the keyframes.
+# =============================================================================
+
+system_prompt: |
+  You are analyzing keyframes from a video to extract the current world state
+  and project what comes next. First, carefully observe and describe what you
+  see — do not assume what the activity should be. Then, based on your
+  observations, predict natural continuations.
+
+user_prompt_template: |
+  Given these sequential keyframes from a video:
+
+  {frame_descriptions}
+
+  Carefully observe what is happening across these frames and respond in JSON:
+
+  {{
+    "scene": "describe the environment/setting in detail",
+    "actors": "who is present and what they look like",
+    "task": "what activity is being performed",
+    "sequence_of_events": "describe the progression of actions across the frames, noting any changes",
+    "noteworthy_observations": "anything unusual, unexpected, or significant you notice about the actions, object positions, or scene changes between frames",
+    "final_state": {{
+      "object_1_name": "current state/position of the most relevant object",
+      "object_2_name": "current state/position of the second most relevant object",
+      "actor_pose": "what the person is doing/holding at the final moment"
+    }},
+    "physical_constraints": [
+      "facts about the current world state that should persist into the future",
+      "spatial relationships between objects and the actor"
+    ],
+    "predicted_continuation": {{
+      "+10s": "based on everything you observed above, what would naturally happen next",
+      "+20s": "what would happen approximately 20 seconds later",
+      "+30s": "what would happen approximately 30 seconds later"
+    }},
+    "confidence": {{
+      "scene": 0.0,
+      "actors": 0.0,
+      "task": 0.0,
+      "sequence_of_events": 0.0,
+      "noteworthy_observations": 0.0,
+      "final_state": 0.0,
+      "physical_constraints": 0.0,
+      "predicted_continuation": 0.0
+    }}
+  }}
+
+  Be specific and concrete. Describe exactly what you see, not what you expect to see.
+  Focus on physical details: object positions, actor posture, spatial relationships.
+  For each "confidence" field, rate your certainty from 0.0 (guessing) to 1.0 (absolutely certain).
+
+# Semantic role labels for keyframe descriptions
+role_labels:
+  scene_setup: "early in the video (scene establishment)"
+  mid_action: "middle of the video"
+  pre_transition: "near the end of the observed sequence"
+  transition: "final observed moment"
+  late_action: "later in the video"
+  early: "early portion of the video"
+  mid: "middle portion of the video"
+  late: "later portion of the video"
+  pre_decision: "just before the decision point"
+  decision_point: "the decision point moment"

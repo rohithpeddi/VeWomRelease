@@ -1,0 +1,111 @@
+# =========================================================================
+# Scoring weights & metric parameters for evaluation.run_scoring (axes A-I)
+# =========================================================================
+# This file is deep-merged over the built-in defaults in
+# evaluation/scoring/aggregate.py — only override what you want to change.
+# All metric scores live in [0, 1]; axis scores are weighted means over the
+# AVAILABLE metrics (missing caches drop out and weights renormalise).
+#
+# See setup/METRICS.md for the definition of every metric.
+
+# -------------------------------------------------------------------------
+# Metric parameters (normalisation constants & thresholds).
+# Fixed constants — never per-dataset statistics — so scores stay
+# comparable across settings (zero_shot vs textual_anticipation).
+# -------------------------------------------------------------------------
+metric_params:
+  # Axis B — CLIP divergence horizon
+  clip_divergence_tau: 0.80        # cosine below this counts as diverged
+  divergence_patience: 3           # consecutive frames below tau required
+  caption_stride: 8                # gen-frame stride for frame-caption F1
+
+  # Axis C — geometric agreement
+  center_error_norm: 0.25          # center error = 25% of image diagonal -> score 0
+
+  # Axis D — human pose fidelity
+  pose_kp_conf_min: 0.3            # keypoint confidence gate (both videos)
+  pose_error_norm: 0.5             # kp error = 50% of person bbox diag -> score 0
+
+  # Axis E — contact event timing
+  tau_event_s: 1.0                 # onset-error decay constant, exp(-|dt|/tau)
+
+  # Axis F — text-conditioning faithfulness
+  use_clip_text: false             # true (or --use-clip-text) = CLIP text encoder;
+                                   # false = lexical caption matching (CPU-only)
+  clip_text_sim_range: [0.10, 0.35]  # raw CLIP text<->image cosine -> [0,1] rescale
+
+  # Axes G/H/I — skill sweeper caps (combinatorial guards)
+  max_pairs: 40                    # max relation/contact pairs per video
+  max_triples: 30                  # max RCC-8 composition triples per video
+  max_screens_per_object: 2        # candidate occluder screens per occluded object
+
+# -------------------------------------------------------------------------
+# Metric weights within each axis.
+# -------------------------------------------------------------------------
+axis_metric_weights:
+  A:                               # Intrinsic quality (VBench, reference-free)
+    quality_absolute: 0.5
+    quality_retention: 0.5
+  B:                               # Semantic fidelity (paired)
+    clip_trajectory_similarity: 0.35
+    divergence_horizon: 0.25
+    video_caption_agreement: 0.20
+    frame_caption_agreement: 0.10
+    action_keyword_overlap: 0.10
+  C:                               # Entity fidelity (paired)
+    object_presence_f1: 0.30
+    geometric_agreement: 0.25
+    visibility_agreement: 0.15
+    material_agreement: 0.15
+    size_3d_agreement: 0.15
+  D:                               # Dynamics fidelity (paired)
+    track_similarity: 0.20
+    flow_consistency: 0.20
+    scene_flow_agreement: 0.15
+    motion_profile_correlation: 0.15
+    global_motion_ratio: 0.10
+    camera_agreement: 0.10
+    pose_fidelity: 0.10
+  E:                               # Relational & event fidelity (paired)
+    scene_graph_triple_f1: 0.30
+    scene_graph_vlm_f1: 0.10
+    rcc8_frame_agreement: 0.25
+    contact_event_score: 0.35
+  F:                               # Text-conditioning faithfulness (diagnostic)
+    prompt_adherence_gen: 0.50
+    prompt_correctness_orig: 0.25
+    conditioning_realisation: 0.25
+  G:                               # Core-knowledge physics (reference-free)
+    permanence_occlusion: 0.5
+    continuity_conservation: 0.5
+  H_internal:                      # RCC-8 logic, reference-free
+    rcc8_composition_consistency: 0.4
+    cng_transition_legality: 0.6
+  H_paired:                        # RCC-8 logic, paired
+    rcc8_trajectory_similarity: 1.0
+  I:                               # Paired logical agreement
+    verdict_agreement: 0.45
+    depth_ordering_concordance: 0.15
+    topology_forecast_agreement: 0.15
+    material_consistency: 0.25
+
+# -------------------------------------------------------------------------
+# Axis weights within each headline. Axis F is intentionally excluded from
+# both headlines — it scores the text conditioning, not the video.
+# -------------------------------------------------------------------------
+headline_axis_weights:
+  fidelity:                        # match to what actually happened (paired)
+    B: 0.25
+    C: 0.20
+    D: 0.20
+    E: 0.15
+    H_paired: 0.05
+    I: 0.15
+  plausibility:                    # coherent video at all (reference-free)
+    A: 0.40
+    G: 0.40
+    H_internal: 0.20
+
+composite:
+  fidelity: 0.5
+  plausibility: 0.5

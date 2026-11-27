@@ -1,0 +1,342 @@
+# =============================================================================
+# Agentic evaluation — fixed `always_on` set (setup/AGENTIC_EVALUATION.md §3.4)
+# =============================================================================
+# Appended by the Controller to every agenda BEFORE calibration; never chosen,
+# dropped or re-weighted by the Planner; not counted toward the Planner's
+# limits. Each construct reserves `fixed_mass` first; the Planner's phenomenon
+# weights (which sum to 1 over its own phenomena) are rescaled by
+# (1 - fixed_mass) at the freeze. Part of `evaluator_version`.
+#
+# Check weights use the same group_weight × member_weight contract as Planner
+# checks (§5.3). Relative weights inside the fixed mass: VQ 0.50 / 0.25 / 0.25,
+# CA 0.60 / 0.40, RF (semantic level) onsets 0.25 / relation change 0.35 (0.57 / 0.43) / trajectory 0.30 (0.67 / 0.33) / caption 0.10.
+# =============================================================================
+version: 1
+
+constructs:
+  physical_plausibility:
+    # r3.17: 0.45 = topology_legality 0.2 (0.09) + artefacts 0.8 (0.36); the Planner keeps 0.55.
+    fixed_mass: 0.45
+    phenomena:
+      - id: topology_legality
+        type: topology_legality
+        weight: 0.2
+        essential: false
+        checks:
+          - id: fixed_cng_legality
+            kind: metric
+            axis: H_internal
+            metric: cng_transition_legality
+            scope: set
+            window: {start_s: 0.0, end_s: null, ref: pnr}
+            temporal_support: window
+            min_samples: 2
+            alignment_policy: frame
+            dependency_group: "spatial_relation:all_pairs"
+            group_weight: 1.0
+            member_weight: 1.0
+            rationale: "a relation may only change to a CNG-adjacent relation; a DC→NTPP jump is a topological teleport"
+      # Section 5.7 (r3.17): the flaws every generator shows, measured on the candidate alone and
+      # anchored against the re-encoded original (the tracker's churn on real footage is the noise
+      # floor) and cache-edited floors (scripts/build_artefact_floors.py).
+      - id: artefacts
+        type: artefacts
+        weight: 0.8
+        essential: false
+        checks:
+          - id: fixed_unexplained_entry
+            kind: metric
+            axis: M
+            metric: unexplained_entry_rate
+            scope: set
+            window: {start_s: 0.0, end_s: null, ref: pnr}
+            temporal_support: window
+            min_samples: 1
+            alignment_policy: frame
+            dependency_group: "object_tracker:artefacts"
+            group_weight: 1.0
+            member_weight: 0.20
+            rationale: "an object may only enter from the frame edge or from behind another object"
+          - id: fixed_unexplained_exit
+            kind: metric
+            axis: M
+            metric: unexplained_exit_rate
+            scope: set
+            window: {start_s: 0.0, end_s: null, ref: pnr}
+            temporal_support: window
+            min_samples: 1
+            alignment_policy: frame
+            dependency_group: "object_tracker:artefacts"
+            group_weight: 1.0
+            member_weight: 0.20
+            rationale: "an object may only leave through the frame edge or behind another object"
+          - id: fixed_shape_stability
+            kind: metric
+            axis: M
+            metric: shape_stability
+            scope: set
+            window: {start_s: 0.0, end_s: null, ref: pnr}
+            temporal_support: window
+            min_samples: 1
+            alignment_policy: frame
+            dependency_group: "object_tracker:artefacts"
+            group_weight: 1.0
+            member_weight: 0.20
+            rationale: "a rigid object keeps its aspect and area between consecutive frames"
+          - id: fixed_colour_stability
+            kind: metric
+            axis: M
+            metric: colour_stability
+            scope: set
+            window: {start_s: 0.0, end_s: null, ref: pnr}
+            temporal_support: window
+            min_samples: 1
+            alignment_policy: frame
+            dependency_group: "instance_appearance:artefacts"
+            group_weight: 1.0
+            member_weight: 0.20
+            rationale: "an object keeps its colour once global illumination is removed"
+          - id: fixed_motion_smoothness
+            kind: metric
+            axis: M
+            metric: motion_smoothness
+            scope: set
+            window: {start_s: 0.0, end_s: null, ref: pnr}
+            temporal_support: window
+            min_samples: 1
+            alignment_policy: frame
+            dependency_group: "object_tracker:artefacts"
+            group_weight: 1.0
+            member_weight: 0.20
+            rationale: "no teleports and no velocity reversals outside contact events"
+
+  visual_quality:
+    # 1.00 when the Planner adds no VQ phenomenon; 0.60 when it adds
+    # `identity_persistence` (the Planner then gets 0.40).
+    fixed_mass: 1.00
+    fixed_mass_with_planner_phenomena: 0.60
+    phenomena:
+      - id: base_quality
+        type: base_quality
+        weight: 1.0
+        essential: false
+        checks:
+          - id: fixed_quality_absolute
+            kind: metric
+            axis: A
+            metric: quality_absolute
+            scope: global
+            window: {full: true}
+            temporal_support: whole_clip
+            min_samples: 1
+            alignment_policy: frame
+            dependency_group: "vbench:global"
+            group_weight: 0.50
+            member_weight: 1.0
+          - id: fixed_boundary_lpips
+            kind: metric
+            axis: J
+            metric: boundary_lpips
+            scope: global
+            window: {seam: true}
+            temporal_support: window
+            min_samples: 1
+            alignment_policy: frame
+            dependency_group: "pixel_metrics:seam"
+            group_weight: 0.25
+            member_weight: 1.0
+          - id: fixed_adjacent_jump
+            kind: metric
+            axis: L
+            metric: clip_adjacent_jump_match
+            scope: global
+            window: {start_s: 0.0, end_s: null, ref: pnr}
+            temporal_support: window
+            min_samples: 4
+            alignment_policy: frame
+            dependency_group: "clip_extractor:global"
+            group_weight: 0.25
+            member_weight: 1.0
+
+  reference_fidelity:
+    # Section 5.6: the semantic level is FIXED so a different outcome is always scored, not only gated.
+    # Its mass (`min_semantic_mass`) is reserved first; the Planner may add further semantic
+    # checks inside its own phenomena but cannot drop or re-weight these.
+    # Review 8 (2026-09-18): the level measures CHANGE and END STATE (onsets, transitions, end
+    # state, motion-scaled trajectory), never static presence, so a frozen or hovering future
+    # cannot read as the same event. `focal_labels` (the Planner's RF subjects) are attached by
+    # the Controller per segment and weight pairs/relations that involve the focal actors.
+    fixed_mass: 0.30
+    phenomena:
+      - id: semantic_correspondence
+        type: semantic_correspondence
+        weight: 1.0
+        essential: false
+        checks:
+          - id: fixed_event_onset
+            kind: metric
+            axis: E
+            metric: event_onset_f1
+            scope: set
+            window: {full: true}
+            temporal_support: whole_clip
+            min_samples: 1
+            alignment_policy: set
+            dependency_group: "contact_detector:onsets"
+            group_weight: 0.25
+            member_weight: 1.0
+            rationale: "do the contacts that BEGIN after the PNR in the original also begin in the generation (time-free)"
+          - id: fixed_relation_transitions
+            kind: metric
+            axis: E
+            metric: relation_transition_f1
+            scope: set
+            window: {full: true}
+            temporal_support: whole_clip
+            min_samples: 1
+            alignment_policy: set
+            dependency_group: "scene_graph_builder:change"
+            group_weight: 0.35
+            member_weight: 0.57
+            rationale: "do the same relations appear and disappear over the future"
+          - id: fixed_end_state_relations
+            kind: metric
+            axis: E
+            metric: end_state_relation_f1
+            scope: set
+            window: {full: true}
+            temporal_support: whole_clip
+            min_samples: 1
+            alignment_policy: set
+            dependency_group: "scene_graph_builder:change"
+            group_weight: 0.35
+            member_weight: 0.43
+            rationale: "does the future END in the original's relational state"
+          - id: fixed_clip_dtw
+            kind: metric
+            axis: B
+            metric: clip_trajectory_dtw
+            scope: global
+            window: {full: true}
+            temporal_support: whole_clip
+            min_samples: 1
+            alignment_policy: dtw
+            dependency_group: "clip_extractor:trajectory"
+            group_weight: 0.30
+            member_weight: 0.67
+            rationale: "CLIP trajectory agreement under the best monotone warp, scaled by how much the generation actually moves"
+          - id: fixed_end_state_clip
+            kind: metric
+            axis: B
+            metric: end_state_clip_similarity
+            scope: global
+            window: {full: true}
+            temporal_support: whole_clip
+            min_samples: 1
+            alignment_policy: set
+            dependency_group: "clip_extractor:trajectory"
+            group_weight: 0.30
+            member_weight: 0.33
+            rationale: "does the generation END looking like the original ended"
+          - id: fixed_caption_agreement
+            kind: metric
+            axis: B
+            metric: video_caption_agreement
+            scope: global
+            window: {full: true}
+            temporal_support: whole_clip
+            min_samples: 1
+            alignment_policy: set
+            dependency_group: "video_captioner:global"
+            group_weight: 0.10
+            member_weight: 1.0
+            rationale: "does the candidate's whole-future caption describe the same event"
+          # ---- fallbacks (section 5.8, r3.19): mass 0, executed and calibrated like every fixed check,
+          # never voting, never observed by the Verifier; only the ++ inquiry loop may promote one in
+          # place of its primary when the primary is unresolved for a named reason.
+          - id: fb_vjepa2_global
+            kind: metric
+            axis: K
+            metric: vjepa2_global_distance
+            scope: global
+            window: {full: true}
+            temporal_support: whole_clip
+            min_samples: 1
+            alignment_policy: set
+            dependency_group: "vjepa2_extractor:global"
+            group_weight: 0.0
+            member_weight: 0.0
+            role: fallback
+            fallback_for: fixed_event_onset
+            rationale: "label-free whole-future dynamics distance; stands in for the onset check when the generated side's vocabulary lacks the actors"
+          - id: fb_relation_transitions_scene
+            kind: metric
+            axis: E
+            metric: relation_transition_f1
+            scope: set
+            window: {full: true}
+            temporal_support: whole_clip
+            min_samples: 1
+            alignment_policy: set
+            dependency_group: "scene_graph_builder:change"
+            group_weight: 0.0
+            member_weight: 0.0
+            role: fallback
+            fallback_for: fixed_relation_transitions
+            params: {semantic_pair_filter: all, scene_only: true}
+            rationale: "the same relation changes over EVERY pair, without the person / focal filter and its vocabulary gate"
+          - id: fb_end_state_relations_scene
+            kind: metric
+            axis: E
+            metric: end_state_relation_f1
+            scope: set
+            window: {full: true}
+            temporal_support: whole_clip
+            min_samples: 1
+            alignment_policy: set
+            dependency_group: "scene_graph_builder:change"
+            group_weight: 0.0
+            member_weight: 0.0
+            role: fallback
+            fallback_for: fixed_end_state_relations
+            params: {semantic_pair_filter: all, scene_only: true}
+            rationale: "the future's END relational state over every pair, without the focal filter"
+
+  conditioning_adherence:
+    # Only attached for cells that carry anticipated text. The spec is
+    # text-free; values are computed per candidate in Phase B
+    # (`deferred_calibration`, §3.3).
+    fixed_mass: 1.00
+    only_with_anticipation: true
+    phenomena:
+      - id: conditioning
+        type: conditioning
+        weight: 1.0
+        essential: false
+        checks:
+          - id: fixed_ca_adherence
+            kind: metric
+            axis: F
+            metric: prompt_adherence_gen
+            scope: global
+            window: {full: true}
+            temporal_support: whole_clip
+            min_samples: 1
+            alignment_policy: frame
+            calibration: deferred
+            dependency_group: "clip_text:global"
+            group_weight: 1.0
+            member_weight: 0.60
+          - id: fixed_ca_realisation
+            kind: metric
+            axis: F
+            metric: conditioning_realisation
+            scope: global
+            window: {full: true}
+            temporal_support: whole_clip
+            min_samples: 1
+            alignment_policy: frame
+            calibration: deferred
+            dependency_group: "clip_text:global"
+            group_weight: 1.0
+            member_weight: 0.40

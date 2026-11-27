@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physion/salient_one.json",
+  "title": "salient_one — one event with its explanation (§1.2)",
+  "description": "Scored against ALL compatible gold events, best match: a partial annotation lists one item, which is not a statement that the rest are absent.",
+  "x-supervised": [
+    "anomalies"
+  ],
+  "x-reward": [
+    "loc",
+    "span",
+    "cat",
+    "sev",
+    "expl_struct"
+  ],
+  "x-exhaustive": false,
+  "type": "object",
+  "properties": {
+    "anomalies": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1,
+      "items": {
+        "$ref": "common.json#/$defs/event"
+      }
+    }
+  },
+  "required": [
+    "anomalies"
+  ],
+  "additionalProperties": false
+}

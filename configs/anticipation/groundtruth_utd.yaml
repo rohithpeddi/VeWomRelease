@@ -1,0 +1,37 @@
+# =============================================================================
+# Ground-Truth Generation — UTD system config
+# =============================================================================
+# Inherits all common settings from groundtruth_base.yaml and supplies the
+# UTD-specific segments_root (full segment videos) and output roots.
+#
+# Set the API key first:
+#   export OPENROUTER_API_KEY=<your_openrouter_api_key>
+#
+# Run:
+#   python scripts/run_groundtruth.py --config configs/anticipation/groundtruth_utd.yaml
+# =============================================================================
+_parent: "groundtruth_base.yaml"
+
+# Model weights root is unused here (OpenRouter is remote), but kept for parity
+# with the other UTD configs / the config loader's expectations.
+model_dir: "/path/to/weights"
+output_dir: "/path/to/VideoWorldOODAnticipation"
+
+scripts:
+  groundtruth:
+    # Read the SAME timestamp specs the anticipation predictors use, so GT and
+    # predictions are annotated at identical post-PNR timestamps.
+    # (This is the anticipation config's default spec dir:
+    #  <anticipation output_dir>/timestamp_specs.)
+    timestamps:
+      spec_dir: "/path/to/VideoWorldOODAnticipation/timestamp_specs"
+      use: true
+
+    paths:
+      # Source FULL segment videos (contain the post-PNR content to annotate).
+      segments_root:
+        captaincook: "/path/to/VideoWorldOOD/segments/captaincook"
+        oops:        "/path/to/VideoWorldOOD/segments/oops"
+      # Ground-truth output root:
+      #   <output_dir>/<model_slug>/<dataset>/<video_id>[_segN].json
+      output_dir: "/path/to/VideoWorldOODAnticipation/groundtruth"

@@ -1,0 +1,116 @@
+# =============================================================================
+# Physion post-training of Meta Muse-Glimmer-30B (2026-10-06): the v4 recipe of the Qwen runs
+# (physics_sft_qwen38_27b_{lora,full}.yaml) moved to a third model family.  Same data, prompt,
+# contract, mixture, test sets and evaluator, so the comparison table is like for like.
+#
+# What changes for Muse-Glimmer, and why:
+#   * software      transformers >= 5.15 (muse_glimmer); runs put ~/pylibs/tf518 (5.18 + hub 1.33
+#                   + tokenizers 0.23) on PYTHONPATH -- the shared env stays at 5.5.3.
+#   * vision names  `vision_tower` (frozen) and `vision_adapter` + `vision_projection` (the
+#                   projector, trained like Qwen's merger).
+#   * LoRA targets  a REGEX anchored to the language model: the vision blocks reuse q/k/v_proj.
+#                   Every attention projection incl. the output gate (`self_attn.gate_proj`) and
+#                   the MLP, on all 52 decoder layers.
+#   * answer        the template lets the model choose a channel; the prompt is closed with
+#                   ` to=user<|message|>` (sft_qwen3vl.generation_suffix) = "thinking off".
+#   * size          30B dense, 60 GB bf16: the LoRA arm is SHARDED (mode lora_fsdp, frozen fp32
+#                   base shards) and both arms load in 4 waves; no in-loop evaluation (gathering
+#                   60 GB beside the shards does not fit) -- the exported model is evaluated.
+#   * video         Muse's own video processor resizes each frame pair to <= 144 tokens and writes
+#                   "Time: t s" per pair from the same VideoMetadata the Qwen runs pass.
+# =============================================================================
+version: physics_sft_muse30b_lora
+contract: configs/training/physics_contract.yaml
+
+base_model:
+  key: muse_glimmer_30b
+  path: /path/to/weights/Muse-Glimmer-30B
+  vit: frozen
+  patch_merger: train
+  vision_tower: vision_tower
+  projector: [vision_adapter, vision_projection]
+  lora:
+    r: 64
+    alpha: 128
+    dropout: 0.05
+    target_modules: '.*\.language_model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj|gate_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+
+prompt:
+  system_file: configs/prompts/physics/system.yaml
+  schema_file: configs/prompts/physics/schemas.yaml
+  forbidden_fields: [generator, caption, scene_id, split, has_glitches, glitch_severity]
+
+video:
+  max_pixels: 114688            # 448 x 256 per frame (§2.7)
+  fps_cap: 8                    # f_s = min(8, floor(64 / duration))
+  frame_budget: 64
+
+mixture:
+  slices:
+    captioning:
+      share: 0.33
+      tier: CAP
+      repeats: 1
+      schemas: {caption: 0.33}
+    physion_ab:
+      share: 0.33
+      tier: A
+      repeats: 1
+      schemas: {salient_one: 0.15, region_one: 0.09, verify_window_positive: 0.09}
+    physion_c:
+      share: 0.07
+      tier: C
+      repeats: 1
+      schemas: {verdict: 0.07}            # every glitched clip, full clip
+    verdict_clean:
+      share: 0.05
+      tier: N
+      repeats: 4                           # 9 % of clips are clean; oversampled for detection
+      row_weight: 1.0                      # a human "No Issue" is exactly a clip-level verdict
+      schemas: {verdict: 0.05}
+    physion_n:
+      share: 0.06
+      tier: N
+      repeats: 3
+      row_weight: 0.5
+      schemas: {anomaly_list_empty: 0.06}
+    physion_siblings:
+      share: 0.16
+      tier: K
+      repeats: 1
+      schemas: {contrast: 0.10, pairwise: 0.06}
+    audited_train: {share: 0.0, tier: X, repeats: 6, schemas: {}}
+    human_verified_clean: {share: 0.0, tier: X0, repeats: 1, schemas: {}}
+    real_plausible: {share: 0.0, tier: R+, repeats: 1, schemas: {}}
+    injected_edit_positive: {share: 0.0, tier: R+, repeats: 1, schemas: {}}
+  share_tolerance: 0.03
+
+recipe:
+  mode: lora_fsdp               # sharded LoRA: the bf16 copy + training state exceed 80 GB
+  load_waves: 4
+  epochs: 1
+  lr: 1.0e-4
+  schedule: cosine
+  warmup_ratio: 0.03
+  sequences_per_step: 64        # 8 GPUs x micro-batch 1 x accumulation 8
+  target_logits_only: true
+  micro_batch: 1
+  precision: bf16
+  gradient_checkpointing: true
+  attn_implementation: sdpa
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  save_every_steps: 25          # the allocations expire; every checkpoint is resumable
+  first_save_step: 3            # an early DCP checkpoint proves the save path within minutes
+  log_every_steps: 5
+  num_workers: 6
+  seed: 20260927
+
+evaluation:
+  rows: /path/to/OUTPUTS/PhysionFT/eval/test_mini.jsonl
+  every_steps: 0          # see the header: the exported model is evaluated instead
+  at_start: false
+  at_end: false
+
+arms:
+  sft: {}

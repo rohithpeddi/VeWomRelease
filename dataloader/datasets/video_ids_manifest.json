@@ -1,0 +1,28 @@
+{
+  "tools_mode": "core",
+  "required_stems": [
+    "vlm_discovery",
+    "object_detector",
+    "object_tracker",
+    "depth_estimator",
+    "boxer_3d_obbs",
+    "vitpose_poses",
+    "motion_estimator",
+    "spatial_relation",
+    "contact_detector",
+    "scene_graph_builder",
+    "material_classifier",
+    "point_tracker",
+    "optical_flow_estimator",
+    "scene_graph_builder_vlm",
+    "frame_captioner",
+    "video_captioner",
+    "scene_flow_estimator",
+    "clip_extractor"
+  ],
+  "counts": {
+    "captaincook": 146,
+    "oops": 1439
+  },
+  "total": 1585
+}

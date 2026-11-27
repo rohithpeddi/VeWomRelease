@@ -1,0 +1,38 @@
+# =============================================================================
+# Zero-Shot DETECTION-ONLY prompt
+# =============================================================================
+# A single MLLM call that fills the mishap sub-object from pre-decision-point
+# frames only (no tools, no staged reasoning). Used by
+# run_early_detection.py --mode zero_shot.
+#
+# The anticipation tasks (event, interaction, scene_graph) are handled
+# separately by the anticipation prompt, which conditions on the detection
+# output stored in the ThinkingCache.
+# =============================================================================
+
+system: |
+  You are analyzing keyframes from a video up to the decision point —
+  the last moment of observed evidence. No future frames are shown.
+  Based ONLY on the observed visual evidence, detect whether something
+  is about to go wrong.
+
+user: |
+  Given these sequential keyframes from a video:
+
+  $frame_descriptions
+
+  The last frame is the decision point. Detect whether a mishap (error,
+  accident, or failure) is about to occur.
+  Respond with ONLY valid JSON in exactly this schema (fill every field;
+  use null/empty when not applicable):
+  {
+    "mishap": {
+      "will_fail": true,
+      "mishap_type": "short category of any error/accident (e.g. spill, fall, drop); empty if none",
+      "mishap_description": "one or two sentences describing the anticipated mishap and why",
+      "confidence": 0.0
+    }
+  }
+
+  Be specific and grounded in the visual evidence. Focus on what visual cues
+  suggest something is about to go wrong.

@@ -1,0 +1,40 @@
+# =============================================================================
+# Closed-Prompt Compilation — UTD system config
+# =============================================================================
+# Inherits the shared knobs from closed_prompts_base.yaml and supplies the
+# UTD filesystem paths. Prediction trees (detection/, anticipation/,
+# api_detection/, api_anticipation/) live under the anticipation output
+# root (same root as configs/anticipation/config_utd.yaml and
+# config_api_utd.yaml).
+#
+# Both the prediction source and the local refine pass are pinned to
+# internvl35 (VLMRunner / perception.yaml key). Run in the anticipation GPU
+# conda env; weights resolve under <model_dir>/<key>.
+#
+# Run:
+#   python scripts/compile_closed_prompts.py \
+#       --config configs/closed_prompts/closed_prompts_utd.yaml --dry-run
+#   python scripts/compile_closed_prompts.py \
+#       --config configs/closed_prompts/closed_prompts_utd.yaml --limit 5
+#   python scripts/compile_closed_prompts.py \
+#       --config configs/closed_prompts/closed_prompts_utd.yaml
+# =============================================================================
+_parent: "closed_prompts_base.yaml"
+
+# VLM weights root (local refine backend) + prediction/output roots (UTD).
+model_dir: "/path/to/weights"
+output_dir: "/path/to/VideoWorldOODAnticipation"
+
+scripts:
+  closed_prompts:
+    predictions_root: "/path/to/VideoWorldOODAnticipation"
+    # Dedicated folder (small JSONs) so it can be synced/copied as one unit
+    # to the machine that runs the RunningHub closed-model runners.
+    out_dir: "/path/to/VideoWorldOODClosedPrompts"
+
+    # Consume the InternVL3.5 predictions
+    # (<predictions_root>/<tree>/internvl35/<dataset>/) and run the same
+    # model locally for the refine pass (perception.yaml key; weights at
+    # <model_dir>/internvl35).
+    vlm_model: "internvl35"
+    refine_model: "internvl35"

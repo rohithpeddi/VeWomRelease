@@ -1,0 +1,253 @@
+# =============================================================================
+# MLLM_FT_PHYSICS — the frozen contract (setup/MLLM_FT_PHYSICS.md §1, §2.7, §5.2, §5.3)
+# =============================================================================
+# Everything that the parser, the matcher, the reward and the evaluator must agree on lives
+# here, in ONE file, so that a training run and an evaluation run cannot drift apart.  The file
+# is hashed into `contract_version`; editing it is a new contract and a re-run, never a
+# re-score of existing predictions.
+#
+# Values marked PLACEHOLDER are frozen on annotation-dev in plan step 3 (§10) and are NOT to be
+# touched afterwards; `test-*` cells are never used to pick them.
+# =============================================================================
+version: physics_contract_v1
+
+# -- the label taxonomy is PRO's, verbatim (§3) -------------------------------------------------
+taxonomy:
+  source: configs/evaluation/agentic_pro_taxonomy.yaml
+  categories: [C1, C2, C3, C4, C5, C6, C7, C8]
+  free_text_category: C8
+  free_text_max_words: 12
+
+# §5.2 `cat`: 1 exact, 0.5 adjacent, 0 otherwise.  "Adjacent" means the pair of categories that
+# ONE precedence rule of the PRO taxonomy (§2.2) separates — the confusions the rule exists to
+# settle.  Any other confusion is a different reading of the video, not a borderline label.
+category_adjacency:
+  - [C1, C2]      # identity/existence change vs the same entity rendered inconsistently
+  - [C2, C7]      # fine detail vs whole-object geometry
+  - [C3, C7]      # material shape change vs rigid geometry change
+  - [C4, C5]      # response absent vs response present at the wrong time
+  - [C4, C6]      # unsupported and stationary vs unsupported and accelerating
+  - [C4, C7]      # a missing/wrong interaction vs an impossible one
+  - [C5, C6]      # response at the wrong time vs response with the wrong dynamics
+
+# -- temporal matching (§5.3) -------------------------------------------------------------------
+matching:
+  tau_s: 0.5                  # PLACEHOLDER — frozen on annotation-dev (§10 step 3)
+  witness_cutoff_taus: 2.0    # W = 0 beyond 2 tau
+  iou_floor: 0.1              # boundary score below this counts 0
+  boundary_hit_s: 0.5         # hit@0.5 s (§6.1)
+  null_instance_cost: 0.5     # added cost when `instance` is null and gold has >= 2 instances
+  containment_credit: false   # a predicted SPAN earns no witness credit by containing the gold
+  grounded_when: entity_id    # audited rows match on adjudicated entity_id, everything else on
+  class_level_when: canonical_label   # scoring.common.canonical_label — flagged as class-level
+
+# -- duplicates and entity identity (§1.4) ------------------------------------------------------
+duplicates:
+  window_s: 0.5               # overlapping spans or witnesses within this distance
+  invalid_output: true        # emitting one defect twice is an INVALID output, not a free event
+
+# -- the closed alternatives list (§1.1) --------------------------------------------------------
+alternatives:
+  - occlusion
+  - edit_or_cut
+  - camera_motion
+  - offscreen_interaction
+  - reflection_or_shadow
+  - low_visibility
+  - none
+
+# -- schemas (§1.2) -----------------------------------------------------------------------------
+# `supervised` is the complete list of fields the target carries; `reward` is the complete list
+# of reward terms the row may contribute (§5.2).  A term absent here is never scored on the row.
+schemas:
+  full_audit:
+    file: scripts/physion/schemas/full_audit.json
+    supervised: [anomalies, severity, dominant_category, rationale]
+    reward: [loc, span, prec, cat, sev, count, expl_struct]
+    exhaustive: true
+    explanation: true
+  anomaly_list:
+    file: scripts/physion/schemas/anomaly_list.json
+    supervised: [anomalies, severity, dominant_category]
+    reward: [loc, span, prec, cat, sev, count]
+    exhaustive: true
+    explanation: false
+  salient_one:
+    file: scripts/physion/schemas/salient_one.json
+    supervised: [anomalies]
+    reward: [loc, span, cat, sev, expl_struct]
+    exhaustive: false
+    explanation: true
+    best_match: true          # scored against ALL compatible gold events, best match
+  region_one:
+    file: scripts/physion/schemas/region_one.json
+    supervised: [anomalies]
+    reward: [loc, span, cat, sev, expl_struct]
+    exhaustive: false
+    explanation: true
+    designated: true          # scored against the designated gold event only
+  verify_window:
+    file: scripts/physion/schemas/verify_window.json
+    supervised: [present, event, why_plausible]
+    reward: [verify, loc, cat, expl_struct]
+    exhaustive: false
+    explanation: true
+    window: true
+  verdict:
+    file: scripts/physion/schemas/verdict.json
+    supervised: [anomalous, severity, dominant_category]
+    reward: [sev, cat]
+    exhaustive: false
+    explanation: false
+  contrast:
+    file: scripts/physion/schemas/contrast.json
+    supervised: [implausible, event]
+    reward: [contrast, loc, cat, expl_struct]
+    exhaustive: false
+    explanation: true
+    n_clips: 2
+  context_probe:
+    file: scripts/physion/schemas/context_probe.json
+    supervised: [explained, cause, alternatives]
+    reward: [probe]
+    exhaustive: false
+    explanation: false
+    window: true
+  pairwise:
+    file: scripts/physion/schemas/pairwise.json
+    supervised: [prefer, reason]
+    reward: [rank]
+    exhaustive: false
+    explanation: false
+    n_clips: 2
+  # Video captioning (added 2026-09-27 for the Qwen3-VL-8B run).  SFT only: a free-text
+  # description has no verifiable reward term, so it contributes nothing to §5.2.  The target
+  # is the Physion `caption`; it NEVER appears in a prompt (§3).
+  caption:
+    file: scripts/physion/schemas/caption.json
+    supervised: [caption]
+    reward: []
+    exhaustive: false
+    explanation: false
+  # -- §E extension only; 0 % of the anomaly-focused mixture -----------------------------------
+  full_audit_ext:
+    file: scripts/physion/schemas/full_audit_ext.json
+    supervised: [anomalies, severity, dominant_category, rationale, provenance, generated_span]
+    reward: [loc, span, prec, cat, sev, count, expl_struct, prov, seam]
+    exhaustive: true
+    explanation: true
+    extension: true
+  provenance:
+    file: scripts/physion/schemas/provenance.json
+    supervised: [provenance]
+    reward: [prov]
+    exhaustive: false
+    explanation: false
+    extension: true
+  seam:
+    file: scripts/physion/schemas/seam.json
+    supervised: [provenance, generated_span]
+    reward: [prov, seam]
+    exhaustive: false
+    explanation: false
+    extension: true
+
+# -- explanation structure checks (§5.2 `expl_struct`) ------------------------------------------
+# STRUCTURAL ONLY.  Physical correctness of an explanation is never a reward (a learned judge
+# would be gamed); it is human-rated in §6.2.
+explanation:
+  parts: [observed, expected, violation, alternatives, confidence]
+  # `violation` must mention the defining quantity of the mechanism the prediction filed under.
+  mechanism_quantities:
+    # C1 — existence / identity
+    appear:        [appear, appears, appeared, visible, present, enters, existence, nowhere]
+    vanish:        [vanish, disappear, disappears, disappeared, gone, absent, missing, visible]
+    duplicate:     [two, second, copy, duplicate, count, number, instances]
+    identity_swap: [identity, becomes, different object, changes into, swap, replaced]
+    merge:         [merge, merges, fuse, fuses, combine, single object, one object]
+    # C2 — rendering of a persistent entity
+    texture_flicker: [texture, surface, pattern, flicker, frame to frame]
+    detail_morph:    [detail, fine, morph, changes shape, features]
+    part_drift:      [part, handle, edge, drifts, shifts, relative]
+    colour_shift:    [colour, color, hue, shade, tint]
+    outline_jitter:  [outline, contour, boundary, silhouette, jitter]
+    # C3 — material and state
+    wrong_phase:              [liquid, solid, rigid, flow, flows, phase, pours, material]
+    implausible_deformation:  [deform, bends, stretches, compress, shape, elastic]
+    spontaneous_state_change: [state, becomes, turns into, without, transition]
+    reversed_state_change:    [reverses, back, restored, undone, state]
+    material_swap:            [material, wood, metal, glass, plastic, becomes]
+    # C4 — contact and support
+    hover:                  [contact, support, supported, touch, touches, resting, surface, air]
+    no_response:            [contact, touch, touches, response, unchanged, unaffected, motion]
+    phantom_grasp:          [grasp, grip, hand, fingers, closure, closes, contact]
+    contact_without_effect: [contact, touch, touches, transfer, motion, unchanged]
+    missing_support:        [support, supported, surface, rests, resting, beneath, under]
+    # C5 — causal order
+    effect_before_cause:   [before, after, order, precedes, earlier, later, timing]
+    delayed_response:      [delay, delayed, after, later, seconds, timing, lag]
+    effect_without_cause:  [cause, trigger, contact, nothing, without, visible]
+    inconsistent_response: [response, magnitude, direction, inconsistent, expected]
+    # C6 — dynamics
+    antigravity:          [gravity, falls, fall, downward, rises, upward, acceleration]
+    sudden_stop:          [speed, velocity, stops, deceleration, abruptly, momentum]
+    sudden_start:         [speed, velocity, starts, moves, acceleration, at rest, stationary]
+    speed_inconsistency:  [speed, velocity, faster, slower, rate, acceleration]
+    momentum_violation:   [momentum, mass, speed, velocity, collision, transfer]
+    trajectory_kink:      [trajectory, path, direction, turns, curve, straight]
+    # C7 — geometry
+    interpenetration:        [through, overlap, inside, penetrat, intersect, solid]
+    structure_inconsistency: [structure, geometry, shape, whole, rigid, proportions]
+    size_violation:          [size, larger, smaller, scale, grows, shrinks, dimensions]
+    impossible_pose:         [pose, joint, bend, angle, limb, orientation]
+    topological_jump:        [topology, hole, connected, separate, splits, joined]
+    # C8 — free text; no quantity is required
+    other: []
+  # An `observed` claim must be checkable in the frames.  These patterns are cause claims; a
+  # match fails the check UNLESS the same clause is qualified to what is visible (§1.1).
+  forbidden_observed_patterns:
+    - "\\bno (net |external )?(force|forces|torque|impulse|momentum|energy|friction|inertia)\\b"
+    - "\\b(force|torque|impulse|momentum|energy|friction|inertia)s? (acted|acts|was applied|were applied|is applied|are applied|present)\\b"
+    - "\\bnothing (pushed|pushes|pulled|pulls|hit|hits|struck|touched|touches|moved|moves|caused)\\b"
+    - "\\bno ?(one|body) (pushed|pushes|touched|touches|moved|moves)\\b"
+    - "\\b(because|due to|as a result of|caused by|the cause (is|was))\\b"
+    - "\\bviolates? (gravity|physics|newton)"
+  visibility_qualifiers:
+    [visible, visibly, on screen, on-screen, in frame, in the frame, in the frames, in view,
+     enters the frame, leaves the frame, seen, shown]
+
+# -- output budgets and thinking (§3) -----------------------------------------------------------
+output:
+  max_new_tokens: 1536        # PLACEHOLDER — 99th pct of tokenised audited targets + 25 % (§10.0)
+  think:
+    allowed_schemas: [salient_one, region_one, verify_window, contrast, context_probe, pairwise]
+    max_tokens: 128
+    penalty_per_token: 0.001
+    penalty_cap: 0.25
+  seconds_decimals: 1
+  rationale_max_words: 80
+
+# -- sampling and cropping (§2.7) ---------------------------------------------------------------
+sampling:
+  fps_cap: 8
+  frame_budget: 64            # f_s = min(8, floor(64 / duration))
+  eval_phase: 0
+crop:
+  length_s: [2.5, 4.5]        # L ~ U(2.5, 4.5), SHARED across generators (clip length leaks it)
+  event_centred_fraction: 0.5
+  drop_severity_when_clipped: true
+  drop_clip_labels_on_partial: true
+  log_position_histogram: true
+
+# -- clip metadata the dataset does not carry (§2.1, §7) ----------------------------------------
+# `ffprobe` is absent on login nodes; clip length is a per-generator CONSTANT and is used as the
+# default duration until a measured-duration file is supplied (`--durations`).
+generators:
+  sora2:     {suffix: "_processed_s", duration_s: 7.83, seen: true}
+  kling25:   {suffix: "_processed_k", duration_s: 4.83, seen: true}
+  veo31fast: {suffix: "_processed_v", duration_s: 7.79, seen: true}
+  hailuo23:  {suffix: "_processed_h", duration_s: 5.67, seen: false}   # UNTOUCHED (§2.5)
+  wan22:     {suffix: "_processed_w", duration_s: 4.83, seen: true,
+              extra_suffixes: ["_i2v_a14b"]}
+duration_outlier_s: 1.5       # the single 1.25 s clip is excluded (§2.1)
+time_clamp_s: 0.27            # annotation times may round up to this far past the clip end

@@ -1,0 +1,102 @@
+# =============================================================================
+# Agentic evaluation — the r4.0 reliability layer (setup/AGENTIC_EVALUATION.md §5a)
+# =============================================================================
+# Part of `evaluator_version` (it changes numbers). Every switch here exists
+# because a measurement was found to be unreliable, not because a score was
+# found to be low.
+# =============================================================================
+version: 1
+
+# -----------------------------------------------------------------------------
+# §5a.1 Timelines — the clip the evaluator believes in
+# -----------------------------------------------------------------------------
+timeline:
+  # clip AlignmentSpec to the authoritative frame count before anything is scored.
+  # `total_frames` overstates the real clip on ~90 % of segments (r3.21 audit) and every
+  # cache inherits it, so the scored window runs past the end of the file.
+  clip_alignment: true
+  # a timeline whose length is unverified metadata (no decode, no cache evidence) is
+  # reported and — when `require_trusted` — refuses to enter the benchmark table
+  require_trusted: false
+  # segments whose REAL post-PNR future is shorter than this cannot be scored: at 0.20 s
+  # (OOPS 2447) there is nothing to compare. 0 disables the gate; short-future segments are
+  # always reported separately rather than silently averaged in.
+  min_future_s: 1.0
+  # tools whose frame keys define the evidence extent of a video
+  extent_tools: [object_detector, object_tracker, clip_extractor, spatial_relation,
+                 contact_detector, scene_graph_builder]
+
+# -----------------------------------------------------------------------------
+# §5a.2 Focal-actor identity — resolved once, on the original, and frozen
+# -----------------------------------------------------------------------------
+identity:
+  actor_min_track_frames: 3
+  actor_min_margin: 0.15          # (best - runner-up) / best below this -> ambiguous, never a pick
+  actor_min_match_score: 0.45     # a best candidate below this is no match at all
+  actor_cue_weights:              # multi-cue matching: no single cue can carry an identity
+    label: 0.20
+    size: 0.20
+    aspect: 0.15
+    position: 0.15
+    motion: 0.15
+    partners: 0.10
+    colour: 0.05
+  actor_size_scale: 0.60
+  actor_aspect_scale: 0.50
+  actor_position_scale: 0.35
+  actor_motion_scale: 0.50
+  # the frozen actor's classes are required of EVERY side's detection vocabulary; a union of a
+  # video's own discovery cannot recover a class the original's discovery never named
+  require_vocabulary: true
+  # default focal classes when the Planner named no reference-fidelity subject
+  default_focal: [person, hand]
+
+# -----------------------------------------------------------------------------
+# §5a.3 Calibration bank — anchors chosen from the segment, never from the pool
+# -----------------------------------------------------------------------------
+calibration:
+  # where a floor_mismatch partner's caches come from: `original` (another segment's ORIGINAL
+  # cache: always present, never candidate dependent) or `pool` (explicit --mismatch-pool root)
+  mismatch_source: original
+  # refuse to score a segment whose required anchors are missing instead of substituting
+  require_anchors: false
+
+# -----------------------------------------------------------------------------
+# §5a.4 Outcome predicates — what happened, beyond similarity
+# -----------------------------------------------------------------------------
+outcome:
+  enabled: true
+  end_state_fraction: 0.25
+  min_contact_frames: 3
+  # predicates are DESCRIPTIVE in r4.0: uncalibrated numbers never enter a construct (§6.2).
+  # External validation (§6.5) is what would calibrate them.
+  scored: false
+  allow_planner_predicates: true
+
+# -----------------------------------------------------------------------------
+# §5a.5 Artefact corroboration — separating artefacts from perception failure
+# -----------------------------------------------------------------------------
+artefacts:
+  art_corroboration: true
+  # confirmed_and_suspected (default: cache-edited floors stay detectable) | confirmed_only
+  art_strictness: confirmed_and_suspected
+  art_min_witness_tracks: 2
+  art_scene_loss_fraction: 0.6
+  art_scene_loss_window: 2
+  art_camera_scale_tolerance: 0.10
+  art_camera_shift_tolerance: 0.25
+  art_sampling_aware: true
+
+# -----------------------------------------------------------------------------
+# §5a.7 The benchmark sample — development regressions vs the locked set
+# -----------------------------------------------------------------------------
+benchmark:
+  # the five segments every review has looked at: regressions, never evidence of accuracy
+  development_segments: [oops_8714, oops_6369, oops_2447, captaincook_112, captaincook_190]
+  # the locked set is stratified over these axes (scripts/agentic_validation_suite.py --sample)
+  stratify_by: [dataset, event_type, crowding, occlusion, camera_motion, future_duration]
+  min_segments_per_stratum: 3
+  target_segments: 120
+  holdouts: [source_video, generator]
+  # the four systems compared on identical data (§5a.7)
+  systems: [full_axis_scorer, fixed_check_pool, agent_agenda, agent_agenda_inquiry]

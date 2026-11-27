@@ -1,0 +1,41 @@
+model_id: "Wan-AI/Wan2.2-I2V-A14B-Diffusers"
+local_dir: "Wan2.2-I2V-A14B"
+model_type: "image-to-video-moe-dit"
+pipeline: "diffusers"
+
+loading:
+  pipeline_class: "WanImageToVideoPipeline"
+  torch_dtype: "bfloat16"
+  enable_cpu_offload: true
+
+architecture:
+  total_params: "27B"
+  active_params: "14B"
+  moe_design: "two-expert (high-noise + low-noise)"
+  supported_resolutions:
+    - "480p"
+    - "720p"
+  resolution_parameter: "area-based (aspect ratio follows input image)"
+
+inference:
+  default_params:
+    num_frames: 81
+    height: 480
+    width: 832
+    num_inference_steps: 30
+    guidance_scale: 5.0
+  multi_gpu:
+    command: "torchrun --nproc_per_node=8 generate.py --task i2v-A14B --size 1280*720 --ckpt_dir ./Wan2.2-I2V-A14B --dit_fsdp --t5_fsdp --ulysses_size 8"
+    recommended_gpus: "8x A100 80GB"
+
+capabilities:
+  - "image-to-video"
+  - "480p-generation"
+  - "720p-generation"
+  - "prompt-extension"
+
+requirements:
+  torch_version: ">=2.4.0"
+  min_gpu_vram_gb: 80
+  recommended_gpus: "8x A100 80GB"
+  flash_attn: "optional but recommended"

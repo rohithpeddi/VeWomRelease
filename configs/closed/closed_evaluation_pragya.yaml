@@ -1,0 +1,44 @@
+# =============================================================================
+# Closed-Source Evaluation Configuration — GPU Cluster
+# =============================================================================
+# Inherits from evaluation_pragya.yaml (weights, pipeline defaults incl.
+# frame_skip, dataset metadata) and overrides only the closed-source bits:
+#   - cache_dir → ClosedVideoWorldOODCache (separate from the open-source
+#     ~/OUTPUTS/VideoWorldOODCache), partitioned dynamically as {setting}/{model}
+#   - datasets.{oops,captaincook}.segments_root → the synced ClosedVideoExtend
+#
+# Path conventions (both partitioned dynamically as {setting}/{model} by
+# configs.update_config_segments_root() / get_cache_dir()):
+#   inputs : ~/OUTPUTS/VideoGeneration/ClosedVideoExtend/{setting}/{model}/{dataset}/
+#   cache  : ~/OUTPUTS/ClosedVideoWorldOODCache/{setting}/{model}/{dataset}/
+#
+# Usage:
+#   python -m evaluation.run_tools --config configs/closed/closed_evaluation_pragya.yaml \
+#       --dataset oops --generation-setting detection --generation-model wan2.7
+#
+#   # settings present in ClosedVideoExtend: zero_shot, detection
+#   # models: wan2.7, pixverse   |   datasets: oops, captaincook
+# =============================================================================
+
+_parent: "../evaluation/evaluation_pragya.yaml"
+
+# --- Cache directory (separate from open-source VideoWorldOODCache) -----------
+cache_dir: "/path/to/OUTPUTS/ClosedVideoWorldOODCache"
+
+# --- Dataset video directories (closed-source extended videos) ----------------
+# The {setting}/{model} components are inserted automatically before the
+# dataset folder by configs.update_config_segments_root(). Folder names are
+# capitalized (OOPS / CaptainCook) to match the synced tree.
+datasets:
+  oops:
+    segments_root: "/path/to/OUTPUTS/VideoGeneration/ClosedVideoExtend/OOPS"
+  captaincook:
+    segments_root: "/path/to/OUTPUTS/VideoGeneration/ClosedVideoExtend/CaptainCook"
+
+# --- Closed-Source Generation Parameters --------------------------------------
+# Defaults; override per-run from the CLI with --generation-setting /
+# --generation-model. Options:
+#   generation_model:   "wan2.7" or "pixverse"
+#   generation_setting: "zero_shot" or "detection"  (textual_anticipation not generated)
+generation_model: "wan2.7"
+generation_setting: "zero_shot"

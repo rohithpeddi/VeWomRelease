@@ -1,0 +1,94 @@
+# =============================================================================
+# Ground-Truth Generation — system-neutral BASE config
+# =============================================================================
+# Post-PNR ground truth via OpenRouter multimodal models. The complete segment
+# video is shown as frames; the model annotates the post-PNR window with a
+# description, per-1/3-s interactions, and per-1/3-s scene graphs. Output is a
+# GlobalPrediction JSON (mode="groundtruth"), directly usable for scoring.
+#
+# Do NOT run this file directly. Run a system config that inherits it and
+# supplies machine-specific paths (segments_root, output_dir):
+#   * configs/anticipation/groundtruth_utd.yaml
+#
+# The OpenRouter API key comes from the environment (never the config):
+#   PowerShell:  $env:OPENROUTER_API_KEY = '<your_openrouter_api_key>'
+#   bash:        export OPENROUTER_API_KEY=<your_openrouter_api_key>
+#
+# Run:
+#   python scripts/run_groundtruth.py --config configs/anticipation/groundtruth_utd.yaml
+# =============================================================================
+
+scripts:
+  groundtruth:
+    datasets: ["oops", "captaincook"]
+    tasks: ["event", "interaction", "scene_graph"]
+
+    # ── OpenRouter provider ──────────────────────────────────────────
+    provider:
+      base_url: "https://openrouter.ai/api/v1"
+      api_key_env: "OPENROUTER_API_KEY"
+      # OpenRouter model ids. Verify exact slugs at https://openrouter.ai/models
+      # (edit to the ground-truth model(s) you want; MiniMax M3 shown as example).
+      models:
+        - "minimax/minimax-m3"
+      max_tokens: 8192
+      temperature: 0.2
+      top_p: 0.95
+      timeout_sec: 240
+      max_retries: 5
+      retry_base_delay_sec: 3.0
+      response_format_json: true      # request a JSON object when supported
+      referer: "https://github.com/VideoWorldModelsOOD"
+      app_title: "VideoWorldOOD-GroundTruth"
+
+    # ── Post-PNR frame sampling ──────────────────────────────────────
+    # The FULL post-PNR window is annotated at `fps`. Because a long window can
+    # be hundreds of frames, the frame pass is chunked into calls of at most
+    # `max_images_per_call` post-PNR frames (+ `context_frames` each), and a
+    # one-off event pass sees `event_frames` frames spanning the whole window.
+    frames:
+      fps: 3.0                 # 1/3 second → 3 fps (interactions + scene graphs)
+      max_edge: 512            # max pixel dimension for frames sent to the API
+      context_frames: 4        # sparse pre-PNR frames per call for grounding (0 disables)
+      event_frames: 12         # frames spanning the whole window for the event pass
+      # Each annotated frame costs ~200-350 OUTPUT tokens (multi-interaction
+      # list + grounded scene graph); keep chunk × ~300 well under
+      # provider.max_tokens or completions truncate (finish_reason=length)
+      # and the chunk is split + retried at extra cost.
+      max_images_per_call: 16  # post-PNR frames per chunked frame-pass call
+      max_post_pnr_frames: null  # cap total post-PNR frames in the no-spec fallback (null = full window)
+      jpeg_quality: 90
+      image_detail: "high"     # OpenRouter image_url detail: low | high | auto
+
+    # ── Post-PNR window extent ───────────────────────────────────────
+    horizon:
+      source: "video_end"      # video_end | annotation_end | fixed
+      fixed_horizon_sec: 3.0   # used when source == fixed
+      default_horizon_sec: 3.0 # fallback when the file duration can't be read
+      # null → NO clamp (full window), matching the anticipation side whose
+      # timestamp spec covers the entire post-PNR window. A GT-only clamp
+      # silently yields fewer GT frames than the predictors' K.
+      max_horizon_sec: null
+
+    # ── Shared timestamp spec ────────────────────────────────────────
+    # Annotate the post-PNR window at the SAME timestamps the predictors target
+    # (built by scripts/build_timestamp_spec.py). Set spec_dir to the same path
+    # the anticipation config writes to; overridden in groundtruth_utd.yaml.
+    timestamps:
+      spec_dir: null   # set to the anticipation timestamp_specs dir (system config)
+      use: true        # when a spec exists, use its timestamps instead of horizon
+
+    # ── Run controls ─────────────────────────────────────────────────
+    skip_existing: true
+    max_segments: null
+    shard: null
+    dry_run: false
+
+    # ── Paths: machine-specific — OVERRIDDEN by groundtruth_utd.yaml ──
+    # PNR annotations are repo-relative (same on every machine).
+    paths:
+      segments_root: null      # set per-dataset in the system config
+      pnr_annotations:
+        oops: "dataloader/annotations/oops_pnr.json"
+        captaincook: "dataloader/annotations/captaincook_pnr.json"
+      output_dir: null         # set in the system config

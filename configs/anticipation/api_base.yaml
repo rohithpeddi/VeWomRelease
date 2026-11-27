@@ -1,0 +1,126 @@
+# =============================================================================
+# API-based Anticipation Pipeline — system-neutral BASE config
+# =============================================================================
+# Inherits everything from anticipation_base.yaml and re-targets the run at
+# cloud-hosted MLLMs behind OpenAI-compatible chat APIs (DashScope, Moonshot,
+# OpenRouter).  Used by scripts/run_api_early_detection.py and
+# scripts/run_api_anticipation.py — the LOCAL entry points ignore api_models
+# and this model list would not resolve there.
+#
+# Do NOT run this file directly. Run a system config that inherits it and
+# supplies machine-specific paths:
+#   * configs/anticipation/config_api_utd.yaml
+#
+# API keys come from the environment — NEVER from this file:
+#   export DASHSCOPE_API_KEY=<your_api_key>      (QwenCloud / DashScope)
+#   export MOONSHOT_API_KEY=<your_api_key>       (Kimi / Moonshot)
+#   export OPENROUTER_API_KEY=<your_openrouter_api_key>  (OpenRouter: MiniMax, StepFun)
+# =============================================================================
+_parent: "anticipation_base.yaml"
+
+scripts:
+  anticipation:
+    # ── Models: keys into the api_models registry below ──────────────
+    # The key is also the output/cache folder name and the vlm_model field
+    # in every GlobalPrediction.
+    vlm_models:
+      - "qwen3_vl_plus"
+      - "qwen37_plus"
+      - "kimi_k26"
+      - "minimax_m3"
+      - "stepfun_step37_flash"
+
+    # vlm_device / vlm_overrides are ignored by the API driver.
+
+    # ── Evidence policy: send EVERYTHING, compressed — no truncation ──
+    # The local configs cap serialized tool evidence (4k/6k/8k chars) to
+    # protect small VLMs' JSON compliance. API models handle long context,
+    # so the caps are effectively removed; size control comes from
+    # COMPRESSION instead (anticipation/api_based/cache_compressor.py).
+    # Build the persistent compressed cache once with
+    # scripts/create_compressed_tool_cache.py and point
+    # paths.compressed_tool_cache_root at it (system config) — the driver
+    # then loads evidence directly, no runtime compression. See
+    # setup/API_CACHE_COMPRESSION.md.
+    detection:
+      tool_data_max_chars: 1000000       # s3 reflection evidence: uncapped
+    forecast:
+      tool_evidence_max_chars: 1000000   # level/rollout overview: uncapped
+      tool_detail_max_chars: 1000000     # drill-down detail: uncapped
+
+    # ── Confidence: no token logprobs over chat APIs ──────────────────
+    # logit MUST stay false (the signal silently cannot be computed);
+    # sampling works but multiplies API cost by k — enable deliberately.
+    confidence:
+      logit: false
+      sampling: false
+
+    # ── Refine loop: the P(True) verify probe needs logprobs ─────────
+    # APIVLMRunner.yes_no() returns None (signal unavailable); disable the
+    # probe explicitly so agent runs don't issue wasted intent.
+    refine:
+      verify: false
+
+    # ── Parallel segment processing over HTTP ─────────────────────────
+    # Segment-level thread workers; each model additionally caps in-flight
+    # requests via api_models.*.max_concurrent_requests (rate-limit guard).
+    # No vLLM gateway involved — batch_window_ms / max_batch are unused.
+    parallel:
+      num_workers: 4
+
+    # ── API model registry ────────────────────────────────────────────
+    # Each entry: base_url (OpenAI-compatible /v1 root), api_key_env,
+    # model (provider slug), plus optional overrides of _defaults.
+    # max_tokens: null → inherit scripts.anticipation.max_new_tokens.
+    api_models:
+      _defaults:
+        max_tokens: null
+        temperature: 0.2
+        top_p: 0.95
+        timeout_sec: 300
+        max_retries: 5
+        retry_base_delay_sec: 3.0
+        max_concurrent_requests: 4
+        image_detail: "high"
+        jpeg_quality: 90
+        # Keep false: reflect/critique + frame-batch-summary calls request
+        # free text; forcing a JSON response_format would break them. JSON
+        # extraction is handled tolerantly on the client side.
+        response_format_json: false
+        # Put image blocks BEFORE the text block in each message. The frames
+        # are identical across a segment's K rollout calls while the text
+        # tail (prev_step, timestamp) changes, so images-first maximizes the
+        # provider prompt-cache prefix (DashScope implicit cache, Moonshot
+        # auto caching, OpenRouter passthrough) → large input-cost savings.
+        images_first: true
+
+      # ── QwenCloud (DashScope international, compatible mode) ────────
+      qwen3_vl_plus:
+        base_url: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+        api_key_env: "DASHSCOPE_API_KEY"
+        model: "qwen3-vl-plus"
+
+      qwen37_plus:
+        base_url: "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
+        api_key_env: "DASHSCOPE_API_KEY"
+        model: "qwen3.7-plus"        # multimodal (image + video input)
+
+      # ── Kimi (Moonshot platform, OpenAI-compatible) ──────────────────
+      kimi_k26:
+        base_url: "https://api.moonshot.ai/v1"
+        api_key_env: "MOONSHOT_API_KEY"
+        model: "kimi-k2.6"           # native multimodal (MoonViT encoder)
+        temperature: 1.0
+
+      # ── OpenRouter ────────────────────────────────────────────────────
+      minimax_m3:
+        base_url: "https://openrouter.ai/api/v1"
+        api_key_env: "OPENROUTER_API_KEY"
+        model: "minimax/minimax-m3"
+
+      stepfun_step37_flash:
+        base_url: "https://openrouter.ai/api/v1"
+        api_key_env: "OPENROUTER_API_KEY"
+        # StepFun's multimodal MoE on OpenRouter. Alternative (larger
+        # vision-reasoning model): "stepfun-ai/step3".
+        model: "stepfun/step-3.7-flash"

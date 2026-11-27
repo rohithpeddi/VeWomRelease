@@ -1,0 +1,35 @@
+# Line-ending policy — the reason the Cluster checkout used to look "modified"
+# straight after a deploy.
+#
+# The index already stores every text file as LF (verified: 0 files stored as
+# CRLF), so this file records that as policy rather than changing anything.
+# Without it, the rules came from each machine's core.autocrlf: true on the
+# Windows dev box, unset on the cluster. A file copied between them by scp
+# therefore arrived with the wrong endings and showed up as a local
+# modification on the cluster forever after, which is what blocks `git pull`.
+* text=auto
+
+# Anything the cluster EXECUTES must be LF regardless of platform: bash and
+# PBS reject a CRLF shebang with "/bin/bash^M: bad interpreter".
+*.sh    text eol=lf
+*.pbs   text eol=lf
+*.bash  text eol=lf
+
+# Never munge these.
+*.mp4   binary
+*.mov   binary
+*.avi   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.pdf   binary
+*.zip   binary
+*.tar   binary
+*.pt    binary
+*.pth   binary
+*.ckpt  binary
+*.safetensors binary
+*.npy   binary
+*.npz   binary
+*.bundle binary

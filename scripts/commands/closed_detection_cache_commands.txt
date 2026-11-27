@@ -1,0 +1,77 @@
+CLOSED-SOURCE TOOLCACHE GENERATION — DETECTION SETTING (UTD)
+
+Layout convention (both partitioned dynamically as {setting}/{model}):
+  inputs : /path/to/VideoWorldOOD/ClosedVideoExtend/{setting}/{model}/{dataset}/
+  cache  : /path/to/VideoWorldOOD/ClosedVideoWorldOODCache/{setting}/{model}/{dataset}/
+
+Defaults in configs/closed/closed_evaluation_utd.yaml: wan2.7 + detection.
+
+Sharding: --shard N/M splits the (deterministically shuffled, pipeline.seed=42)
+video list into M disjoint shards; shard N takes videos N, N+M, N+2M, ...
+Shards are consistent across processes/machines, so one shard per GPU is safe.
+Adjust M (and the GPU indices) to the number of GPUs on the node.
+
+Frame skipping: pipeline.frame_skip defaults to 2 (every 3rd frame) in the
+evaluation configs; override per run with --frame-skip N (0 = every frame).
+EXEMPT: steps 8 (CoTracker), 9 (MEMFOF flow), 13 (scene flow) always run at
+full frame rate. Cache frame keys are NATIVE frame numbers (decimated steps
+only have keys at multiples of N+1); caches record frame_interval in
+metadata. Keep the value consistent across every shard of a run AND across
+original/generated caches that get scored together.
+
+
+# --- 0. Sanity checks before launching ------------------------------------------
+
+ls /path/to/VideoWorldOOD/ClosedVideoExtend/detection/wan2.7/
+
+# Smoke test on ONE video (single GPU) before the full sweep:
+CUDA_VISIBLE_DEVICES=0 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset oops --smoke-test
+
+
+# --- Both datasets at once (4 GPUs each) -----------------------
+
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset oops   --generation-model wan2.7 --generation-setting detection     --shard 0/3
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset oops   --generation-model wan2.7 --generation-setting detection     --shard 1/3
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset oops   --generation-model wan2.7 --generation-setting detection     --shard 2/3
+
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset captaincook --generation-model wan2.7 --generation-setting detection --shard 0/3
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset captaincook --generation-model wan2.7 --generation-setting detection --shard 1/3
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset captaincook --generation-model wan2.7 --generation-setting detection --shard 2/3
+
+
+# --- 3. pixverse / detection (same pattern, CLI override) -----------------------
+# Append to every command above:  --generation-model pixverse --generation-setting detection
+# Example (shard 0 of 8, oops):
+
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset oops   --generation-model pixverse --generation-setting detection     --shard 0/3
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset oops   --generation-model pixverse --generation-setting detection     --shard 1/3
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset oops   --generation-model pixverse --generation-setting detection     --shard 2/3
+
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=0 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset captaincook --generation-model pixverse --generation-setting detection --shard 0/3
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=1 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset captaincook --generation-model pixverse --generation-setting detection --shard 1/3
+CUDA_DEVICE_ORDER=PCI_BUS_ID CUDA_VISIBLE_DEVICES=2 python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset captaincook --generation-model pixverse --generation-setting detection --shard 2/3
+
+
+# --- 4. Progress / coverage checks ----------------------------------------------
+
+python -m evaluation.evaluation_progress --config configs/closed/closed_evaluation_utd.yaml
+python -m evaluation.run_coverage        --config configs/closed/closed_evaluation_utd.yaml
+
+# Clean up empty/corrupt caches so those videos re-run:
+python -m evaluation.evaluation_progress --config configs/closed/closed_evaluation_utd.yaml --cleanup
+
+# pixverse override:
+python -m evaluation.evaluation_progress --config configs/closed/closed_evaluation_utd.yaml --generation-model pixverse --generation-setting detection
+
+
+# --- 5. Sweep pass after all shards finish --------------------------------------
+# Re-running without --shard picks up any videos a shard missed (cached steps skip):
+
+python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset oops
+python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset captaincook
+
+
+# --- 6. Sync detection caches to Box --------------------------------------------
+
+python scripts/sync_eval_cache_to_box.py --config configs/closed/closed_evaluation_utd.yaml --mode upload --zipped --dataset oops
+python scripts/sync_eval_cache_to_box.py --config configs/closed/closed_evaluation_utd.yaml --mode upload --zipped --dataset captaincook

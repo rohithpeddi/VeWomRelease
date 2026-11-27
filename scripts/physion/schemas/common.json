@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physion/common.json",
+  "title": "MLLM_FT_PHYSICS shared definitions (setup/MLLM_FT_PHYSICS.md 1.1)",
+  "description": "The event record every schema builds on. These files are the published contract; the ENFORCING implementation is training/physics/contracts.py, which additionally checks the cross-field rules a JSON Schema cannot state (t inside the clip, s <= t <= e, mechanism belongs to category, clip severity = max event severity, the duplicate rule of 1.4).",
+  "$defs": {
+    "category": {"enum": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"]},
+    "mechanism": {
+      "type": "string",
+      "description": "Closed list per category; free text of at most 12 words is allowed for C8 only.",
+      "examples": ["appear", "vanish", "duplicate", "identity_swap", "merge", "texture_flicker", "detail_morph", "part_drift", "colour_shift", "outline_jitter", "wrong_phase", "implausible_deformation", "spontaneous_state_change", "reversed_state_change", "material_swap", "hover", "no_response", "phantom_grasp", "contact_without_effect", "missing_support", "effect_before_cause", "delayed_response", "effect_without_cause", "inconsistent_response", "antigravity", "sudden_stop", "sudden_start", "speed_inconsistency", "momentum_violation", "trajectory_kink", "interpenetration", "structure_inconsistency", "size_violation", "impossible_pose", "topological_jump", "other"]
+    },
+    "alternative_cause": {
+      "enum": ["occlusion", "edit_or_cut", "camera_motion", "offscreen_interaction", "reflection_or_shadow", "low_visibility", "none"]
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "class": {"type": "string", "description": "the entity class, e.g. cup, person, knife"},
+        "instance": {"type": ["string", "null"], "description": "a description that distinguishes this entity from others of the same class"}
+      },
+      "required": ["class"],
+      "additionalProperties": false
+    },
+    "alternative": {
+      "type": "object",
+      "properties": {
+        "cause": {"$ref": "#/$defs/alternative_cause"},
+        "plausible": {"type": "boolean"},
+        "why": {"type": "string"}
+      },
+      "required": ["cause", "plausible", "why"],
+      "additionalProperties": false
+    },
+    "explanation": {
+      "type": "object",
+      "description": "1.1. observed states only what the frames show; expected, violation and alternatives are never produced by the label normaliser from a partial annotation (2.2).",
+      "properties": {
+        "observed": {"type": "string"},
+        "expected": {"type": "string"},
+        "violation": {"type": "string"},
+        "alternatives": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/alternative"}},
+        "confidence": {"type": "number", "minimum": 0, "maximum": 1}
+      },
+      "required": ["observed", "expected", "violation", "alternatives", "confidence"],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "t": {"type": "number", "minimum": 0, "description": "the witness: the moment the defect is most clearly visible. Window clocks on windowed rows."},
+        "span": {"type": ["array", "null"], "minItems": 2, "maxItems": 2, "items": {"type": "number", "minimum": 0}, "description": "present only when both ends of the interval are visible; s <= t <= e"},
+        "category": {"$ref": "#/$defs/category"},
+        "mechanism": {"$ref": "#/$defs/mechanism"},
+        "entity": {"$ref": "#/$defs/entity"},
+        "explanation": {"$ref": "#/$defs/explanation"},
+        "severity": {"type": "integer", "minimum": 1, "maximum": 5}
+      },
+      "required": ["t", "category", "mechanism", "entity", "severity"],
+      "additionalProperties": false
+    },
+    "event_no_explanation": {
+      "allOf": [{"$ref": "#/$defs/event"}],
+      "not": {"required": ["explanation"]}
+    },
+    "clip_severity": {"type": "integer", "minimum": 0, "maximum": 5, "description": "max event severity; 0 if and only if anomalies is empty"},
+    "dominant_category": {"oneOf": [{"$ref": "#/$defs/category"}, {"type": "null"}]},
+    "provenance": {"enum": ["real", "generated", "mixed"], "description": "E extension only"}
+  }
+}

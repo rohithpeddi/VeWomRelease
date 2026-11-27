@@ -1,0 +1,50 @@
+# =============================================================================
+# Generation Configuration — Wan 2.2 component study (baseline conditioning)
+# =============================================================================
+# Inherits the anticipation-guided setup and corrects the two paths that no
+# longer point at the live data. Nothing else changes, so the arms produced
+# here are directly comparable to the existing
+# baseline/tedio+bachvid+memalign arm.
+#
+# Why a separate file rather than editing the parent: the parent's paths are
+# still correct for the cosmos3 / ltx25 trees, which DO live under the
+# inherited output_dir. Every command sheet in scripts/commands/ passes
+# generation_anticipation_guided.yaml; only this study needs the wan22
+# locations.
+#
+# Usage:
+#   python scripts/run_generation_anticipation_guided.py \
+#       configs/generation/generation_component_study_wan.yaml \
+#       --output-subdir paper_ablation --conditioning baseline \
+#       --variants tedio --segment-ids @dataloader/datasets/\
+# closed_extension_component_study_segments.txt
+#
+#   Full per-node launch sheet:
+#       scripts/commands/wan22_component_study_commands.txt
+# =============================================================================
+_parent: "generation_anticipation_guided.yaml"
+
+# The wan22 paper_ablation tree lives OUTSIDE the inherited output_dir
+# (/home/.../OUTPUTS/VideoGeneration, which holds the cosmos3 and ltx25
+# trees). It is at OUTPUTS/VideoWorldOOD/VideoGeneration/paper_ablation —
+# 12,504 mp4 / 44 GB, including the 1,556-clip baseline combined arm this
+# study is measured against. generation_pragya_wan.yaml already records the
+# same split for its Box sync (sync_to_box.local_dir). Without this
+# override the new arms would land in a second, disconnected tree.
+output_dir: "/path/to/OUTPUTS/VideoWorldOOD/VideoGeneration"
+
+scripts:
+  anticipation_guided:
+    # Same correction for the GlobalPrediction JSONs. The inherited path
+    # omits the VideoWorldOOD level and does not exist; the predictions
+    # (agent/internvl35: 146 captaincook + 1,436 oops) are here.
+    predictions_root: "/path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation"
+
+    # The component study holds the prompt fixed at the neutral baseline
+    # control and varies the components instead. Both are passed explicitly
+    # on every command line; these are defaults, not the source of truth.
+    conditioning:
+      - "baseline"
+    variants:
+      - "tedio"
+      - "memalign"

@@ -1,0 +1,68 @@
+# =============================================================================
+# Evaluation Requirements — vewom_eval Environment
+# =============================================================================
+# Covers the perception pipeline (SAM3, DA3, BoxerNet, VitPose, CoTracker3,
+# MEMFOF, ZeroMSF scene flow, CLIP) and physics skill evaluation framework.
+#
+# Install: pip install -r setup/requirements_eval.txt
+# =============================================================================
+
+# --- PyTorch (CUDA 12.x) ---
+torch>=2.4.0
+torchvision>=0.19.0
+torchaudio>=2.4.0
+
+# --- HuggingFace Core ---
+transformers>=5.0.0
+huggingface_hub[cli]>=0.27.0
+safetensors>=0.4.0
+tokenizers>=0.21.0
+accelerate>=1.2.0
+
+# --- Vision / Image Processing ---
+Pillow>=10.0.0
+opencv-python>=4.8.0
+
+# --- Video Processing ---
+imageio>=2.31.0
+imageio-ffmpeg>=0.4.9
+decord>=0.6.0
+
+# --- Evaluation Framework ---
+openpyxl>=3.1.0
+shapely>=2.0.0
+
+# --- Utilities ---
+numpy>=1.26.0
+scipy>=1.11.0
+tqdm>=4.66.0
+pyyaml>=6.0
+einops>=0.7.0
+
+# --- CoTracker3 & MEMFOF (not on PyPI — install from GitHub) ---
+cotracker @ git+https://github.com/facebookresearch/co-tracker.git
+memfof @ git+https://github.com/msu-video-group/memfof.git
+
+# --- Scene flow (ZeroMSF) ---
+# NVlabs/zero-msf is NOT pip-installable: it is git-cloned under
+# <model_dir>/zero-msf and imported via sys.path. Its Python deps:
+open3d>=0.18.0
+einops>=0.7.0
+numpy-quaternion
+plyfile
+# gdown is used by download_perception_models.sh to fetch the ZeroMSF
+# checkpoint from Google Drive.
+gdown>=5.0.0
+
+# --- CLIP image features uses transformers (already pinned above) — no extra dep. ---
+
+# --- VBench-style metrics (steps 15–19) ---
+# Imaging quality uses MUSIQ via pyiqa (downloads its weights to ~/.cache on
+# first use, then runs offline). DINOv2 (subject consistency) and CLIP ViT-L/14
+# + LAION aesthetic head (aesthetic quality) load through transformers.
+# ViCLIP (alignment, step 17) is REQUIRED with no fallback — vendor InternVideo's
+# `viclip` loader + weights into <model_dir>/viclip; step 17 raises if absent.
+pyiqa>=0.1.10
+# ViCLIP's vendored tokenizer requires ftfy and regex:
+ftfy
+regex

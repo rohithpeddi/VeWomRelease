@@ -1,0 +1,197 @@
+# =============================================================================
+# Generation Configuration — VideoWorldModelsOOD (UTD)
+# =============================================================================
+# Settings for the `vewom_gen` conda environment on the UTD cluster.
+# Used by all model wrappers in models/ and scripts in scripts/.
+#
+# Loaded via configs/__init__.py when VEWOM_ENV=generation (or auto-detected).
+# =============================================================================
+
+# --- Paths ----------------------------------------------------------------
+# Root directory where all downloaded model weights are stored.
+# Each model lives in a subdirectory (e.g., model_dir/CogView4-6B/).
+model_dir: "/path/to/weights"
+
+# Default directory for generated outputs (images, videos, audio).
+output_dir: "/path/to/VideoWorldOODCache"
+
+# --- Device defaults ------------------------------------------------------
+device: "cuda"
+torch_dtype: "bfloat16"
+
+# --- Dataset paths (generation environment) --------------------------------
+# pnr_annotations paths are relative to the dataloader/ directory.
+# pnr_frames_root paths are absolute on the generation server.
+datasets:
+  captaincook:
+    pnr_annotations: "annotations/captaincook_pnr.json"
+    segments_root: "/path/to/VideoWorldOOD/segments/captaincook"
+    pnr_frames_root: "/path/to/VideoWorldOOD/frames/captaincook"
+  holoassist:
+    pnr_annotations: "annotations/holoassist_pnr.json"
+    segments_root: "/path/to/VideoWorldOOD/segments/holoassist"
+    pnr_frames_root: "/path/to/VideoWorldOOD/frames/holoassist"
+  oops:
+    pnr_annotations: "annotations/oops_pnr.json"
+    segments_root: "/path/to/VideoWorldOOD/segments/oops"
+    pnr_frames_root: "/path/to/VideoWorldOOD/frames/oops"
+
+# --- Generation defaults ---------------------------------------------------
+generation:
+  models:
+    - "wan22"
+    - "ltx23"
+  v2v_models:
+    - "ltx23"
+    - "wan22_vace"
+  default_prompt: "Continue the video naturally from this frame."
+  skip_existing: true
+  seed: 42                  # base seed; chunked V2V uses seed + chunk_index
+  resolution:
+    wan22:
+      width: 832
+      height: 480
+    ltx23:
+      width: 768
+      height: 512
+    wan22_vace:
+      width: 832
+      height: 480
+  v2v:
+    # null = use all pre-PNR frames; integer = cap context frames
+    max_context_frames: null
+    # Last N context frames to preserve intact (critical pre-PNR action)
+    preserve_tail: 60
+
+  # --- Anticipation mode ------------------------------------------------
+  anticipation:
+    # State memory backend ("vlm" now; "3d" in future)
+    state_memory: "vlm"
+
+    # VLM configuration (used when state_memory == "vlm")
+    vlm:
+      model: "qwen25_vl_7b"
+      device: "cuda:1"
+      available_models:
+        - "qwen25_vl_7b"
+        - "qwen36"
+        - "keyevl"
+        - "internvl35"
+        - "internvl"
+        - "llava_ov"
+        - "ovis"
+
+    # Rolling generation
+    chunk_duration_seconds: 10
+    visual_prefix_seconds: 3
+    max_analysis_keyframes: 6
+
+    # Caching
+    cache_state_summaries: true
+
+  # vLLM-Omni backend settings (used when --backend vllm-omni)
+  vllm_omni:
+    tensor_parallel_size: 1
+    vae_use_tiling: true
+    vae_use_slicing: true
+    # Cache-DiT acceleration (uncomment to enable)
+    # cache_backend: "cache_dit"
+    # cache_strategy: "dbcache"
+    # cfg_parallel: false
+    # gpu_ids: null
+    model_classes:
+      ltx23: "LTX2ImageToVideoPipeline"
+      wan22: "Wan2.2-I2V-A14B-Diffusers"
+      wan22_vace: "Wan2.2-TI2V-5B-Diffusers"
+
+# --- Script run parameters --------------------------------------------------
+# All parameters previously passed via CLI argparse flags are now here.
+# Each script reads its section from this config file.
+scripts:
+  # Common run controls (shared across pipeline scripts)
+  run:
+    datasets:
+      - "captaincook"
+      - "holoassist"
+      - "oops"
+    dry_run: false
+    skip_existing: true
+    max_segments: null       # null = all segments
+    video_ids: null          # null = all videos, or list of IDs to filter
+    shard: null              # null or "N/M" format, e.g. "0/3"
+    backend: "native"        # "native" or "vllm-omni"
+    tensor_parallel: 1
+
+  # I2V generation (run_generation.py)
+  generation:
+    models:
+      - "wan22"
+      - "ltx23"
+
+  # V2V generation (run_generation_v2v.py)
+  generation_v2v:
+    models:
+      - "ltx23"
+    max_context_frames: null  # null = use all pre-PNR frames
+    # Must be ≡ 1 (mod 4) for latent-frame boundary alignment (see
+    # generation_pragya.yaml). The driver rounds up if misaligned.
+    chunk_context_frames: 41
+    anchor_frames: 1          # leading real frames used as persistent VACE identity anchor (0 disables)
+    generation_fps: "native"  # model-native cadence (Wan: 16, LTX: 24); null = segment fps
+
+  # Context compression (run_context_compression.py)
+  context_compression:
+    vlm_model: null           # null = use anticipation.vlm.model
+    vlm_device: null          # null = use anticipation.vlm.device
+
+  # Box sync (sync_generation_to_box.py)
+  sync_to_box:
+    mode: "upload"            # "upload", "download", or "sync"
+    workers: 4
+    dry_run: false
+    include_ext: null         # null = all, or comma-separated e.g. "mp4,json"
+    exclude_ext: null
+    box_folder_id: null       # null = use box_cache_dir.root
+    box_cred: null            # null = use box_cache_dir.box_cred_path
+
+  # Diffusion models demo (run_diffusion_models.py)
+  diffusion_models:
+    model: "cogview4"         # "cogview4", "flux2", "qwen-image-edit", "all"
+    prompt: "A photorealistic image of a cherry red sports car on a coastal road at golden hour, cinematic lighting"
+    image: null               # required for qwen-image-edit
+    edit_prompt: "Change the background to a sunset beach"
+    seed: 42
+    flux2_4bit: false
+
+  # Qwen 3.6 demo (run_qwen36.py)
+  qwen36:
+    model_id: null
+    enable_thinking: true
+    image: null
+    video: null
+    dtype: "auto"
+
+  # Wan2.2 I2V demo (run_wan22_i2v.py)
+  wan22_i2v:
+    model_id: null
+    image: null               # REQUIRED — must be set before running
+    prompt: "A cinematic video of the subject slowly moving, with subtle lighting changes and atmospheric depth"
+    num_frames: 81
+    height: 480
+    width: 832
+    steps: 30
+    seed: 42
+    cpu_offload: true
+
+  # Test all models (test_all_models.py)
+  test_all_models:
+    models:
+      - "all"                 # or list specific: ["cogview4", "flux2"]
+
+  # Test Wan2.2 I2V (test_wan22_i2v.py)
+  test_wan22_i2v:
+    image: "examples/i2v_input.jpg"
+    prompt: "A white cat wearing sunglasses sits on a surfboard, beach scenery in background, cinematic style."
+    output: "outputs/wan22_output.mp4"
+    method: "diffusers"       # "diffusers" or "native"
+    ckpt_dir: null

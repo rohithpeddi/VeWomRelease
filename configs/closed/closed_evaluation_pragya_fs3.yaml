@@ -1,0 +1,23 @@
+# =============================================================================
+# Closed-Source Evaluation — Cluster, frame_skip 3 REBUILD on CONFORMED videos
+# =============================================================================
+# Same as closed_evaluation_pragya.yaml but:
+#   - cache_dir -> a FRESH root (ClosedVideoWorldOODCache_fs3), so the existing
+#     frame_skip-2 caches stay intact as a fallback.
+#   - pipeline.frame_skip -> 3 (interval 4), to match the ORIGINAL segment
+#     caches and make scoring's frame_interval_match pass.
+#
+# Inputs (segments_root) are inherited: the ClosedVideoExtend videos, which have
+# been CONFORMED in place to each clip's original resolution (conform_closed.py).
+#
+# Run with the existing launcher, overriding CFG + GPU_LIST:
+#   CFG=configs/closed/closed_evaluation_pragya_fs3.yaml GPU_LIST="4 5 6 7" \
+#     bash scripts/run_closed_eval_pragya.sh
+# =============================================================================
+
+_parent: "closed_evaluation_pragya.yaml"
+
+cache_dir: "/path/to/OUTPUTS/ClosedVideoWorldOODCache_fs3"
+
+pipeline:
+  frame_skip: 3

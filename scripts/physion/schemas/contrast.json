@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physion/contrast.json",
+  "title": "contrast — which of two clips is implausible (§1.2)",
+  "description": "Two renderings of the SAME scene, one clean and one glitched. The contrast term and the event terms are scored separately: naming the right clip and misplacing the event is contrast +1 with loc -1.",
+  "x-supervised": [
+    "implausible",
+    "event"
+  ],
+  "x-reward": [
+    "contrast",
+    "loc",
+    "cat",
+    "expl_struct"
+  ],
+  "x-exhaustive": false,
+  "x-n-clips": 2,
+  "type": "object",
+  "properties": {
+    "implausible": {
+      "enum": [
+        "A",
+        "B",
+        "both",
+        "neither"
+      ]
+    },
+    "event": {
+      "$ref": "common.json#/$defs/event"
+    }
+  },
+  "required": [
+    "implausible"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,142 @@
+# =========================================================================
+# Scoring weights v3 — plugin/conditioning ABLATION profile, RELAXED gates.
+#
+# RECONSTRUCTED 2026-09-01. The original relaxed-profile weights file used
+# for the wan22 v3 report was never committed (it lived on the cluster and is
+# lost). This file reconstructs the relaxed profile from the committed
+# STRICT weights (scoring_weights_v3_ablation.yaml) by loosening ONLY the
+# integrity/coverage gates — every scoring weight (metric_params,
+# axis_metric_weights, headline_axis_weights, composite) is byte-identical
+# to strict. Because the gate deltas below are a reconstruction, the
+# weights_sha256 of this file will NOT match the original relaxed report's
+# hash (13657f1…); use it for a self-consistent relaxed profile within a
+# freshly-scored report, not to bit-reproduce the old numbers.
+#
+# Relaxed vs strict — ONLY these two blocks differ (see aggregate.py
+# _gate_reason + the coverage block, lines ~317-392):
+#   strict_pair_checks: require -> true
+#       "require" fails closed (gates axes C/D/J when geometry metadata is
+#       merely UNKNOWN); "true" gates only on a CONFIRMED mismatch. Relaxed
+#       therefore keeps the many pairs whose geometry/interval could not be
+#       ruled out — the difference the report's "strict gates axis C on 744
+#       pairs, relaxed on ~223" describes.
+#   coverage.min_axis:      0.5 -> 0.3   (keep axes built on less evidence)
+#   coverage.min_headline:  0.6 -> 0.4   (keep headlines built on less)
+#   coverage.require_both_headlines: true -> false
+#       (allow a composite from the surviving headline instead of dropping
+#        the pair entirely)
+#
+# NOTE: composites under v1 / v2 / v3 are on DIFFERENT scales, and strict
+# vs relaxed are DIFFERENT coverage populations. Never mix rows scored with
+# different weight files, or different profiles, in one column.
+# =========================================================================
+
+# --- RELAXED integrity gate: gate on a confirmed mismatch only, not on
+#     unknown metadata (strict used "require" = fail closed). ---
+strict_pair_checks:
+  geometry: true
+  frame_interval: true
+# --- RELAXED coverage gates: lower thresholds, composite allowed from a
+#     single surviving headline. ---
+coverage:
+  min_axis: 0.3
+  min_headline: 0.4
+  require_both_headlines: false
+
+metric_params:
+  clip_divergence_tau: 0.80
+  divergence_patience: 3
+  caption_stride: 8
+  # exp(-err/norm) mapping (see axis_c geometric_agreement); 0.25 keeps
+  # exp(-1) at a quarter-diagonal mean center error.
+  center_error_norm: 0.25
+  pose_kp_conf_min: 0.3
+  pose_error_norm: 0.5
+  pose_pck_thresh: 0.1
+  tau_event_s: 1.0
+  instance_iou_floor: 0.1
+  ade_scale: 0.1
+  use_clip_text: false
+  clip_text_sim_range: [0.10, 0.35]
+  max_pairs: 40
+  max_triples: 30
+  max_screens_per_object: 2
+  # Axis L params
+  longrange_lags_s: [1.0, 2.0, 4.0]
+  longrange_drift_scale: 0.10
+  adjacent_jump_scale: 0.05
+
+axis_metric_weights:
+  B:                               # Semantic fidelity (paired)
+    clip_trajectory_similarity: 0.30
+    divergence_horizon: 0.25
+    clip_horizon_auc: 0.0          # duplicate of clip_trajectory_similarity
+    video_caption_agreement: 0.20
+    frame_caption_agreement: 0.10
+    action_keyword_overlap: 0.15   # None-safe after the or->and fix
+  C:                               # Entity fidelity — future-dependent terms up
+    object_presence_f1: 0.15       # set-over-window, inherited from context
+    geometric_agreement: 0.20      # live again after the exp() remap
+    instance_iou: 0.25
+    count_mae: 0.10
+    visibility_agreement: 0.10
+    material_agreement: 0.10
+    size_3d_agreement: 0.10
+  D:                               # Dynamics — trajectory error terms up,
+    track_similarity: 0.10         # ratio_score / cosine_to_unit terms down
+    ade_2d: 0.20
+    fde_2d: 0.12
+    flow_consistency: 0.08
+    flow_angular_error: 0.03
+    flow_magnitude_ratio: 0.02
+    scene_flow_agreement: 0.03
+    scene_flow_epe: 0.08
+    scene_flow_angular: 0.02
+    motion_profile_correlation: 0.10
+    speed_mae: 0.06
+    accel_mae: 0.04
+    jerk_ratio: 0.01
+    path_length_ratio: 0.01
+    global_motion_ratio: 0.02
+    camera_agreement: 0.02
+    camera_rotation_geodesic: 0.01
+    pose_fidelity: 0.02
+    pose_pck: 0.02
+    pose_oks: 0.01
+  E:                               # Relational & event fidelity (paired)
+    scene_graph_triple_f1: 0.18
+    scene_graph_vlm_f1: 0.07
+    rcc8_frame_agreement: 0.15
+    contact_event_score: 0.25
+    contact_f1: 0.15
+    contact_duration_iou: 0.10     # live again after the frame-widening fix
+    event_order_score: 0.10
+    contact_precision: 0.0
+  J:                               # Pixel/perceptual (step-20 cache)
+    lpips_future: 0.45
+    ssim_future: 0.15
+    tlp_ratio: 0.15
+    boundary_lpips: 0.15
+    boundary_change: 0.10
+  K:                               # V-JEPA 2 (step-21 cache) — near-saturated,
+    vjepa2_similarity: 0.4         # keep small; AUC duplicate zeroed
+    vjepa2_global_distance: 0.6
+    vjepa2_horizon_auc: 0.0
+  L:                               # Long-range self-consistency (new)
+    clip_longrange_drift_match: 0.4
+    clip_adjacent_jump_match: 0.3
+    vjepa2_longrange_drift_match: 0.3
+
+# Fidelity: J/K included (v2 convention), L added with real weight; B/C/D
+# trimmed to pay for it. Missing axes renormalise per pair as before.
+headline_axis_weights:
+  fidelity:
+    B: 0.17
+    C: 0.15
+    D: 0.15
+    E: 0.13
+    H_paired: 0.04
+    I: 0.10
+    J: 0.10
+    K: 0.04
+    L: 0.12

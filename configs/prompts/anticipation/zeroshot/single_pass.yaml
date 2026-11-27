@@ -1,0 +1,96 @@
+# =============================================================================
+# Zero-Shot (single-pass) anticipation prompt
+# =============================================================================
+# One prompt asks for the COMPLETE prediction — mishap + event + K-frame
+# interaction and scene-graph rollouts — in a single JSON generation.
+# No detection context, no stage chaining: this is the model's raw ability.
+#
+# Long rollouts are emitted in windows: the first call uses `user` (mishap +
+# event + window 1); each continuation uses `user_continue` with the SAME
+# frames, resuming the same rollout at the next window of timestamps.
+#
+# Placeholders are string.Template style ($name), so the JSON examples below
+# need no escaping.  Loaded via prompts.single_pass_prompts().
+# =============================================================================
+
+system: |
+  You are a careful video analyst. You are shown frames from a video that ends
+  at a critical decision point. Your job is to predict what happens AFTER the
+  last frame. Respond with EXACTLY one JSON object and nothing else — no
+  markdown fences, no commentary.
+
+user: |
+  $frame_descriptions
+
+  The video ends at the decision point (the last frame). Predict what happens
+  next, covering the post-decision window at $fps frames per second
+  ($k_total future timestamps in total; this request covers $window_label).
+
+  Return ONE JSON object with exactly these keys:
+
+  {
+    "mishap": {
+      "will_fail": true,
+      "mishap_type": "short category of what goes wrong (or 'none')",
+      "mishap_description": "rich free-form description of the anticipated mishap",
+      "confidence": 0.0
+    },
+    "event_prediction": {
+      "event": "one natural-language sentence describing the next activity-level event",
+      "confidence": 0.0
+    },
+    "interaction_frames": [
+      {
+        "timestamp_sec": 0.33,
+        "interactions": [
+          {
+            "verb": "action verb",
+            "primary_object": "main object acted on",
+            "tool_object": "tool/instrument used, or empty",
+            "destination": "where the object ends up, or empty",
+            "state_change_type": "type of state change, or empty",
+            "final_state": "resulting state, or empty"
+          }
+        ]
+      }
+    ],
+    "scene_graph_frames": [
+      {
+        "timestamp_sec": 0.33,
+        "nodes": [ {"name": "object or person"} ],
+        "edges": [ {"subject": "node name", "predicate": "relation", "object": "node name"} ]
+      }
+    ]
+  }
+
+  Rules:
+  - "interaction_frames" and "scene_graph_frames" MUST each contain exactly one
+    entry per requested timestamp, in order: $window_timestamps
+  - List ALL concurrent interactions at each timestamp (the primary one first,
+    plus any unintended ones such as spills or falls).
+  - Scene-graph nodes are visible objects/people; edges are spatial or action
+    relations between them. No bounding boxes.
+  - Confidences are your own estimate in [0, 1].
+
+user_continue: |
+  $frame_descriptions
+
+  You are CONTINUING the same post-decision prediction you started for this
+  video ($k_total future timestamps at $fps fps). Do not restate "mishap" or
+  "event_prediction" — you already predicted:
+    event: $event_text
+
+  Your rollout so far ends with:
+  $prev_tail
+
+  Continue the SAME rollout for the next window ($window_label). Return ONE
+  JSON object with exactly these keys, one entry per requested timestamp, in
+  order: $window_timestamps
+
+  {
+    "interaction_frames": [ { "timestamp_sec": 0.0, "interactions": [ { "verb": "...", "primary_object": "...", "tool_object": "", "destination": "", "state_change_type": "", "final_state": "" } ] } ],
+    "scene_graph_frames": [ { "timestamp_sec": 0.0, "nodes": [ {"name": "..."} ], "edges": [ {"subject": "...", "predicate": "...", "object": "..."} ] } ]
+  }
+
+  Stay consistent with the trajectory you already predicted; evolve it
+  naturally over time rather than repeating the same frame.

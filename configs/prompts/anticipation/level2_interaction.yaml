@@ -1,0 +1,193 @@
+# =============================================================================
+# L2 — Interaction anticipation, object-level (Plan → Observe → Reflect).
+# Conditions on the L1 event + object inventory. Placeholders as in level1.
+#
+# Supports both non-temporal (single estimate) and temporal (autoregressive
+# rollout) modes. The rollout prompts predict a full interaction tuple at each
+# future timestamp.
+# =============================================================================
+
+context_header: |
+  You are anticipating the atomic interaction (action + object state change) that
+  happens AFTER the decision point. The frames end just before the
+  decision point. Predict the future interaction trajectory, grounded in the
+  specific objects present.
+
+  $context
+
+# ── PLAN (object-level, temporal trajectory) ─────────────────────────────
+plan: |
+  $context_header
+
+  PLAN (object level): You will predict a SEQUENCE of interactions at
+  $fps fps — $total_frames steps covering about $horizon_sec seconds from the
+  decision point until the event completes. In 1–2 sentences, decide which
+  object is the LOCUS of change and which tool/instrument acts on it,
+  consistent with the predicted event. Describe how the interaction EVOLVES
+  over that window — does the verb, object, or state change shift, and roughly
+  WHEN (early vs late)? Do not output JSON yet.
+
+# ── ROLLOUT (one timestep — autoregressive, temporal OBSERVE) ─────────────
+rollout: |
+  $context_header
+
+  ## TEMPORAL TRAJECTORY PLAN
+  $plan
+
+  ## PREVIOUS INTERACTION (t just before this one)
+  $prev_interaction
+  $prior_block
+  Predict ALL interactions at **t = +$timestamp_sec s after the decision point**
+  (frame $frame_index of $total_frames, at $fps fps). Carry over fields that
+  persist and update any that change from the previous timestep.
+  Respond with ONLY valid JSON — one top-level OBJECT whose "interactions"
+  LIST holds ONE entry per distinct concurrent interaction (never a bare
+  array, never a flat tuple without the "interactions" key), in exactly
+  this schema:
+  {
+    "interactions": [
+      {
+        "verb": "the action verb (e.g. cut, pour, crack, place, spill)",
+        "primary_object": "the object or substance that changes state",
+        "tool_object": "the tool/instrument, or empty string",
+        "destination": "where the object/material ends up, or empty string",
+        "state_change_type": "category such as transfer/pour, transfer/spill, structural/break, deform/separate",
+        "final_state": "the object's resulting state at this moment"
+      }
+    ]
+  }
+
+  The list holds ONE entry per distinct interaction happening at this moment —
+  as many entries as the scene genuinely has (typically 1-4; at most 8, most
+  salient first). The FIRST entry is the primary/most salient interaction. Different
+  objects changing state are DIFFERENT interactions: give each its own entry
+  (several actors/hands, several objects moving, a tool acting while its
+  contents shift) — especially unintended ones (a substance spilling /
+  leaking / overflowing, an object tipping, sliding, falling, breaking),
+  with the changing substance/object as `primary_object` (e.g. verb "spill",
+  primary_object "milk", tool_object "cup", destination "table").
+  Never merge two objects' changes into one entry.
+
+# ── ROLLOUT VERIFY (P(True) probe at a timestep) ─────────────────────────
+rollout_verify: |
+  $context_header
+
+  ## TEMPORAL TRAJECTORY PLAN
+  $plan
+
+  ## PREVIOUS PREDICTED STATE (t just before this one)
+  $prev_step
+
+  At **t = +$timestamp_sec s after the decision point** (frame $frame_index of $total_frames),
+  a model predicted this interaction:
+
+  $estimate_json
+
+  Considering the visual evidence, the objects present, the trajectory plan,
+  and whether this is a plausible change from the previous predicted state at
+  this exact moment, is this interaction prediction correct and well-grounded?
+  Answer with exactly one word: Yes or No.
+
+# ── ROLLOUT CRITIQUE (REFLECT at a timestep) ─────────────────────────────
+rollout_critique: |
+  $context_header
+
+  ## TEMPORAL TRAJECTORY PLAN
+  $plan
+
+  ## PREVIOUS FRAME (the state this prediction must plausibly follow)
+  $prev_step
+
+  ## CONFIDENCE BREAKDOWN (logit = P(True) probe; sampling = self-consistency)
+  $confidence_detail
+
+  At **t = +$timestamp_sec s after the decision point** (frame $frame_index of
+  $total_frames), this interaction prediction has low confidence:
+
+  $estimate_json
+
+  In ONE or TWO sentences, state the most likely problem — a wrong verb, wrong
+  locus object, an implausible change from the previous frame, a deviation from
+  the plan, or bad timing — and what evidence to reconsider. Be concrete; do
+  not restate the prediction.
+
+# ── OBSERVE (estimate — non-temporal fallback) ───────────────────────────
+estimate: |
+  $context_header
+
+  ## PLAN
+  $plan
+  $prior_block
+  Now predict ALL interactions right after the decision point. Prefer the closed
+  vocabularies given above. Respond with ONLY valid JSON — one top-level OBJECT
+  whose "interactions" LIST holds ONE entry per distinct concurrent interaction
+  (never a bare array, never a flat tuple without the "interactions" key), in
+  exactly this schema:
+  {
+    "interactions": [
+      {
+        "verb": "the action verb (e.g. cut, pour, crack, place, spill)",
+        "primary_object": "the object or substance that changes state",
+        "tool_object": "the tool/instrument, or empty string",
+        "destination": "where the object/material ends up, or empty string",
+        "state_change_type": "category such as transfer/pour, transfer/spill, structural/break, deform/separate",
+        "final_state": "the object's resulting state after the event"
+      }
+    ]
+  }
+
+  The list holds ONE entry per distinct interaction (typically 1-4; at most 8,
+  most salient first): the FIRST is the primary/most salient interaction; every other object
+  changing state gets its OWN entry — including concurrent unintended
+  interactions (spill, leak, overflow, tip, fall, break) with the changing
+  substance/object as `primary_object`. Never merge two objects' changes
+  into one entry.
+
+# ── VERIFY (P(True) probe) ───────────────────────────────────────────────
+verify: |
+  $context_header
+
+  A model predicted the following $task_label for the moment right after the decision point:
+
+  $estimate_json
+
+  Considering ONLY the visual evidence and the objects present, is this prediction
+  correct and well-grounded? Answer with exactly one word: Yes or No.
+
+# ── REFLECT (critique) ───────────────────────────────────────────────────
+critique: |
+  $context_header
+
+  A model produced this $task_label prediction, but its confidence is low:
+
+  $estimate_json
+
+  Its plan was: $plan
+
+  In ONE or TWO sentences, state the most likely problem — wrong locus object,
+  verb, or state change — and what object evidence it should reconsider. Be
+  concrete; do not restate the prediction.
+
+# ── REPLAN (revise the plan after a critique) ────────────────────────────
+replan: |
+  $context_header
+
+  ## YOUR CURRENT PLAN
+  $plan
+
+  ## CRITIQUE OF THE PREDICTION THAT PLAN PRODUCED
+  $critique_text
+
+  Revise the plan in 1–2 sentences so it addresses the critique — if the wrong
+  object was chosen as the locus of change, or the interaction evolves
+  differently than planned, change that. Keep what the critique does not
+  dispute. Do not output JSON; output only the revised plan.
+
+# ── Refine wrapper ───────────────────────────────────────────────────────
+prior_block: |
+
+  ## YOUR PREVIOUS ANSWER (low confidence — improve it)
+  $estimate_json
+
+  ## CRITIQUE TO ADDRESS
+  $critique_text

@@ -1,0 +1,28 @@
+diff --git a/evaluation/agentic/parser.py b/evaluation/agentic/parser.py
+index 6df15e7..7205c88 100644
+--- a/evaluation/agentic/parser.py
++++ b/evaluation/agentic/parser.py
+@@ -589,8 +589,13 @@ def parse_observation(raw: Any, check_id: str, shown_blinded: Set[str],
+     role_of = {"A": "gen" if display_order == "gen_left" else "orig"}
+     role_of["B"] = "orig" if role_of["A"] == "gen" else "gen"
+     sides: Dict[str, Dict[str, Any]] = {}
++    raw_sides = data.get("sides")
++    if not isinstance(raw_sides, dict):          # malformed reply: no side was observed
++        raw_sides = {}
+     for letter, role in role_of.items():
+-        entry = (data.get("sides") or {}).get(letter) or {}
++        entry = raw_sides.get(letter)
++        if not isinstance(entry, dict):          # a side given as text or a list is not an observation
++            entry = {}
+         cites = validate_cites(entry.get("cites"), shown_blinded)
+         sides[role] = {"summary": str(entry.get("summary", "")),
+                        "cites": [blind_map.get(c, c) for c in cites]}
+@@ -625,7 +630,7 @@ def parse_feedback_items(items: Any, shown: Set[str], allowed_types: Sequence[st
+         out.append(FeedbackItem(
+             id=str(it.get("id") or f"f{i + 1}"), type=ftype, scope=scope,
+             claim=str(it.get("claim", "")), evidence=cites,
+-            suggest=dict(it.get("suggest") or {}), severity=_num(it.get("severity"), 0.0, 1.0) or 0.0,
++            suggest=dict(it["suggest"]) if isinstance(it.get("suggest"), dict) else {}, severity=_num(it.get("severity"), 0.0, 1.0) or 0.0,
+             check_id=str(it.get("check_id") or check_id or "") or None,
+         ))
+     return out

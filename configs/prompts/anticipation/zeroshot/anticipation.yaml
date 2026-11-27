@@ -1,0 +1,135 @@
+# =============================================================================
+# Zero-Shot ANTICIPATION prompts — three-phase temporal rollout
+# =============================================================================
+# Phase 1: Event prediction (single call)
+# Phase 2: Interaction rollout (K autoregressive calls)
+# Phase 3: Scene graph rollout (K autoregressive calls)
+#
+# Requires detection to have run first (mishap must be in the
+# ThinkingCache). The $detection_context placeholder is filled with the
+# detection essence (mishap type, description, consequence).
+# =============================================================================
+
+system: |
+  You are analyzing keyframes from a video up to the decision point —
+  the last moment of observed evidence. No future frames are shown. Based on the
+  observed visual evidence AND the detection context below, predict
+  what will happen next in detail.
+
+# ═════════════════════════════════════════════════════════════════════════
+#  Phase 1: Event prediction (single call)
+# ═════════════════════════════════════════════════════════════════════════
+
+user_event: |
+  Given these sequential keyframes from a video:
+
+  $frame_descriptions
+
+  Detection results from a prior analysis:
+  $detection_context
+
+  The last frame is the decision point. Given the detection context above,
+  predict the single most likely activity-level event that happens immediately
+  after the decision point. Respond with ONLY valid JSON in exactly this
+  schema (fill every field; use null/empty when not applicable):
+  {
+    "event_prediction": {
+      "event": "activity-level natural-language description of what happens next",
+      "time_horizon": "after decision point",
+      "confidence": 0.0
+    }
+  }
+
+  Be specific and grounded in the visual evidence. Predict only what the
+  frames and the detection context suggest will happen.
+
+# ═════════════════════════════════════════════════════════════════════════
+#  Phase 2: Interaction rollout (per-timestamp, autoregressive)
+# ═════════════════════════════════════════════════════════════════════════
+
+user_interaction_rollout: |
+  Given these sequential keyframes from a video:
+
+  $frame_descriptions
+
+  Detection results from a prior analysis:
+  $detection_context
+
+  Predicted event (from a prior analysis):
+  $event_context
+
+  ## PREVIOUS INTERACTION (t just before this one)
+  $prev_interaction
+
+  The last frame is the decision point. Predict ALL interactions
+  (action + object state change) at **t = +$timestamp_sec s after the
+  decision point** (frame $frame_index of $total_frames, at $fps fps).
+  Carry over fields that persist and update any that change from the
+  previous timestep. Respond with ONLY valid JSON in exactly this schema:
+  {
+    "interactions": [
+      {
+        "verb": "the action verb (e.g. cut, pour, crack, place, spill)",
+        "primary_object": "the object or substance that changes state",
+        "tool_object": "the tool/instrument, or empty string",
+        "destination": "where the object/material ends up, or empty string",
+        "state_change_type": "category such as transfer/pour, transfer/spill, structural/break, deform/separate",
+        "final_state": "the object's resulting state at this moment"
+      }
+    ]
+  }
+
+  The list holds ONE entry per distinct interaction at this moment — as many
+  entries as the scene genuinely has (typically 1-4; no fixed cap). The FIRST
+  is the primary/most salient interaction. Different objects changing state
+  are DIFFERENT interactions: give each its own entry — especially unintended
+  ones (a substance spilling / leaking / overflowing, an object tipping,
+  sliding, falling, breaking), with the changing substance/object as
+  `primary_object` (e.g. verb "spill", primary_object "milk",
+  tool_object "cup", destination "table"). Never merge two objects' changes
+  into one entry.
+
+  Be specific and grounded in the visual evidence and the predicted event.
+
+# ═════════════════════════════════════════════════════════════════════════
+#  Phase 3: Scene graph rollout (per-timestamp, autoregressive)
+# ═════════════════════════════════════════════════════════════════════════
+
+user_scene_graph_rollout: |
+  Given these sequential keyframes from a video:
+
+  $frame_descriptions
+
+  Detection results from a prior analysis:
+  $detection_context
+
+  Predicted event (from a prior analysis):
+  $event_context
+
+  Predicted interaction trajectory:
+  $interaction_context
+
+  ## PREVIOUS SCENE GRAPH (t just before this one)
+  $prev_graph
+
+  The last frame is the decision point. Predict the grounded scene graph
+  at **t = +$timestamp_sec s after the decision point** (frame $frame_index
+  of $total_frames, at $fps fps). Carry over objects that persist, and
+  set `edge_deltas` to the relations that CHANGE versus the previous frame.
+  Predict ONLY objects and relations — do NOT output bounding boxes or any
+  pixel coordinates (future positions cannot be localized).
+  Respond with ONLY valid JSON in exactly this schema:
+  {
+    "nodes": [
+      {"id": "o1", "label": "object name"}
+    ],
+    "edges": [
+      {"subject": "o1", "predicate": "relation", "object": "o2"}
+    ],
+    "edge_deltas": [
+      {"change": "added|removed|changed", "subject": "o1", "predicate": "relation", "object": "o2"}
+    ]
+  }
+
+  Be specific and grounded in the visual evidence, the predicted event,
+  and the interaction trajectory.

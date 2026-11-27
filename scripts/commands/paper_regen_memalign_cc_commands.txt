@@ -1,0 +1,82 @@
+# =============================================================================
+# STATUS 2026-07-23 (FINAL): CLOSED — DO NOT LAUNCH. Flash-attn was tested
+# (env vewom_wan_flash: torch 2.10+cu130 + official FA 2.8.3 wheel, verified
+# working end-to-end) and does NOT free enough VRAM: every guided chunk still
+# OOMs on captaincook (4/4 in the 1-segment test, expandable_segments on).
+# MemAlign guide mode fundamentally does not fit cc 832x480 on 80 GB GPUs.
+# Paper documents: memalign self-disables on captaincook (cc FULL ~=
+# tedio+bachvid); memalign effect shown on oops multi-chunk. This file is
+# kept only for a future >80GB-GPU or lower-resolution attempt.
+# (original blocked-banner below)
+# Validation (gen_val_memfix.log rounds 2-3 on gpu-node) proved the guided
+# probe CANNOT fit captaincook chunks on 80 GB: cc denoise leaves ~3 GB
+# headroom (78.8/81.9 GB single-process) and even a minimal 1-block probe
+# ([0], heads 4, pool 8) OOMed at the first guided chunk. Config shrink was
+# REVERTED to shipped [2,4]/8/4 so the (working) oops memalign stays
+# consistent across relaunches.
+# PREREQUISITE to unblock: rebuild flash-attn in vewom_wan (frees base VRAM),
+# re-validate 1 segment, then launch this file unchanged.
+# Until then the paper documents: memalign self-disables on captaincook
+# (cc FULL ~= tedio+bachvid); memalign's effect is shown on oops multi-chunk.
+# =============================================================================
+# =============================================================================
+# REGENERATE captaincook anticipation_text x FULL with FIXED MemAlign
+# (option (c): Table-2 anchor cell only — extend per note below for all six)
+# =============================================================================
+# WHY: through 2026-07-23 the captaincook FULL/memalign cells ran at ~98% VRAM
+# and MemAlign's guided update OOMed on ~every eligible chunk (~2.1k times),
+# silently disabling itself — so iteration-1 cc "FULL" videos are effectively
+# tedio+bachvid. Fixes now in place (config + env):
+#   * memalign.probe_blocks [2,4] -> [2], probe_heads 8 -> 4  (already sed-ed
+#     into configs/generation/generation_pragya.yaml ON CLUSTER, 2026-07-23)
+#   * PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True  (in every line below)
+# VALIDATE FIRST: gen_val_memfix.log must show zero "MemAlign: OOM" for the
+# 1-segment iteration-2 test before launching this file.
+#
+# DESIGN: writes to --iteration 2 (…/anticipation_text/tedio+bachvid+memalign/2/)
+# so iteration-1 data is untouched; evaluate this cell from iteration 2.
+# 8 shards x 146 segments ~= 18-19 cc videos/shard ~= ~25 h/shard.
+#
+# GPU AVAILABILITY: the spare nodes are SHARED with other users. Before
+# launching, run nvidia-smi and give each line a FREE GPU index (0 MiB used).
+# As of 2026-07-23 13:00: gpu-node free = 3,4,7 ; gpu-node free = 0,3,4,7.
+# Adjust CUDA_VISIBLE_DEVICES below to the free indices you actually have;
+# any split across nodes works (shards are disjoint by segment index).
+#
+# Per node first: conda activate vewom_wan
+#
+# EXTENSION to option (b) — all six cc memalign cells: duplicate these 8 lines
+# per conditioning (baseline, detection_text, event_text, interaction_chunked,
+# sg_chunked) with the same --iteration 2; needs ~48 h on ~30 free GPUs.
+# =============================================================================
+
+# shard 0/8  (e.g. gpu-node GPU 3)
+CUDA_VISIBLE_DEVICES=3 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 2 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 0/8 --conditioning anticipation_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_regen_anti_full_cc_s0_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# shard 1/8  (e.g. gpu-node GPU 4)
+CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 2 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 1/8 --conditioning anticipation_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_regen_anti_full_cc_s1_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# shard 2/8  (e.g. gpu-node GPU 7)
+CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 2 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 2/8 --conditioning anticipation_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_regen_anti_full_cc_s2_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# shard 3/8  (e.g. gpu-node GPU 0)
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 2 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 3/8 --conditioning anticipation_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_regen_anti_full_cc_s3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# shard 4/8  (e.g. gpu-node GPU 3)
+CUDA_VISIBLE_DEVICES=3 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 2 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 4/8 --conditioning anticipation_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_regen_anti_full_cc_s4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# shard 5/8  (e.g. gpu-node GPU 4)
+CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 2 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 5/8 --conditioning anticipation_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_regen_anti_full_cc_s5_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# shard 6/8  (e.g. gpu-node GPU 7)
+CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 2 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 6/8 --conditioning anticipation_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_regen_anti_full_cc_s6_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# shard 7/8  (any remaining free GPU)
+CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 2 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --shard 7/8 --conditioning anticipation_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_regen_anti_full_cc_s7_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# =============================================================================
+# Monitor:
+#   grep -c "MemAlign: OOM" gen_regen_*.log        # MUST stay 0
+#   find <output_dir>/paper_ablation/anticipation_text/tedio+bachvid+memalign/2 \
+#        -name '*.mp4' -not -path '*/.chunks_*' | wc -l    # /146
+# =============================================================================

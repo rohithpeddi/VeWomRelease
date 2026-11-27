@@ -1,0 +1,168 @@
+# =============================================================================
+# L3 — Scene-graph anticipation, relational-level (Plan → Observe → Reflect).
+# Conditions on L1 event + L2 interaction + candidate nodes. Predicts the future
+# graph AND the relation deltas the event implies. Placeholders as in level1.
+# =============================================================================
+
+context_header: |
+  You are anticipating the future SCENE GRAPH trajectory after the decision
+  point — the objects and the relations between them, and how those relations
+  CHANGE over time because of the event. The frames end just before the
+  decision point.
+
+  $context
+
+# ── PLAN (relational-level, temporal trajectory) ─────────────────────────
+plan: |
+  $context_header
+
+  PLAN (relational trajectory): You will predict a SEQUENCE of scene graphs at
+  $fps fps — $total_frames steps covering about $horizon_sec seconds from the
+  decision point until the event completes. In 2–3 sentences, describe how the
+  relations between the objects EVOLVE over that window — which relations appear,
+  disappear, or change type, and roughly WHEN (early vs late in the sequence).
+  Do not output JSON yet.
+
+# ── ROLLOUT (one timestep — autoregressive, temporal OBSERVE) ─────────────
+rollout: |
+  $context_header
+
+  ## TEMPORAL TRAJECTORY PLAN
+  $plan
+
+  ## PREVIOUS FRAME GRAPH (t just before this one)
+  $prev_graph
+  $prior_block
+  Predict the scene graph at **t = +$timestamp_sec s after the decision point**
+  (frame $frame_index of $total_frames, at $fps fps). Carry over objects that
+  persist, and set `edge_deltas` to the relations that CHANGE versus the previous
+  frame. Predict ONLY objects and relations — do NOT output bounding boxes or
+  any pixel coordinates (future positions cannot be localized).
+  Respond with ONLY valid JSON in exactly this schema:
+  {
+    "nodes": [
+      {"id": "o1", "label": "object name"}
+    ],
+    "edges": [
+      {"subject": "o1", "predicate": "relation", "object": "o2"}
+    ],
+    "edge_deltas": [
+      {"change": "added|removed|changed", "subject": "o1", "predicate": "relation", "object": "o2"}
+    ]
+  }
+
+# ── ROLLOUT VERIFY (P(True) probe at a timestep) ─────────────────────────
+rollout_verify: |
+  $context_header
+
+  ## TEMPORAL TRAJECTORY PLAN
+  $plan
+
+  ## PREVIOUS FRAME GRAPH (t just before this one)
+  $prev_step
+
+  At **t = +$timestamp_sec s after the decision point** (frame $frame_index of $total_frames),
+  a model predicted this grounded scene graph:
+
+  $estimate_json
+
+  Considering the visual evidence, the objects present, the trajectory plan,
+  and whether the graph and its edge_deltas are a plausible change from the
+  previous frame graph at this exact moment, is this graph correct and
+  well-grounded? Answer with exactly one word: Yes or No.
+
+# ── ROLLOUT CRITIQUE (REFLECT at a timestep) ─────────────────────────────
+rollout_critique: |
+  $context_header
+
+  ## TEMPORAL TRAJECTORY PLAN
+  $plan
+
+  ## PREVIOUS FRAME GRAPH (the state this prediction must plausibly follow)
+  $prev_step
+
+  ## CONFIDENCE BREAKDOWN (logit = P(True) probe; sampling = self-consistency)
+  $confidence_detail
+
+  At **t = +$timestamp_sec s after the decision point** (frame $frame_index of
+  $total_frames), this scene-graph prediction has low confidence:
+
+  $estimate_json
+
+  In ONE or TWO sentences, state the most likely problem — a missing/extra object,
+  a wrong relation, an implausible change from the previous frame graph, a
+  deviation from the plan, or bad timing — and what evidence to reconsider.
+  Be concrete; do not restate the prediction.
+
+# ── OBSERVE (estimate) ───────────────────────────────────────────────────
+estimate: |
+  $context_header
+
+  ## PLAN
+  $plan
+  $prior_block
+  Now predict the future scene graph. Include `edge_deltas` capturing relations
+  that change due to the event ("added" / "removed" / "changed").
+  Predict ONLY objects and relations — do NOT output bounding boxes or any
+  pixel coordinates. Respond with ONLY valid JSON in exactly this schema:
+  {
+    "nodes": [
+      {"id": "o1", "label": "object name"}
+    ],
+    "edges": [
+      {"subject": "o1", "predicate": "relation", "object": "o2"}
+    ],
+    "edge_deltas": [
+      {"change": "added|removed|changed", "subject": "o1", "predicate": "relation", "object": "o2"}
+    ]
+  }
+
+# ── VERIFY (P(True) probe) ───────────────────────────────────────────────
+verify: |
+  $context_header
+
+  A model predicted the following $task_label for the moment right after the decision point:
+
+  $estimate_json
+
+  Considering ONLY the visual evidence and the objects present, are these future
+  relations and relation changes correct and well-grounded? Answer with exactly
+  one word: Yes or No.
+
+# ── REFLECT (critique) ───────────────────────────────────────────────────
+critique: |
+  $context_header
+
+  A model produced this $task_label prediction, but its confidence is low:
+
+  $estimate_json
+
+  Its plan was: $plan
+
+  In ONE or TWO sentences, state the most likely problem — a missing object, a
+  wrong relation, or a missed relation change — and what evidence it should
+  reconsider. Be concrete; do not restate the prediction.
+
+# ── REPLAN (revise the plan after a critique) ────────────────────────────
+replan: |
+  $context_header
+
+  ## YOUR CURRENT PLAN
+  $plan
+
+  ## CRITIQUE OF THE PREDICTION THAT PLAN PRODUCED
+  $critique_text
+
+  Revise the plan in 2–3 sentences so it addresses the critique — if relations
+  evolve differently than planned (wrong objects involved, wrong ordering of
+  changes, wrong timing), change that. Keep what the critique does not dispute.
+  Do not output JSON; output only the revised plan.
+
+# ── Refine wrapper ───────────────────────────────────────────────────────
+prior_block: |
+
+  ## YOUR PREVIOUS ANSWER (low confidence — improve it)
+  $estimate_json
+
+  ## CRITIQUE TO ADDRESS
+  $critique_text

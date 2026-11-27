@@ -1,0 +1,33 @@
+# =============================================================================
+# Tool drill-down request — the agentic step between the distilled evidence
+# overview and the anticipation levels.
+# =============================================================================
+# The model sees the distilled tool evidence and may request the COMPLETE
+# summaries for the tools whose full data would materially improve the
+# forecast. Placeholders use string.Template ($name).
+# =============================================================================
+
+request: |
+  You are about to forecast what happens after the decision point of this video
+  (the final context frame). Early Detection anticipates this failure:
+  $essence
+
+  $tool_guide
+
+  ## DISTILLED TOOL EVIDENCE (overview)
+  $evidence
+
+  The overview above keeps only headline facts (decision-point state + window
+  changes). If the COMPLETE per-frame data of specific tools would materially
+  improve your forecast of the failure above — exact contact frames, full
+  velocity series, all spatial relations — you may request up to $max_tools
+  tools from: $available.
+
+  Request only what you truly need: full data is verbose and dilutes the rest
+  of your context. If the overview already suffices, request none.
+
+  Output ONLY valid JSON:
+  {
+    "reason": "what you need to verify and why the overview is insufficient",
+    "detail_tools": ["motion_estimator"]
+  }

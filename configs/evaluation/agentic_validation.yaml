@@ -1,0 +1,28 @@
+# =============================================================================
+# Agentic evaluation — held-out validation corruptions (§6.5)
+# =============================================================================
+# Used ONLY to test whether the evaluator detects failures it was not
+# calibrated on. Must be disjoint from agentic_calibration.yaml `corruptions`
+# (asserted by evaluation/tests/test_agentic_contracts.py).
+# =============================================================================
+version: 1
+
+corruptions:
+  - temporal_reversal
+  - speed_change              # §5.6.6: same_event, tempo recovered, warped scores stable, strict scores degrade
+  - event_reordering          # §5.6.6: event_order_score fails while event_set_recall passes
+  - outcome_swap              # §5.6.6: the future of another segment of the same activity -> different_outcome
+  - object_swap_between_segments
+  - chunk_boundary_cut
+  - identity_swap
+  - frozen_mid_clip
+  - added_blur
+  - added_noise
+  - second_instance_inserted
+
+# Calibration / weight-fit splits (§6.5): both are required.
+splits:
+  by_source_video: true
+  by_held_out_generator: true
+bootstrap_unit: source_video
+min_compare_coverage: 0.8

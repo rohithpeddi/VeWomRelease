@@ -1,0 +1,55 @@
+# =============================================================================
+# V2V Baseline Prompt — 6-Layer Golden Stack
+# =============================================================================
+# Used by: V2VPromptBuilder (models/prompt_builder.py)
+#
+# Layers:
+#   1. Subject & action  — extracted from sample metadata (code, not config)
+#   2. Environment       — dataset_environments
+#   3. Motion & physics  — motion_template + dataset_physics
+#   4. Camera            — camera_anticipation
+#   5. Consistency       — consistency_constraints
+#   6. Style             — rendering_style
+# =============================================================================
+
+# Layer 2: Dataset-specific environment descriptions
+dataset_environments:
+  captaincook: >-
+    indoor kitchen workspace with countertops, cooking utensils,
+    and food preparation area
+  holoassist: >-
+    indoor workspace with tools and equipment for hands-on
+    assembly tasks
+  oops: "everyday environment"
+
+# Layer 3: Dataset-specific physics descriptors
+dataset_physics:
+  captaincook: >-
+    realistic food and cooking material physics, liquid and steam behavior
+  holoassist: "realistic tool manipulation and assembly physics"
+  oops: "realistic everyday physics and natural object interactions"
+
+# Layer 3: Motion template — {physics} is interpolated at runtime
+motion_template: >-
+  Smooth, natural object manipulation with realistic
+  physical interactions, {physics}.
+
+# Layer 4: Camera anticipation
+camera_anticipation: >-
+  Follow the established camera movement and anticipate where the
+  camera would naturally move next based on the ongoing action.
+  If the camera has been tracking the subject's activity, continue
+  following the primary interaction point. Maintain the same
+  focal distance and perspective.
+
+# Layer 5: Consistency constraints (joined with ". " at runtime)
+consistency_constraints:
+  - "preserve temporal consistency with stable frame-to-frame geometry"
+  - "maintain character identity, body proportions, and clothing"
+  - "coherent lighting and shadows across all frames"
+  - "anatomically consistent body proportions throughout"
+
+# Layer 6: Rendering style
+rendering_style: >-
+  Documentary realism, natural lighting, practical textures,
+  consistent color grading across frames.

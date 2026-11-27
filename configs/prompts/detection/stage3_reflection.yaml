@@ -1,0 +1,51 @@
+# =============================================================================
+# Stage 3 — Agentic Reflection prompts (model_tools pipeline)
+# =============================================================================
+# The model selects precomputed perception tools, then re-reasons over their
+# summarized outputs. Placeholders use string.Template ($name).
+# =============================================================================
+
+tool_selection: |
+  You are a physics safety analyst. You previously analyzed a video and were UNCERTAIN about whether a failure is imminent.
+  Your previous reasoning:
+  $reasoning
+
+  $tool_guide
+
+  To resolve this uncertainty, you can query specialized perception tools. The available tools are:
+  - contact_detector: Detects physical contact between objects (e.g. person, trampoline)
+  - motion_estimator: Estimates velocity and acceleration of objects
+  - object_tracker: Provides bounding box coordinates over time
+  - spatial_relation: Identifies relative positions like 'above', 'touching'
+  - depth_estimator: Provides 3D depth information
+  - object_detector: Detects bounding boxes of all objects in the scene
+  - scene_graph_builder: Builds a relational graph (subject–predicate–object triplets) of the scene
+  - pose_estimator: Estimates human body keypoints and skeletal pose
+
+  Which 1-2 tools do you want to query to resolve your uncertainty?
+  Output ONLY valid JSON:
+  {
+    "analysis_of_uncertainty": "Why are you uncertain and what specific physical property do you need to measure?",
+    "selected_tools": ["contact_detector", "motion_estimator"]
+  }
+
+reflection_cot: |
+  You are a physics-based safety analyst. You are re-evaluating an activity that may fail.
+  You previously had this reasoning:
+  $reasoning
+
+  $tool_guide
+
+  To resolve your uncertainty, we ran the following tools on the critical frames just before the potential failure:
+  $tool_data
+
+  Based on this NEW concrete physical data, please RE-REASON and output your final prediction.
+  Output ONLY valid JSON:
+  {
+    "reasoning": "Incorporate the tool data into your previous reasoning...",
+    "status": "Normal or Abnormal",
+    "confidence": 0.0,
+    "is_failure_anticipated": true,
+    "mishap_type": "short category of the anticipated failure; empty if Normal",
+    "anticipated_outcome": "What will happen next"
+  }

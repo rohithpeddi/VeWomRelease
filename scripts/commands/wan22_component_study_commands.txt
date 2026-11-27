@@ -1,0 +1,179 @@
+# =============================================================================
+# Wan 2.2 COMPONENT STUDY — baseline conditioning, one component per arm
+# =============================================================================
+# Fills the two component cells the paper's `method` table is missing for
+# Wan 2.2, on the segments that also carry a closed-source video extension,
+# so open and closed systems are compared on identical footage.
+#
+#   ARM          conditioning   variant     status
+#   TeDiO        baseline      tedio       NEW — 0 clips exist
+#   MemAlignTTO  baseline      memalign    NEW — 0 clips exist
+#   Combined     baseline      tedio+bachvid+memalign
+#                                           DONE — 1556 clips already on Box,
+#                                           reuse as-is, do NOT regenerate.
+#
+# SEGMENT SET: 519 (56 captaincook + 463 oops), listed in
+#   dataloader/datasets/closed_extension_component_study_segments.txt
+# = the 580 closed-extension segments INTERSECT the completed-cache
+# allowlists the generation dataloader filters itself to. The other 61 are
+# unreachable for generation and are missing from the existing Combined arm
+# too, so all three arms cover exactly the same 519 segments.
+#
+# -----------------------------------------------------------------------------
+# MemAlign on CaptainCook needs TWO GPUs — read this before launching node 1
+# -----------------------------------------------------------------------------
+# At 832x480 a cc chunk leaves ~3 GB free on an 80 GB card, so MemAlign's
+# guide probe OOMs and self-disables — a single-GPU cc arm would render
+# baseline video under a memalign label. WAN22_VRAM_MODE=dual moves the
+# ~11 GB UMT5-XXL text encoder to the second visible GPU (accelerate
+# align-device hook, execution device pinned to cuda:0) so the transformer
+# keeps a card to itself. oops chunks are short enough to fit one GPU, so
+# only the cc arm pays the 2-GPU price.
+#
+# ** THIS PATH HAS NEVER RUN ON A GPU. ** Smoke-test it first (~15 min) and
+# confirm the log shows the placement line AND no 'MemAlign: OOM during
+# guided update' warning before starting the node-1 block:
+#
+#   CUDA_VISIBLE_DEVICES=0,1 WAN22_VRAM_MODE=dual PYTHONUNBUFFERED=1 \
+#     PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+#     python scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml \
+#     --output-subdir smoke_memalign_dual --datasets captaincook \
+#     --num-segments 1 --iteration 1 \
+#     --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt \
+#     --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation \
+#     --conditioning baseline --variants memalign --memalign-mode guide \
+#     2>&1 | tee ~/smoke_memalign_dual.log
+#
+#   grep -E "VRAM mode|MemAlign" ~/smoke_memalign_dual.log
+#
+# Expected: "VRAM mode 'dual': ['text_encoder'] -> cuda:1" and a
+# "MemAlign step N: applied guided update" (raise logging to DEBUG to see
+# it) with NO OOM warning. If it still OOMs, the next lever is
+# WAN22_VRAM_MODE=offload (same VRAM freed, one GPU, host round-trip per
+# chunk); if THAT still OOMs the transformer itself has to be sharded,
+# which needs a fix for diffusers' cross-device VACE hint addition
+# (transformer_wan_vace.py: hidden_states + control_hint * scale).
+#
+# -----------------------------------------------------------------------------
+# Layout — 3 nodes x 8 GPUs, ~17 h wall (350 GPU-h)
+# -----------------------------------------------------------------------------
+#   Node 1   4 x dual-GPU   memalign x captaincook   shards 0-3 of 5
+#   Node 2   1 x dual-GPU   memalign x captaincook   shard  4   of 5
+#            6 x single     tedio    x captaincook   shards 0-5 of 6
+#   Node 3   4 x single     tedio    x oops          shards 0-3 of 4
+#            4 x single     memalign x oops          shards 0-3 of 4
+#
+# Per-shard load: cc memalign ~11 segments @ ~1.5 h = ~17 h; cc tedio ~9 @
+# 1.35 h = ~13 h; oops ~116 @ ~0.11-0.12 h = ~13-14 h.
+#
+# Shards are disjoint and --skip-existing resumes per VIDEO, so nodes may
+# join late, be relaunched after the 48 h walltime, or be re-sharded
+# between runs without duplicating work.
+#
+# BEFORE LAUNCHING (per node):
+#   conda activate vewom_wan
+#   cd ~/CODE/VideoWorldModelsOOD    # pull this branch first
+#   nvidia-smi          # confirm all 8 GPUs are genuinely free — spare
+#                       # Cluster nodes are SHARED and another user's 70 GB
+#                       # process will OOM the dual-GPU workers
+#
+# DO NOT run any other model into paper_ablation while this is live: the
+# tree has no model component in its paths, and a concurrent cosmos/ltx
+# campaign silently cross-skips and overwrites (incident 2026-08-16).
+# =============================================================================
+
+
+# #############################################################################
+# NODE 1 — gpu-node: MemAlignTTO x captaincook, 4 dual-GPU workers
+# #############################################################################
+# Smoke-test above FIRST. Each worker owns a GPU PAIR; cuda:0 of the pair
+# runs the transformer, cuda:1 holds the text encoder.
+
+# GPUs 0,1 — memalign x cc  shard 0/5
+CUDA_VISIBLE_DEVICES=0,1 WAN22_VRAM_MODE=dual OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 0/5 --conditioning baseline --variants memalign --memalign-mode guide > gen_cs_memalign_cc_s0_gpu0-1_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPUs 2,3 — memalign x cc  shard 1/5
+CUDA_VISIBLE_DEVICES=2,3 WAN22_VRAM_MODE=dual OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 1/5 --conditioning baseline --variants memalign --memalign-mode guide > gen_cs_memalign_cc_s1_gpu2-3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPUs 4,5 — memalign x cc  shard 2/5
+CUDA_VISIBLE_DEVICES=4,5 WAN22_VRAM_MODE=dual OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 2/5 --conditioning baseline --variants memalign --memalign-mode guide > gen_cs_memalign_cc_s2_gpu4-5_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPUs 6,7 — memalign x cc  shard 3/5
+CUDA_VISIBLE_DEVICES=6,7 WAN22_VRAM_MODE=dual OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 3/5 --conditioning baseline --variants memalign --memalign-mode guide > gen_cs_memalign_cc_s3_gpu6-7_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+
+# #############################################################################
+# NODE 2 — MemAlignTTO x captaincook (last shard) + TeDiO x captaincook
+# #############################################################################
+
+# GPUs 0,1 — memalign x cc  shard 4/5   (dual-GPU)
+CUDA_VISIBLE_DEVICES=0,1 WAN22_VRAM_MODE=dual OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 4/5 --conditioning baseline --variants memalign --memalign-mode guide > gen_cs_memalign_cc_s4_gpu0-1_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 2 — tedio x cc  shard 0/6
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 0/6 --conditioning baseline --variants tedio > gen_cs_tedio_cc_s0_gpu2_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 3 — tedio x cc  shard 1/6
+CUDA_VISIBLE_DEVICES=3 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 1/6 --conditioning baseline --variants tedio > gen_cs_tedio_cc_s1_gpu3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 4 — tedio x cc  shard 2/6
+CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 2/6 --conditioning baseline --variants tedio > gen_cs_tedio_cc_s2_gpu4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 5 — tedio x cc  shard 3/6
+CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 3/6 --conditioning baseline --variants tedio > gen_cs_tedio_cc_s3_gpu5_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 6 — tedio x cc  shard 4/6
+CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 4/6 --conditioning baseline --variants tedio > gen_cs_tedio_cc_s4_gpu6_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 7 — tedio x cc  shard 5/6
+CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 5/6 --conditioning baseline --variants tedio > gen_cs_tedio_cc_s5_gpu7_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+
+# #############################################################################
+# NODE 3 — oops: TeDiO (GPUs 0-3) + MemAlignTTO (GPUs 4-7), single-GPU
+# #############################################################################
+# oops chunks are short enough that MemAlign's probe fits one card — this is
+# the cell where MemAlign has always actually run.
+
+# GPU 0 — tedio x oops  shard 0/4
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 0/4 --conditioning baseline --variants tedio > gen_cs_tedio_oops_s0_gpu0_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 1 — tedio x oops  shard 1/4
+CUDA_VISIBLE_DEVICES=1 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 1/4 --conditioning baseline --variants tedio > gen_cs_tedio_oops_s1_gpu1_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 2 — tedio x oops  shard 2/4
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 2/4 --conditioning baseline --variants tedio > gen_cs_tedio_oops_s2_gpu2_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 3 — tedio x oops  shard 3/4
+CUDA_VISIBLE_DEVICES=3 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 3/4 --conditioning baseline --variants tedio > gen_cs_tedio_oops_s3_gpu3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 4 — memalign x oops  shard 0/4
+CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 0/4 --conditioning baseline --variants memalign --memalign-mode guide > gen_cs_memalign_oops_s0_gpu4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 5 — memalign x oops  shard 1/4
+CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 1/4 --conditioning baseline --variants memalign --memalign-mode guide > gen_cs_memalign_oops_s1_gpu5_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 6 — memalign x oops  shard 2/4
+CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 2/4 --conditioning baseline --variants memalign --memalign-mode guide > gen_cs_memalign_oops_s2_gpu6_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 7 — memalign x oops  shard 3/4
+CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_component_study_wan.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --segment-ids @dataloader/datasets/closed_extension_component_study_segments.txt --predictions-root /path/to/OUTPUTS/VideoWorldOOD/VideoWorldOODAnticipation/anticipation --shard 3/4 --conditioning baseline --variants memalign --memalign-mode guide > gen_cs_memalign_oops_s3_gpu7_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+
+# =============================================================================
+# MONITORING
+# =============================================================================
+# Per-arm clip counts (expect 56 cc / 463 oops per arm when complete):
+#   for v in tedio memalign 'tedio+bachvid+memalign'; do
+#     for d in captaincook oops; do
+#       n=$(ls ~/OUTPUTS/VideoGeneration/paper_ablation/baseline/$v/1/$d/*.mp4 2>/dev/null | wc -l)
+#       echo "$v/$d: $n"
+#     done
+#   done
+#
+# MemAlign actually firing (must be EMPTY on the cc logs, or the dual-GPU
+# placement did not buy enough headroom and the arm is mislabeled):
+#   grep -c 'OOM during guided update' gen_cs_memalign_cc_*.log
+#
+# Stalled workers (no new log line for 30 min):
+#   for f in gen_cs_*.log; do echo "$(( ($(date +%s) - $(stat -c %Y "$f")) / 60 ))m  $f"; done | sort -rn | head
+

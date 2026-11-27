@@ -1,0 +1,142 @@
+# =============================================================================
+# AAAI ablation — video generation run matrix (3 nodes x 8 GPUs)
+# THREAD-CAPPED variant of generation_commands.txt
+# =============================================================================
+# WHY THIS FILE EXISTS
+#   The first launch (plain generation_commands.txt) stalled: 8 processes per
+#   128-core node each spawned ~63 CPU threads (OMP_NUM_THREADS=32 + torch),
+#   ~500 threads fighting over 128 cores, load average ~223. OpenMP's default
+#   *active* wait policy makes idle threads spin-burn CPU. Result after 40+ min:
+#   0% GPU / 0 MiB on all 24 GPUs, no CUDA context ever created (RSS stuck at
+#   ~2.4 GB << the ~28 GB a loaded 14B model needs), no output tree, empty logs.
+#   The jobs never reached model-load, let alone generation.
+#
+# THE FIX (baked into every command below)
+#   OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8
+#   NUMEXPR_NUM_THREADS=8   -> 8 procs x 8 threads = 64 << 128 cores
+#   OMP_WAIT_POLICY=passive -> idle OMP threads sleep instead of spinning
+#   PYTHONUNBUFFERED=1      -> logs stream live (last run's logs were empty
+#                             because stdout was block-buffered to a file)
+#   (Raise the *_NUM_THREADS to 12 if load stays well under 100 and you want
+#   faster CPU-side steps like VAE decode / video encode. 8 is the safe start.)
+#
+# Everything else is IDENTICAL to generation_commands.txt (same conditioning /
+# variant / mode knobs, same log names, same output tree).
+#
+# BEFORE LAUNCHING A NODE BLOCK:
+#   conda activate vewom_wan          # on each compute node
+#   # then paste that node's block below.
+# Outputs: <output_dir>/paper_ablation/<conditioning>/<variant>/1/<dataset>/
+# =============================================================================
+
+
+# #############################################################################
+# NODE 1 — captaincook  (gpu-node, CUDA_VISIBLE_DEVICES 0-7)
+# #############################################################################
+
+# GPU 0 — [T1] baseline x FULL            (plugins-only control)
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning baseline --variants tedio+bachvid+memalign --memalign-mode guide > gen_ab_baseline_cc_gpu0_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 1 — [T1] detection_text x FULL       (plugins + detection text)
+CUDA_VISIBLE_DEVICES=1 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning detection_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_ab_detection_cc_gpu1_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 2 — [T1/T2] anticipation_text x FULL (plugins + anticipation text; shared full cell)
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_ab_anti_cc_gpu2_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 3 — [T1] event_text x FULL           (L1 level)
+CUDA_VISIBLE_DEVICES=3 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning event_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_ab_event_cc_gpu3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 4 — [T1] interaction_chunked x FULL  (L2 level)
+CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning interaction_chunked --variants tedio+bachvid+memalign --memalign-mode guide > gen_ab_interaction_cc_gpu4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 5 — [T1] sg_chunked x FULL           (L2+L3 level)
+CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning sg_chunked --variants tedio+bachvid+memalign --memalign-mode guide > gen_ab_sg_cc_gpu5_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 6 — [T2] anticipation_text x baseline (no plugins)
+CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text --variants baseline > gen_ab_baseline_cc_gpu6_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 7 — [T2] anticipation_text x tedio    (no experimental plugins)
+CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text --variants tedio > gen_ab_tedio_cc_gpu7_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+
+# #############################################################################
+# NODE 2 — oops  (gpu-node, CUDA_VISIBLE_DEVICES 0-7)
+# #############################################################################
+
+# GPU 0 — [T1] baseline x FULL
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning baseline --variants tedio+bachvid+memalign --memalign-mode guide > gen_ab_baseline_oops_gpu0_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 1 — [T1] detection_text x FULL
+CUDA_VISIBLE_DEVICES=1 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning detection_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_ab_detection_oops_gpu1_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 2 — [T1/T2] anticipation_text x FULL (shared full cell)
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_ab_anti_oops_gpu2_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 3 — [T1] event_text x FULL           (L1 level)
+CUDA_VISIBLE_DEVICES=3 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning event_text --variants tedio+bachvid+memalign --memalign-mode guide > gen_ab_event_oops_gpu3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 4 — [T1] interaction_chunked x FULL  (L2 level)
+CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning interaction_chunked --variants tedio+bachvid+memalign --memalign-mode guide > gen_ab_interaction_oops_gpu4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 5 — [T1] sg_chunked x FULL           (L2+L3 level)
+CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning sg_chunked --variants tedio+bachvid+memalign --memalign-mode guide > gen_ab_sg_oops_gpu5_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 6 — [T2] anticipation_text x baseline
+CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text --variants baseline > gen_ab_baseline_oops_gpu6_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 7 — [T2] anticipation_text x tedio
+CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text --variants tedio > gen_ab_tedio_oops_gpu7_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+
+# #############################################################################
+# NODE 3 — plugin-ladder tail + IntentAlign + UGFuture  (gpu-node, CVD 0-7)
+# #############################################################################
+
+# GPU 0 — [T2] captaincook  anticipation_text x tedio+bachvid
+CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text --variants tedio+bachvid > gen_ab_tedio-bachvid_cc_gpu0_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 1 — [T2] oops         anticipation_text x tedio+bachvid
+CUDA_VISIBLE_DEVICES=1 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text --variants tedio+bachvid > gen_ab_tedio-bachvid_oops_gpu1_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 2 — [T2] captaincook  sg_chunked x FULL+intent_align
+CUDA_VISIBLE_DEVICES=2 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning sg_chunked --variants tedio+bachvid+memalign+intent_align --memalign-mode guide --intent-align-mode guide > gen_ab_intentalign_cc_gpu2_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 3 — [T2] oops         sg_chunked x FULL+intent_align
+CUDA_VISIBLE_DEVICES=3 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning sg_chunked --variants tedio+bachvid+memalign+intent_align --memalign-mode guide --intent-align-mode guide > gen_ab_intentalign_oops_gpu3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 4 — [T2] captaincook  anticipation_text x FULL+ug_future
+CUDA_VISIBLE_DEVICES=4 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text --variants tedio+bachvid+memalign+ug_future --memalign-mode guide --ug-future-mode guide > gen_ab_ugfuture-full_cc_gpu4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 5 — [T2] oops         anticipation_text x FULL+ug_future
+CUDA_VISIBLE_DEVICES=5 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text --variants tedio+bachvid+memalign+ug_future --memalign-mode guide --ug-future-mode guide > gen_ab_ugfuture-full_oops_gpu5_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 6 — [T2] captaincook  anticipation_text x tedio+ug_future
+CUDA_VISIBLE_DEVICES=6 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets captaincook --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text --variants tedio+ug_future --ug-future-mode guide > gen_ab_ugfuture-tedio_cc_gpu6_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 7 — [T2] oops         anticipation_text x tedio+ug_future
+CUDA_VISIBLE_DEVICES=7 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) scripts/run_generation_anticipation_guided.py configs/generation/generation_anticipation_guided.yaml --output-subdir paper_ablation --datasets oops --num-segments 0 --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text --variants tedio+ug_future --ug-future-mode guide > gen_ab_ugfuture-tedio_oops_gpu7_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+
+# =============================================================================
+# SMOKE TEST FIRST (strongly recommended) — verify ONE cell reaches the GPU
+# before committing all 24. Run on gpu-node (vewom_wan active), foreground:
+#
+#   CUDA_VISIBLE_DEVICES=0 OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 \
+#   OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive \
+#   PYTHONUNBUFFERED=1 $(which python) scripts/run_generation_anticipation_guided.py \
+#       configs/generation/generation_anticipation_guided.yaml \
+#       --output-subdir paper_ablation --datasets captaincook --num-segments 1 \
+#       --iteration 1 --skip-existing --predictions-root /path/to/OUTPUTS/VideoWorldOODAnticipation/anticipation --conditioning anticipation_text \
+#       --variants baseline 2>&1 | tee gen_verify.log
+#
+# PASS if within ~2-4 min: log prints a model-load banner, `nvidia-smi` shows
+# GPU 0 memory climbing to ~28-40 GB, and a .mp4 lands under
+# paper_ablation/anticipation_text/baseline/1/captaincook/. That segment is a
+# real output; --skip-existing reuses it in the full run. Then launch all 24.
+#
+# MONITOR (this time the logs actually stream):
+#   nvidia-smi                                   # expect 8 GPUs busy per node
+#   uptime                                       # load should sit ~64-90, NOT ~220
+#   tail -f gen_ab_*.log
+#   python scripts/generation_pipeline_status.py
+# =============================================================================

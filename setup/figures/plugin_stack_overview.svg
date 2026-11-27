@@ -1,0 +1,166 @@
+<svg viewBox="0 0 980 700" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L9,4 L0,8 z" fill="#475569"/>
+    </marker>
+    <marker id="arrA" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L9,4 L0,8 z" fill="#d97706"/>
+    </marker>
+    <marker id="arrB" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L9,4 L0,8 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrG" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L9,4 L0,8 z" fill="#15803d"/>
+    </marker>
+    <marker id="arrR" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L9,4 L0,8 z" fill="#dc2626"/>
+    </marker>
+  </defs>
+
+  <rect x="0" y="0" width="980" height="700" fill="#ffffff"/>
+  <text x="490.0" y="26" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">The plugin stack — ten training-free hooks into one Wan VACE denoising run</text>
+  <text x="490.0" y="46" text-anchor="middle" font-size="11.5" fill="#475569">one chunk · 81 px frames = 21 latent frames · 40 DiT blocks · no weights are touched, only what flows through them</text>
+  <rect x="18" y="62" width="944" height="44" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+  <text x="30" y="79" font-size="10.5" font-weight="600" fill="#0f172a">INPUTS</text>
+  <text x="96" y="79" font-size="10.5" font-weight="600" fill="#1e293b">prompt + negative</text>
+  <text x="96" y="95" font-size="9.5" fill="#475569">→ UMT5-XXL → prompt_embeds</text>
+  <text x="388" y="79" font-size="10.5" font-weight="600" fill="#1e293b">conditioning video + mask</text>
+  <text x="388" y="95" font-size="9.5" fill="#475569">41 ctx + 40 blank = 81 px frames</text>
+  <text x="680" y="79" font-size="10.5" font-weight="600" fill="#1e293b">reference_images (optional)</text>
+  <text x="680" y="95" font-size="9.5" fill="#475569">→ latents PREPENDED on the time axis</text>
+  <text x="30" y="95" font-size="9.5" fill="#94a3b8">per chunk</text>
+  <rect x="18" y="118" width="250" height="340" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+  <text x="143" y="138" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">DENOISING LOOP — N steps</text>
+  <text x="143" y="153" text-anchor="middle" font-size="9.5" fill="#475569">flow matching · scheduler.sigmas</text>
+  <rect x="40" y="164" width="212" height="44" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="146" y="182" text-anchor="middle" font-size="10.5" font-weight="600" fill="#92400e">① cond forward</text>
+  <text x="146" y="196" text-anchor="middle" font-size="9.5" fill="#92400e">branch 0 → v_cond</text>
+  <line x1="146" y1="208" x2="146" y2="216" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+  <rect x="40" y="218" width="212" height="44" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="146" y="236" text-anchor="middle" font-size="10.5" font-weight="600" fill="#92400e">② uncond forward</text>
+  <text x="146" y="250" text-anchor="middle" font-size="9.5" fill="#92400e">branch 1 → v_uncond</text>
+  <line x1="146" y1="262" x2="146" y2="270" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+  <rect x="40" y="272" width="212" height="44" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="146" y="290" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">③ CFG combine</text>
+  <text x="146" y="304" text-anchor="middle" font-size="9.5" fill="#475569">v = v_u + g·(v_c − v_u)</text>
+  <line x1="146" y1="316" x2="146" y2="324" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+  <rect x="40" y="326" width="212" height="44" rx="5" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="146" y="344" text-anchor="middle" font-size="10.5" font-weight="600" fill="#475569">④ scheduler.step</text>
+  <text x="146" y="358" text-anchor="middle" font-size="9.5" fill="#475569">→ z_s+1</text>
+  <line x1="146" y1="370" x2="146" y2="378" stroke="#475569" stroke-width="1.2" marker-end="url(#arr)"/>
+  <rect x="40" y="380" width="212" height="44" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="146" y="398" text-anchor="middle" font-size="10.5" font-weight="600" fill="#92400e">⑤ callback_on_step_end</text>
+  <text x="146" y="412" text-anchor="middle" font-size="9.5" fill="#92400e">= PluginStack.step_callback</text>
+  <path d="M 40 402 L 28 402 L 28 186 L 38 186" fill="none" stroke="#475569" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arr)"/>
+  <text x="30" y="300" font-size="8.5" fill="#94a3b8">next</text>
+  <text x="30" y="310" font-size="8.5" fill="#94a3b8">step</text>
+  <text x="143" y="438" text-anchor="middle" font-size="8.5" font-weight="600" fill="#991b1b">⚠ ① and ② call the SAME blocks —</text>
+  <text x="143" y="450" text-anchor="middle" font-size="8.5" font-weight="600" fill="#991b1b">a per-step cache must key on the branch</text>
+  <rect x="284" y="118" width="330" height="340" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+  <text x="449" y="138" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">THE DiT — one forward</text>
+  <text x="449" y="153" text-anchor="middle" font-size="9.5" fill="#475569" font-family="Consolas, monospace">WanVACETransformer3DModel</text>
+  <rect x="300" y="164" width="132" height="34" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="366" y="179" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e293b">patch_embed (1,2,2)</text>
+  <text x="366" y="192" text-anchor="middle" font-size="9" fill="#475569">→ 32760 tokens</text>
+  <rect x="444" y="164" width="154" height="34" rx="4" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+  <text x="521" y="179" text-anchor="middle" font-size="9.5" font-weight="600" fill="#1e3a8a" font-family="Consolas, monospace">rope.freqs</text>
+  <text x="521" y="192" text-anchor="middle" font-size="9" fill="#1e40af">complex (max_seq, 64)</text>
+  <rect x="300" y="210" width="298" height="120" rx="5" fill="#ffffff" stroke="#64748b" stroke-width="1"/>
+  <text x="449" y="227" text-anchor="middle" font-size="11" font-weight="600" fill="#0f172a">main blocks × 40</text>
+  <rect x="312" y="236" width="274" height="26" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="449" y="253" text-anchor="middle" font-size="10" font-weight="600" fill="#92400e">attn1 — SELF attention (+ RoPE)</text>
+  <rect x="312" y="266" width="274" height="26" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="449" y="283" text-anchor="middle" font-size="10" fill="#1e293b">attn2 — CROSS attention to text</text>
+  <rect x="312" y="296" width="274" height="24" rx="3" fill="#f1f5f9" stroke="#64748b" stroke-width="1"/>
+  <text x="449" y="312" text-anchor="middle" font-size="10" fill="#475569">ffn</text>
+  <rect x="300" y="340" width="298" height="28" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="449" y="358" text-anchor="middle" font-size="9.5" fill="#475569">vace_blocks × 8 → hints added at layers 0,5,…,35</text>
+  <rect x="300" y="378" width="298" height="64" rx="4" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+  <text x="449" y="396" text-anchor="middle" font-size="9" fill="#991b1b" font-family="Consolas, monospace">processor(attn, hidden, encoder_hs,</text>
+  <text x="449" y="408" text-anchor="middle" font-size="9" fill="#991b1b" font-family="Consolas, monospace">mask, rotary_emb)</text>
+  <text x="449" y="424" text-anchor="middle" font-size="8.5" font-weight="600" fill="#991b1b">all four passed POSITIONALLY — a wrapper</text>
+  <text x="449" y="435" text-anchor="middle" font-size="8.5" font-weight="600" fill="#991b1b">reading kwargs alone silently gets None</text>
+  <rect x="630" y="118" width="332" height="340" rx="8" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+  <text x="796" y="138" text-anchor="middle" font-size="12" font-weight="600" fill="#0f172a">THE FIVE ATTACHMENT POINTS</text>
+  <text x="796" y="153" text-anchor="middle" font-size="9.5" fill="#475569">everything a plugin may touch</text>
+  <rect x="646" y="164" width="300" height="48" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="656" y="179" font-size="10" font-weight="600" fill="#92400e">A · RoPE table</text>
+  <text x="656" y="191" font-size="9" fill="#78350f">setup, before any attention</text>
+  <text x="656" y="203" font-size="8" fill="#78350f" font-family="Consolas, monospace">riflex</text>
+  <rect x="646" y="220" width="300" height="48" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="656" y="235" font-size="10" font-weight="600" fill="#92400e">B · attn1 processor</text>
+  <text x="656" y="247" font-size="9" fill="#78350f">every self-attn call</text>
+  <text x="656" y="259" font-size="8" fill="#78350f" font-family="Consolas, monospace">tedio · freelong · bachvid</text>
+  <text x="656" y="269" font-size="8" fill="#78350f" font-family="Consolas, monospace">freeloc · lvsa · memalign</text>
+  <rect x="646" y="276" width="300" height="48" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="656" y="291" font-size="10" font-weight="600" fill="#92400e">C · attn2 processor</text>
+  <text x="656" y="303" font-size="9" fill="#78350f">every cross-attn call</text>
+  <text x="656" y="315" font-size="8" fill="#78350f" font-family="Consolas, monospace">intent_align</text>
+  <rect x="646" y="332" width="300" height="48" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="656" y="347" font-size="10" font-weight="600" fill="#92400e">D · transformer fwd hooks</text>
+  <text x="656" y="359" font-size="9" fill="#78350f">whole-DiT pre/post</text>
+  <text x="656" y="371" font-size="8" fill="#78350f" font-family="Consolas, monospace">ug_future · intent_align · memalign</text>
+  <rect x="646" y="388" width="300" height="48" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="656" y="403" font-size="10" font-weight="600" fill="#92400e">E · callback_on_step_end</text>
+  <text x="656" y="415" font-size="9" fill="#78350f">between steps · edits latents</text>
+  <text x="656" y="427" font-size="8" fill="#78350f" font-family="Consolas, monospace">ug_future · intent_align · memalign</text>
+  <text x="656" y="437" font-size="8" fill="#78350f" font-family="Consolas, monospace">tedio · bachvid · lvsa · mix_experts</text>
+  <line x1="628" y1="186" x2="602" y2="182" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrA)"/>
+  <line x1="628" y1="242" x2="590" y2="249" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrA)"/>
+  <line x1="628" y1="298" x2="590" y2="279" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrA)"/>
+  <line x1="644" y1="354" x2="616" y2="336" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrA)"/>
+  <line x1="644" y1="410" x2="272" y2="424" stroke="#d97706" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrA)"/>
+  <rect x="18" y="470" width="596" height="104" rx="6" fill="#f8fafc" stroke="#64748b" stroke-width="1"/>
+  <text x="30" y="489" font-size="10.5" font-weight="600" fill="#0f172a">CANONICAL ORDER — setup first→last · on_step_end chained first→last · teardown last→first</text>
+  <rect x="30" y="498" width="49.2" height="19" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="54.6" y="511" text-anchor="middle" font-size="8" fill="#92400e" font-family="Consolas, monospace">riflex</text>
+  <line x1="80.2" y1="507.5" x2="84.2" y2="507.5" stroke="#d97706" stroke-width="1"/>
+  <rect x="85.2" y="498" width="67.80000000000001" height="19" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="119.10000000000001" y="511" text-anchor="middle" font-size="8" fill="#92400e" font-family="Consolas, monospace">ug_future</text>
+  <line x1="154.0" y1="507.5" x2="158.0" y2="507.5" stroke="#d97706" stroke-width="1"/>
+  <rect x="159.0" y="498" width="86.4" height="19" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="202.2" y="511" text-anchor="middle" font-size="8" fill="#92400e" font-family="Consolas, monospace">intent_align</text>
+  <line x1="246.4" y1="507.5" x2="250.4" y2="507.5" stroke="#d97706" stroke-width="1"/>
+  <rect x="251.4" y="498" width="61.6" height="19" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="282.2" y="511" text-anchor="middle" font-size="8" fill="#92400e" font-family="Consolas, monospace">memalign</text>
+  <line x1="314.0" y1="507.5" x2="318.0" y2="507.5" stroke="#d97706" stroke-width="1"/>
+  <rect x="319.0" y="498" width="43.0" height="19" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="340.5" y="511" text-anchor="middle" font-size="8" fill="#92400e" font-family="Consolas, monospace">tedio</text>
+  <rect x="30" y="522" width="61.6" height="19" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="60.8" y="535" text-anchor="middle" font-size="8" fill="#92400e" font-family="Consolas, monospace">freelong</text>
+  <line x1="92.6" y1="531.5" x2="96.6" y2="531.5" stroke="#d97706" stroke-width="1"/>
+  <rect x="97.6" y="522" width="55.4" height="19" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="125.3" y="535" text-anchor="middle" font-size="8" fill="#92400e" font-family="Consolas, monospace">bachvid</text>
+  <line x1="154.0" y1="531.5" x2="158.0" y2="531.5" stroke="#d97706" stroke-width="1"/>
+  <rect x="159.0" y="522" width="55.4" height="19" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="186.7" y="535" text-anchor="middle" font-size="8" fill="#92400e" font-family="Consolas, monospace">freeloc</text>
+  <line x1="215.4" y1="531.5" x2="219.4" y2="531.5" stroke="#d97706" stroke-width="1"/>
+  <rect x="220.4" y="522" width="36.8" height="19" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="238.8" y="535" text-anchor="middle" font-size="8" fill="#92400e" font-family="Consolas, monospace">lvsa</text>
+  <line x1="258.2" y1="531.5" x2="262.2" y2="531.5" stroke="#d97706" stroke-width="1"/>
+  <rect x="263.2" y="522" width="80.2" height="19" rx="3" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+  <text x="303.3" y="535" text-anchor="middle" font-size="8" fill="#92400e" font-family="Consolas, monospace">mix_experts</text>
+  <text x="392" y="511" font-size="8" fill="#94a3b8">↓ continues</text>
+  <text x="30" y="556" font-size="9" fill="#475569">For attention wrapping this order is NESTING: the later plugin wraps the earlier one, so lvsa</text>
+  <text x="30" y="567" font-size="9" fill="#475569">ends up outermost and tedio innermost — see the wrapper-onion figure.</text>
+  <rect x="630" y="470" width="332" height="104" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+  <text x="796" y="489" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e3a8a">THE SHARED BLACKBOARD</text>
+  <text x="796" y="504" text-anchor="middle" font-size="9" fill="#1e40af">PluginStack.shared — handed to every setup()</text>
+  <rect x="644" y="512" width="304" height="54" rx="4" fill="#ffffff" stroke="#93c5fd" stroke-width="1"/>
+  <text x="654" y="528" font-size="8.5" fill="#1e40af" font-family="Consolas, monospace">tedio/frame_smoothness</text>
+  <text x="820" y="528" font-size="8.5" fill="#1e40af">→ ug_future</text>
+  <text x="654" y="542" font-size="8.5" fill="#1e40af" font-family="Consolas, monospace">ug_future/frame_alpha</text>
+  <text x="820" y="542" font-size="8.5" fill="#1e40af">→ tedio</text>
+  <text x="654" y="556" font-size="8.5" fill="#1e40af" font-family="Consolas, monospace">probe_active</text>
+  <text x="820" y="556" font-size="8.5" fill="#1e40af">→ capture hooks skip probes</text>
+  <rect x="18" y="586" width="944" height="96" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="1"/>
+  <text x="490" y="606" text-anchor="middle" font-size="12" font-weight="600" fill="#14532d">Two lifecycle guarantees the whole stack rests on</text>
+  <rect x="34" y="616" width="456" height="52" rx="4" fill="#ffffff" stroke="#86efac" stroke-width="1"/>
+  <text x="44" y="634" font-size="10" font-weight="600" fill="#14532d">setup is TRANSACTIONAL</text>
+  <text x="44" y="648" font-size="9" fill="#166534">any failure → restore processors, teardown completed plugins in</text>
+  <text x="44" y="660" font-size="9" fill="#166534">reverse, re-raise. State is published BEFORE anything is mutated.</text>
+  <rect x="506" y="616" width="440" height="52" rx="4" fill="#ffffff" stroke="#86efac" stroke-width="1"/>
+  <text x="516" y="634" font-size="10" font-weight="600" fill="#14532d">the stack OUTLIVES the chunk</text>
+  <text x="516" y="648" font-size="9" fill="#166534">rebuilt only when the plugins config changes — so BachVid's cache</text>
+  <text x="516" y="660" font-size="9" fill="#166534">and MemAlign's bank survive from chunk 0 into chunk 1.</text>
+</svg>

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="540" height="438" preserveAspectRatio="xMinYMin meet" viewBox="0 0 540 438" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="540" height="438"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-438)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="540" height="438" style="stroke: none; stroke-linecap: butt; stroke-width: 0.65; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="12" y="421" style="font-family: Helvetica-Bold; font-size: 14px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,842) scale(1,-1)">Agentic Evaluation PRO</text>
+			<text x="12" y="408" style="font-family: Helvetica; font-size: 8.5px;fill: rgb(32%,38%,42%); stroke:none;" transform="translate(0,816) scale(1,-1)">Grounded annotations and event structure for evaluating video generations</text>
+			<rect x="12" y="348" width="516" height="50" rx="5" ry="5" style="stroke: rgb(77%,80%,83%); stroke-linecap: butt; stroke-width: 0.65; fill: rgb(94%,96%,96%); fill-rule: evenodd;"/>
+			<text x="22" y="384" style="font-family: Helvetica-Bold; font-size: 9.5px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,768) scale(1,-1)">(a) Freeze the evaluation protocol</text>
+			<text x="22" y="371" style="font-family: Helvetica; font-size: 8px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,742) scale(1,-1)">Original: discover participants and freeze identities, exposure weights and outcome predicates.</text>
+			<text x="22" y="359" style="font-family: Helvetica; font-size: 8px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,718) scale(1,-1)">Original-only bank: raw statistics  &gt;  thresholds  &gt;  L1 annotation floors. Freeze before candidates.</text>
+			<rect x="35" y="303" width="119" height="30" rx="5" ry="5" style="stroke: rgb(12%,41%,60%); stroke-linecap: butt; stroke-width: 0.65; fill: rgb(92%,95%,98%); fill-rule: evenodd;"/>
+			<text x="64.48949999999999" y="321" style="font-family: Helvetica-Bold; font-size: 9px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,642) scale(1,-1)">Original video</text>
+			<text x="49.7595" y="310" style="font-family: Helvetica; font-size: 7px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,620) scale(1,-1)">process once; cache records</text>
+			<rect x="164" y="303" width="119" height="30" rx="5" ry="5" style="stroke: rgb(8%,47%,43%); stroke-linecap: butt; stroke-width: 0.65; fill: rgb(92%,96%,95%); fill-rule: evenodd;"/>
+			<text x="188.238" y="321" style="font-family: Helvetica-Bold; font-size: 9px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,642) scale(1,-1)">Generated video</text>
+			<text x="186.5365" y="310" style="font-family: Helvetica; font-size: 7px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,620) scale(1,-1)">process each candidate</text>
+			<polyline points="159 348, 159 340, 94.5 340, 94.5 333" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="94.5 333, 96.3 337, 92.7 337" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,38%,42%); fill-rule: evenodd;"/>
+			<polyline points="159 340, 223.5 340, 223.5 333" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="223.5 333, 225.3 337, 221.7 337" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,38%,42%); fill-rule: evenodd;"/>
+			<polyline points="94.5 303, 94.5 296, 159 296" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polyline points="223.5 303, 223.5 296, 159 296, 159 276" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="159 276, 160.8 280, 157.2 280" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,38%,42%); fill-rule: evenodd;"/>
+			<rect x="91" y="281" width="136" height="11" style="stroke: none; stroke-linecap: butt; stroke-width: 0.65; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="100.988" y="284" style="font-family: Helvetica-Bold; font-size: 8px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,568) scale(1,-1)">(b) Same L1-L4, independently</text>
+			<text x="319" y="326" style="font-family: Helvetica; font-size: 8px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,652) scale(1,-1)">Inputs on each side</text>
+			<text x="319" y="315" style="font-family: Helvetica; font-size: 8px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,630) scale(1,-1)">Frames + crops + perception caches</text>
+			<text x="319" y="304" style="font-family: Helvetica; font-size: 8px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,608) scale(1,-1)">Timeline + frozen participant identities</text>
+			<rect x="35" y="232" width="248" height="44" rx="5" ry="5" style="stroke: rgb(77%,80%,83%); stroke-linecap: butt; stroke-width: 0.65; fill: rgb(92%,95%,98%); fill-rule: evenodd;"/>
+			<rect x="43" y="253" width="22" height="15" rx="3" ry="3" style="stroke: none; stroke-linecap: butt; stroke-width: 0.65; fill: rgb(12%,41%,60%); fill-rule: evenodd;"/>
+			<text x="49.332" y="257.5" style="font-family: Helvetica-Bold; font-size: 8px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,515) scale(1,-1)">L1</text>
+			<text x="72" y="259" style="font-family: Helvetica-Bold; font-size: 9.5px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,518) scale(1,-1)">Anomaly annotation</text>
+			<text x="72" y="247" style="font-family: Helvetica; font-size: 7.6px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,494) scale(1,-1)">Tool proposals + MLLM window scan</text>
+			<text x="72" y="237" style="font-family: Helvetica; font-size: 7.6px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,474) scale(1,-1)">Ground, deduplicate; confirm with two blind looks</text>
+			<rect x="35" y="178" width="248" height="44" rx="5" ry="5" style="stroke: rgb(77%,80%,83%); stroke-linecap: butt; stroke-width: 0.65; fill: rgb(92%,96%,95%); fill-rule: evenodd;"/>
+			<rect x="43" y="199" width="22" height="15" rx="3" ry="3" style="stroke: none; stroke-linecap: butt; stroke-width: 0.65; fill: rgb(8%,47%,43%); fill-rule: evenodd;"/>
+			<text x="49.332" y="203.5" style="font-family: Helvetica-Bold; font-size: 8px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,407) scale(1,-1)">L2</text>
+			<text x="72" y="205" style="font-family: Helvetica-Bold; font-size: 9.5px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,410) scale(1,-1)">Interaction detection</text>
+			<text x="72" y="193" style="font-family: Helvetica; font-size: 7.6px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,386) scale(1,-1)">1 s windows; 0.5 s stride on each video's clock</text>
+			<text x="72" y="183" style="font-family: Helvetica; font-size: 7.6px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,366) scale(1,-1)">Grounded tuples  &gt;  merged interaction spans</text>
+			<rect x="35" y="124" width="248" height="44" rx="5" ry="5" style="stroke: rgb(77%,80%,83%); stroke-linecap: butt; stroke-width: 0.65; fill: rgb(95%,93%,97%); fill-rule: evenodd;"/>
+			<rect x="43" y="145" width="22" height="15" rx="3" ry="3" style="stroke: none; stroke-linecap: butt; stroke-width: 0.65; fill: rgb(44%,32%,59%); fill-rule: evenodd;"/>
+			<text x="49.332" y="149.5" style="font-family: Helvetica-Bold; font-size: 8px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,299) scale(1,-1)">L3</text>
+			<text x="72" y="151" style="font-family: Helvetica-Bold; font-size: 9.5px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,302) scale(1,-1)">Event structure</text>
+			<text x="72" y="139" style="font-family: Helvetica; font-size: 7.6px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,278) scale(1,-1)">Change points  &gt;  events + outcome predicates</text>
+			<text x="72" y="129" style="font-family: Helvetica; font-size: 7.6px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,258) scale(1,-1)">Causal hypotheses with signed onset latency</text>
+			<rect x="35" y="70" width="248" height="44" rx="5" ry="5" style="stroke: rgb(77%,80%,83%); stroke-linecap: butt; stroke-width: 0.65; fill: rgb(98%,95%,92%); fill-rule: evenodd;"/>
+			<rect x="43" y="91" width="22" height="15" rx="3" ry="3" style="stroke: none; stroke-linecap: butt; stroke-width: 0.65; fill: rgb(64%,34%,14%); fill-rule: evenodd;"/>
+			<text x="49.332" y="95.5" style="font-family: Helvetica-Bold; font-size: 8px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,191) scale(1,-1)">L4</text>
+			<text x="72" y="97" style="font-family: Helvetica-Bold; font-size: 9.5px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,194) scale(1,-1)">Causal plausibility</text>
+			<text x="72" y="85" style="font-family: Helvetica; font-size: 7.6px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,170) scale(1,-1)">Applicability gates  &gt;  pre-checks + visual rubric</text>
+			<text x="72" y="75" style="font-family: Helvetica; font-size: 7.6px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,150) scale(1,-1)">Verdicts cite anomalies; code stamps impact</text>
+			<polyline points="159 232, 159 222" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="159 222, 160.8 226, 157.2 226" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,38%,42%); fill-rule: evenodd;"/>
+			<polyline points="159 178, 159 168" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="159 168, 160.8 172, 157.2 172" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,38%,42%); fill-rule: evenodd;"/>
+			<polyline points="159 124, 159 114" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="159 114, 160.8 118, 157.2 118" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,38%,42%); fill-rule: evenodd;"/>
+			<polyline points="35 92, 21 92, 21 254, 35 254" style="stroke: rgb(64%,34%,14%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd; stroke-dasharray: 3, 2;"/>
+			<polygon points="35 254, 31 255.8, 31 252.2" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(64%,34%,14%); fill-rule: evenodd;"/>
+			<g transform=" matrix(0,1,-1,0,12,98)">
+				<text x="0" y="0" style="font-family: Helvetica; font-size: 7px;fill: rgb(64%,34%,14%); stroke:none;" transform="translate(0,0) scale(1,-1)">New anomaly candidates: confirm through L1</text>
+			</g>
+			<polyline points="283 254, 299 254" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polyline points="283 200, 299 200" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polyline points="283 146, 299 146" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polyline points="283 92, 299 92" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polyline points="299 254, 299 92" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polyline points="299 227, 314 227" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="314 227, 310 228.8, 310 225.2" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,38%,42%); fill-rule: evenodd;"/>
+			<rect x="314" y="163" width="214" height="124" rx="5" ry="5" style="stroke: rgb(12%,41%,60%); stroke-linecap: butt; stroke-width: 0.65; fill: rgb(94%,96%,97%); fill-rule: evenodd;"/>
+			<text x="324" y="272" style="font-family: Helvetica-Bold; font-size: 9.2px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,544) scale(1,-1)">(c) L5  Compare the two structures</text>
+			<text x="324" y="257" style="font-family: Helvetica; font-size: 7.7px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,514) scale(1,-1)">1   Estimate tempo (DTW: time alignment only)</text>
+			<text x="324" y="245" style="font-family: Helvetica; font-size: 7.7px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,490) scale(1,-1)">2   Match spans by participant-aware assignment</text>
+			<text x="324" y="233" style="font-family: Helvetica; font-size: 7.7px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,466) scale(1,-1)">3   Measure order and timing separately</text>
+			<text x="324" y="221" style="font-family: Helvetica; font-size: 7.7px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,442) scale(1,-1)">4   Compare events, links and frozen outcomes</text>
+			<polyline points="324 212, 518 212" style="stroke: rgb(77%,80%,83%); stroke-linecap: butt; stroke-width: 0.65; fill: None; fill-rule: evenodd;"/>
+			<text x="324" y="199" style="font-family: Helvetica; font-size: 7.7px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,398) scale(1,-1)">Matched / substituted / missing / hallucinated</text>
+			<text x="324" y="187" style="font-family: Helvetica; font-size: 7.7px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,374) scale(1,-1)">Typed explanations with cited evidence</text>
+			<text x="324" y="175" style="font-family: Helvetica; font-size: 7.7px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,350) scale(1,-1)">Fidelity uses the full reference future.</text>
+			<polyline points="421 163, 421 147" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="421 147, 422.8 151, 419.2 151" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,38%,42%); fill-rule: evenodd;"/>
+			<polyline points="299 92, 306 92, 306 114, 314 114" style="stroke: rgb(32%,38%,42%); stroke-linecap: butt; stroke-width: 0.9; fill: None; fill-rule: evenodd;"/>
+			<polygon points="314 114, 310 115.8, 310 112.2" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(32%,38%,42%); fill-rule: evenodd;"/>
+			<rect x="314" y="70" width="214" height="77" rx="5" ry="5" style="stroke: rgb(8%,47%,43%); stroke-linecap: butt; stroke-width: 0.65; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="324" y="132" style="font-family: Helvetica-Bold; font-size: 9.2px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,264) scale(1,-1)">(d) Scores computed by code</text>
+			<text x="324" y="118" style="font-family: Helvetica-Bold; font-size: 8px;fill: rgb(8%,47%,43%); stroke:none;" transform="translate(0,236) scale(1,-1)">Physical plausibility</text>
+			<text x="324" y="107" style="font-family: Helvetica; font-size: 7.7px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,214) scale(1,-1)">Paired anomaly quality; plausibility rate</text>
+			<text x="324" y="93" style="font-family: Helvetica-Bold; font-size: 8px;fill: rgb(12%,41%,60%); stroke:none;" transform="translate(0,186) scale(1,-1)">Reference fidelity</text>
+			<text x="324" y="82" style="font-family: Helvetica; font-size: 7.4px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,164) scale(1,-1)">Interaction / event / causal F1; outcome agreement</text>
+			<rect x="12" y="12" width="516" height="44" rx="5" ry="5" style="stroke: rgb(77%,80%,83%); stroke-linecap: butt; stroke-width: 0.65; fill: rgb(94%,96%,96%); fill-rule: evenodd;"/>
+			<text x="22" y="43" style="font-family: Helvetica-Bold; font-size: 8.6px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,86) scale(1,-1)">Evidence discipline across every layer</text>
+			<text x="22" y="31" style="font-family: Helvetica; font-size: 8px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,62) scale(1,-1)">Observed (present / absent)  |  Unobservable  |  Unresolved  |  Omitted</text>
+			<text x="22" y="19" style="font-family: Helvetica; font-size: 7.8px;fill: rgb(9%,16%,22%); stroke:none;" transform="translate(0,38) scale(1,-1)">Conservative headlines + coverage; missing-evidence bounds are separate from bootstrap CIs.</text>
+		</g>
+	</g>
+</svg>

@@ -1,0 +1,60 @@
+# =============================================================================
+# Stage 1 — Scene-Aware Planning prompts (model_tools pipeline)
+# =============================================================================
+# Placeholders use string.Template ($name) so embedded JSON braces are literal.
+# Rendered by anticipation/prompts.py (render()).
+# =============================================================================
+
+scene_perception: |
+  You are analyzing frames from a video showing a physical activity.
+  Your job is to build a factual picture of the scene — whether the activity
+  proceeds normally or not is for later stages to determine.
+
+  The frames are ordered chronologically. The FIRST few frames show the beginning of the activity (normal state). The LAST few frames show the moments just BEFORE a potential decision point — the activity is still in progress and may be approaching a critical moment.
+
+  Examine ALL frames carefully to build a complete picture of the scene, including any objects, people, or environmental factors that appear later in the sequence.
+
+  Describe the scene carefully. Respond ONLY with valid JSON in this exact format:
+  {
+    "environment": "describe the setting (indoor/outdoor, location type, surfaces, weather if visible)",
+    "actor_description": "describe the main person (age range, clothing, body position)",
+    "intended_action": "what activity they are attempting to do",
+    "equipment": ["list", "of", "ALL objects", "or", "equipment", "involved", "including those appearing later"],
+    "risk_factors": ["list", "of", "inherent", "physical", "risks", "for", "this", "activity"]
+  }
+
+  Be specific and grounded in what you observe. Do not speculate beyond what the frames show.
+
+physics_rules: |
+  You are a physics safety analyst. Given the following activity description, generate 4-6 specific physics rules that must hold for the activity to complete safely.
+
+  Each rule must be:
+  - Physically grounded (based on real physics: gravity, momentum, friction, balance)
+  - Visually observable (can be checked by looking at video frames)
+  - Specific to THIS activity (not generic safety advice)
+
+  ACTIVITY: $intended_action
+  ENVIRONMENT: $environment
+  EQUIPMENT: $equipment
+
+  Respond ONLY with valid JSON in this exact format:
+  {
+    "activity": "short name of the activity",
+    "physics_rules": [
+      {
+        "rule_id": "R1",
+        "description": "what physical condition must be true",
+        "observable_cue": "what to look for in video to detect violation",
+        "violation_consequence": "what physically happens if this rule is violated"
+      }
+    ]
+  }
+
+heuristic: |
+  Based on the physics rules, generate a concise one-paragraph instruction that tells a video analyst exactly what visual cues to watch for to detect an imminent failure.
+
+  ACTIVITY: $activity
+  RULES:
+  $rules_text
+
+  Respond with ONLY the instruction paragraph, no JSON.

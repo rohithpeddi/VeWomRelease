@@ -1,0 +1,53 @@
+# =============================================================================
+# Closed-Loop Generation Configuration — Local PC
+# =============================================================================
+# Settings for the RunningHub Wan-2.7 video-extend pipeline running on
+# the local Windows workstation.
+#
+# Used by:
+#   runninghub/run_wan27_extend.py
+#   scripts/sync_generation_closed_to_box.py
+#
+# Usage:
+#   python runninghub/run_wan27_extend.py --config configs/closed_generation.yaml
+#   python scripts/sync_generation_closed_to_box.py configs/closed_generation.yaml
+# =============================================================================
+
+# --- RunningHub API -----------------------------------------------------------
+runninghub:
+  base_url: "https://www.runninghub.ai/openapi/v2"
+  upload_path: "/media/upload/binary"
+  wan27_extend_path: "/alibaba/wan-2.7/video-extend"
+  query_path: "/query"
+  api_key_env: "RUNNINGHUB_API_KEY"
+
+# --- Paths (local root: /path/to/VideoWorldOOD) ---------------------------
+# Outputs are nested by the runner as {setting}/{model}/{dataset}, mirroring
+# the UTD layout ClosedVideoExtend/{setting}/{model}/{dataset}.
+input_dir: "/path/to/VideoWorldOOD/video_context"
+output_dir: "/path/to/VideoWorldOOD/ClosedVideoExtend"
+
+# --- Box sync -----------------------------------------------------------------
+box_cache_dir:
+  root: "<YOUR_BOX_FOLDER_ID>"
+  box_cred_path: "/path/to/box_cred.json"
+
+# --- Generation defaults ------------------------------------------------------
+generation:
+  resolution: "720P"
+  duration: "match"           # "match" -> per-clip from input length; "2".."15" -> fixed
+  prompt_extend: false
+  seed: 42
+  poll_interval: 10.0         # seconds between status polls
+  max_wait_min: 15.0          # max minutes to wait per clip
+  min_input_duration: 2.0     # drop clips shorter than this (seconds)
+  max_input_duration: 10.0    # drop clips longer than this (seconds)
+
+# --- Script parameters --------------------------------------------------------
+scripts:
+  sync_to_box:
+    mode: "upload"
+    workers: 4
+    dry_run: false
+    include_ext: null          # null = all, or comma-separated e.g. "mp4,json"
+    exclude_ext: null

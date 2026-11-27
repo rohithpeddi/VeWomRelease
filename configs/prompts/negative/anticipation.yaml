@@ -1,0 +1,15 @@
+# =============================================================================
+# Anticipation Negative Prompt — More Aggressive Suppression
+# =============================================================================
+# Used by: build_state_faithful_prompt() in models/context_compressor.py
+# Adds scene-change and physics-specific suppressors on top of the default.
+# =============================================================================
+
+negative_prompt: >-
+  blurry, out of focus, flickering, distorted proportions,
+  sudden scene change, different person, different environment,
+  jittery camera, temporal inconsistency, deformed hands,
+  extra hands, disembodied hands, floating hands, multiple hands,
+  extra fingers, fused fingers, missing fingers, bad anatomy,
+  extra limbs, unrealistic physics, floating objects, warped geometry,
+  sudden lighting change, identity shift

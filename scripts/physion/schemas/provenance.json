@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physion/provenance.json",
+  "title": "provenance — EXTENSION ONLY (§E)",
+  "x-supervised": [
+    "provenance"
+  ],
+  "x-reward": [
+    "prov"
+  ],
+  "x-extension": true,
+  "type": "object",
+  "properties": {
+    "provenance": {
+      "$ref": "common.json#/$defs/provenance"
+    }
+  },
+  "required": [
+    "provenance"
+  ],
+  "additionalProperties": false
+}

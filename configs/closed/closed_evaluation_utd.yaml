@@ -1,0 +1,47 @@
+# =============================================================================
+# Closed-Source Evaluation Configuration — UTD Compute
+# =============================================================================
+# Inherits from evaluation_utd.yaml and overrides:
+#   - cache_dir → VideoWorldOOD/ClosedVideoWorldOODCache (separate from
+#     open-source results, rooted under /path/to/VideoWorldOOD/)
+#   - datasets.*.segments_root → ClosedVideoExtend subfolders
+#
+# Path conventions (both partitioned dynamically as {setting}/{model}):
+#   inputs : /path/to/VideoWorldOOD/ClosedVideoExtend/{setting}/{model}/{dataset}/
+#   cache  : /path/to/VideoWorldOOD/ClosedVideoWorldOODCache/{setting}/{model}/{dataset}/
+#
+# Usage:
+#   python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset oops
+#   python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml --dataset captaincook
+#   python -m evaluation.evaluation_progress --config configs/closed/closed_evaluation_utd.yaml
+#
+#   # Override setting/model from the CLI without editing this file:
+#   python -m evaluation.run_tools --config configs/closed/closed_evaluation_utd.yaml \
+#       --dataset oops --generation-model wan2.7 --generation-setting detection
+# =============================================================================
+
+_parent: "../evaluation/evaluation_utd.yaml"
+
+# --- Cache directory (separate from open-source VideoWorldOODCache) -----------
+cache_dir: "/path/to/VideoWorldOOD/ClosedVideoWorldOODCache"
+
+# --- Dataset video directories (closed-source extended videos) ----------------
+# The {setting}/{model} components are inserted automatically before the
+# dataset folder by configs.update_config_segments_root().
+datasets:
+  oops:
+    segments_root: "/path/to/VideoWorldOOD/ClosedVideoExtend/OOPS"
+  captaincook:
+    segments_root: "/path/to/VideoWorldOOD/ClosedVideoExtend/CaptainCook"
+
+# --- Closed-Source Generation Parameters --------------------------------------
+# Parameters for specifying the closed-source model and generation setting.
+# These dynamically partition both the inputs and the evaluation cache into:
+#   ClosedVideoExtend/{generation_setting}/{generation_model}/{dataset}
+#   cache_dir/{generation_setting}/{generation_model}/{dataset}
+#
+# Options:
+#   generation_model:   "wan2.7" or "pixverse"
+#   generation_setting: "zero_shot", "detection", or "textual_anticipation"
+generation_model: "wan2.7"
+generation_setting: "detection"

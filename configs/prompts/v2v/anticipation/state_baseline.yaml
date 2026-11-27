@@ -1,0 +1,31 @@
+# =============================================================================
+# V2V Anticipation — State Baseline Prompt Fragments
+# =============================================================================
+# Used by: build_state_faithful_prompt() in models/context_compressor.py
+#
+# These fragments are appended to the VLM-derived state prompt to add
+# camera anticipation and visual consistency directives.
+# =============================================================================
+
+# Camera suffix appended to chunk 0 prompts
+camera_suffix: >-
+  Follow the established camera movement and anticipate where it
+  would naturally move next based on the action trajectory.
+  Maintain the same focal distance and perspective.
+
+# Full consistency block for chunk 0
+consistency_footer: >-
+  Preserve temporal consistency with stable geometry, maintain
+  character identity and proportions, coherent lighting across
+  frames. Documentary realism, natural lighting, practical textures.
+
+# Compact consistency for subsequent chunks
+consistency_short: >-
+  Maintain visual consistency — same person, same environment,
+  coherent lighting, stable geometry. Natural motion with
+  realistic physics.
+
+# Camera directive for subsequent chunks (lighter than camera_suffix)
+subsequent_camera: >-
+  Anticipate camera movement: follow the subject's action trajectory
+  with smooth framing adjustments.

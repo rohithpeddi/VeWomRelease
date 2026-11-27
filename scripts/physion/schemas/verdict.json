@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physion/verdict.json",
+  "title": "verdict — clip severity and dominant category (§1.2)",
+  "x-supervised": [
+    "anomalous",
+    "severity",
+    "dominant_category"
+  ],
+  "x-reward": [
+    "sev",
+    "cat"
+  ],
+  "x-exhaustive": false,
+  "type": "object",
+  "properties": {
+    "anomalous": {
+      "type": "boolean",
+      "description": "true iff severity > 0; decided FIRST"
+    },
+    "severity": {
+      "$ref": "common.json#/$defs/clip_severity"
+    },
+    "dominant_category": {
+      "$ref": "common.json#/$defs/dominant_category"
+    }
+  },
+  "required": [
+    "anomalous",
+    "severity",
+    "dominant_category"
+  ],
+  "additionalProperties": false
+}

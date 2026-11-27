@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physion/verify_window.json",
+  "title": "verify_window — presence in a window (§1.2)",
+  "description": "Positive, NEGATIVE and AMBIGUOUS windows all occur; times are on the window clock.",
+  "x-supervised": [
+    "present",
+    "event",
+    "why_plausible"
+  ],
+  "x-reward": [
+    "verify",
+    "loc",
+    "cat",
+    "expl_struct"
+  ],
+  "x-exhaustive": false,
+  "x-window": true,
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "present": {
+          "const": true
+        },
+        "event": {
+          "$ref": "common.json#/$defs/event"
+        }
+      },
+      "required": [
+        "present",
+        "event"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "present": {
+          "const": false
+        },
+        "why_plausible": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "present",
+        "why_plausible"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}

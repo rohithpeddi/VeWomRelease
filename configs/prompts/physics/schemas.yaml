@@ -1,0 +1,87 @@
+# =============================================================================
+# MLLM_FT_PHYSICS — the per-schema user turn (setup/MLLM_FT_PHYSICS.md §1.2)
+# =============================================================================
+# One phrasing per `schema_id`, exactly as §1.2 states it.  The phrasing is part of the
+# contract: a row's supervision is only meaningful under the question it was asked.
+# Placeholders (string.Template): $a $b $entity $t.  `keys` is the literal key list the parser
+# will enforce; it is rendered into the turn so the model is never guessing the shape.
+# =============================================================================
+version: physics_schemas_v1
+
+full_audit:
+  text: |
+    Audit this video for physically implausible events and explain each.
+    Return {"anomalies": [...], "severity": 0-5, "dominant_category": "C1".."C8" or null,
+    "rationale": "at most 80 words"}. List EVERY event you can see; an empty list is a real
+    answer.
+
+anomaly_list:
+  text: |
+    List every physically implausible event.
+    Return {"anomalies": [...], "severity": 0-5, "dominant_category": "C1".."C8" or null}.
+    No explanations. An empty list is a real answer.
+
+salient_one:
+  text: |
+    Describe, localise and explain ONE physically implausible event — the one you are most
+    confident about. Return {"anomalies": [ONE event with its explanation]}.
+
+region_one:
+  text: |
+    Describe, localise and explain the physically implausible event $scope.
+    Return {"anomalies": [ONE event with its explanation]}.
+  scope_time: "between $a s and $b s"
+  scope_entity: "involving the $entity"
+
+verify_window:
+  text: |
+    Is there a physically implausible event between $a s and $b s? If so, describe and explain
+    it. Return {"present": true, "event": {...}} or {"present": false, "why_plausible": "..."}.
+
+verdict:
+  text: |
+    Is this video physically plausible? Return {"anomalous": true | false, "severity": 0-5,
+    "dominant_category": "C1".."C8" or null}. "anomalous" is true exactly when something in the
+    video is physically implausible; then severity is 1-5 and dominant_category names it.
+    Otherwise severity is 0 and dominant_category is null.
+
+contrast:
+  text: |
+    One of these two clips is physically plausible and one is not. Which is implausible, where,
+    and why? Return {"implausible": "A" | "B" | "both" | "neither", "event": {...}} — the event
+    in the clip you named, with its explanation. Omit "event" when you answer "neither".
+
+context_probe:
+  text: |
+    Is the motion of the $entity at $t s physically explained by what is visible?
+    Return {"explained": true | false | "uncertain", "cause": "what visibly explains it, or
+    null", "alternatives": [{"cause": ..., "plausible": ..., "why": ...}]}.
+    Answer "uncertain" when the explanation would be outside what you can see.
+
+pairwise:
+  text: |
+    Which clip is more physically plausible and why?
+    Return {"prefer": "A" | "B" | "tie", "reason": "one sentence"}.
+
+caption:
+  text: |
+    Describe this video in detail: the setting, the people and objects in it, and what happens
+    over time, in order. Return {"caption": "..."}.
+
+# -- §E extension only --------------------------------------------------------------------------
+full_audit_ext:
+  text: |
+    Audit this video for physically implausible events and explain each, and say whether the
+    footage is real, generated, or real followed by generated.
+    Return the full audit object plus {"provenance": "real" | "generated" | "mixed",
+    "generated_span": [s, e] or null}.
+
+provenance:
+  text: |
+    Is this footage real, generated, or real followed by generated?
+    Return {"provenance": "real" | "generated" | "mixed"}.
+
+seam:
+  text: |
+    If this footage starts as real video and continues as generated video, when does the
+    generated part begin and end? Return {"provenance": ..., "generated_span": [s, e] or null}.

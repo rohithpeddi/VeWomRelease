@@ -1,0 +1,368 @@
+{
+  "dataset": "oops",
+  "weights_file": "configs/evaluation/scoring_weights_v3_ablation.yaml",
+  "perturbations": 200,
+  "jitter": 0.25,
+  "seed": 13,
+  "num_common_stems": 229,
+  "base_ranking": [
+    "baseline__tedio+bachvid+memalign",
+    "detection_text__tedio+bachvid+memalign",
+    "event_text__tedio+bachvid+memalign",
+    "anticipation_text__tedio+ug_future",
+    "sg_chunked__tbm+intent_align",
+    "anticipation_text__tedio",
+    "interaction_chunked__tedio+bachvid+memalign",
+    "anticipation_text__baseline",
+    "sg_chunked__tedio+bachvid+memalign",
+    "anticipation_text__tedio+bachvid+memalign",
+    "anticipation_text__tedio+bachvid",
+    "anticipation_text__tedio+bachvid+memalign+ug_future"
+  ],
+  "base_composites": {
+    "anticipation_text__baseline": 0.691911066128962,
+    "anticipation_text__tedio+bachvid+memalign+ug_future": 0.6890978793927117,
+    "anticipation_text__tedio+bachvid+memalign": 0.6914943584062303,
+    "anticipation_text__tedio+bachvid": 0.6897800781329875,
+    "anticipation_text__tedio+ug_future": 0.6937677965615624,
+    "anticipation_text__tedio": 0.6927861119574877,
+    "baseline__tedio+bachvid+memalign": 0.6952941002651822,
+    "detection_text__tedio+bachvid+memalign": 0.6941425315982275,
+    "event_text__tedio+bachvid+memalign": 0.69388889532311,
+    "interaction_chunked__tedio+bachvid+memalign": 0.6926006794952584,
+    "sg_chunked__tbm+intent_align": 0.693005940530233,
+    "sg_chunked__tedio+bachvid+memalign": 0.6918977475094835
+  },
+  "pairwise_ordering_stability": {
+    "anticipation_text__baseline vs anticipation_text__tedio+bachvid+memalign+ug_future": {
+      "base_delta": 0.0028,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__baseline vs anticipation_text__tedio+bachvid+memalign": {
+      "base_delta": 0.0004,
+      "ordering_stability": 0.91,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__baseline vs anticipation_text__tedio+bachvid": {
+      "base_delta": 0.0021,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__baseline vs anticipation_text__tedio+ug_future": {
+      "base_delta": -0.0019,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__baseline vs anticipation_text__tedio": {
+      "base_delta": -0.0009,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__baseline vs baseline__tedio+bachvid+memalign": {
+      "base_delta": -0.0034,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__baseline vs detection_text__tedio+bachvid+memalign": {
+      "base_delta": -0.0022,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__baseline vs event_text__tedio+bachvid+memalign": {
+      "base_delta": -0.002,
+      "ordering_stability": 0.995,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__baseline vs interaction_chunked__tedio+bachvid+memalign": {
+      "base_delta": -0.0007,
+      "ordering_stability": 0.845,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__baseline vs sg_chunked__tbm+intent_align": {
+      "base_delta": -0.0011,
+      "ordering_stability": 0.935,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__baseline vs sg_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.0,
+      "ordering_stability": 0.505,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign+ug_future vs anticipation_text__tedio+bachvid+memalign": {
+      "base_delta": -0.0024,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign+ug_future vs anticipation_text__tedio+bachvid": {
+      "base_delta": -0.0007,
+      "ordering_stability": 0.925,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign+ug_future vs anticipation_text__tedio+ug_future": {
+      "base_delta": -0.0047,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign+ug_future vs anticipation_text__tedio": {
+      "base_delta": -0.0037,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign+ug_future vs baseline__tedio+bachvid+memalign": {
+      "base_delta": -0.0062,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign+ug_future vs detection_text__tedio+bachvid+memalign": {
+      "base_delta": -0.005,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign+ug_future vs event_text__tedio+bachvid+memalign": {
+      "base_delta": -0.0048,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign+ug_future vs interaction_chunked__tedio+bachvid+memalign": {
+      "base_delta": -0.0035,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign+ug_future vs sg_chunked__tbm+intent_align": {
+      "base_delta": -0.0039,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign+ug_future vs sg_chunked__tedio+bachvid+memalign": {
+      "base_delta": -0.0028,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign vs anticipation_text__tedio+bachvid": {
+      "base_delta": 0.0017,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign vs anticipation_text__tedio+ug_future": {
+      "base_delta": -0.0023,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign vs anticipation_text__tedio": {
+      "base_delta": -0.0013,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign vs baseline__tedio+bachvid+memalign": {
+      "base_delta": -0.0038,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign vs detection_text__tedio+bachvid+memalign": {
+      "base_delta": -0.0026,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign vs event_text__tedio+bachvid+memalign": {
+      "base_delta": -0.0024,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign vs interaction_chunked__tedio+bachvid+memalign": {
+      "base_delta": -0.0011,
+      "ordering_stability": 0.95,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign vs sg_chunked__tbm+intent_align": {
+      "base_delta": -0.0015,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid+memalign vs sg_chunked__tedio+bachvid+memalign": {
+      "base_delta": -0.0004,
+      "ordering_stability": 0.835,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid vs anticipation_text__tedio+ug_future": {
+      "base_delta": -0.004,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid vs anticipation_text__tedio": {
+      "base_delta": -0.003,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid vs baseline__tedio+bachvid+memalign": {
+      "base_delta": -0.0055,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid vs detection_text__tedio+bachvid+memalign": {
+      "base_delta": -0.0044,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid vs event_text__tedio+bachvid+memalign": {
+      "base_delta": -0.0041,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid vs interaction_chunked__tedio+bachvid+memalign": {
+      "base_delta": -0.0028,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid vs sg_chunked__tbm+intent_align": {
+      "base_delta": -0.0032,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+bachvid vs sg_chunked__tedio+bachvid+memalign": {
+      "base_delta": -0.0021,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+ug_future vs anticipation_text__tedio": {
+      "base_delta": 0.001,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+ug_future vs baseline__tedio+bachvid+memalign": {
+      "base_delta": -0.0015,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+ug_future vs detection_text__tedio+bachvid+memalign": {
+      "base_delta": -0.0004,
+      "ordering_stability": 0.77,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+ug_future vs event_text__tedio+bachvid+memalign": {
+      "base_delta": -0.0001,
+      "ordering_stability": 0.625,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+ug_future vs interaction_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.0012,
+      "ordering_stability": 0.995,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+ug_future vs sg_chunked__tbm+intent_align": {
+      "base_delta": 0.0008,
+      "ordering_stability": 0.97,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio+ug_future vs sg_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.0019,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio vs baseline__tedio+bachvid+memalign": {
+      "base_delta": -0.0025,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio vs detection_text__tedio+bachvid+memalign": {
+      "base_delta": -0.0014,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio vs event_text__tedio+bachvid+memalign": {
+      "base_delta": -0.0011,
+      "ordering_stability": 0.96,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio vs interaction_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.0002,
+      "ordering_stability": 0.645,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio vs sg_chunked__tbm+intent_align": {
+      "base_delta": -0.0002,
+      "ordering_stability": 0.615,
+      "n_valid_perturbations": 200
+    },
+    "anticipation_text__tedio vs sg_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.0009,
+      "ordering_stability": 0.945,
+      "n_valid_perturbations": 200
+    },
+    "baseline__tedio+bachvid+memalign vs detection_text__tedio+bachvid+memalign": {
+      "base_delta": 0.0012,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "baseline__tedio+bachvid+memalign vs event_text__tedio+bachvid+memalign": {
+      "base_delta": 0.0014,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "baseline__tedio+bachvid+memalign vs interaction_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.0027,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "baseline__tedio+bachvid+memalign vs sg_chunked__tbm+intent_align": {
+      "base_delta": 0.0023,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "baseline__tedio+bachvid+memalign vs sg_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.0034,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "detection_text__tedio+bachvid+memalign vs event_text__tedio+bachvid+memalign": {
+      "base_delta": 0.0003,
+      "ordering_stability": 0.69,
+      "n_valid_perturbations": 200
+    },
+    "detection_text__tedio+bachvid+memalign vs interaction_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.0015,
+      "ordering_stability": 0.995,
+      "n_valid_perturbations": 200
+    },
+    "detection_text__tedio+bachvid+memalign vs sg_chunked__tbm+intent_align": {
+      "base_delta": 0.0011,
+      "ordering_stability": 0.985,
+      "n_valid_perturbations": 200
+    },
+    "detection_text__tedio+bachvid+memalign vs sg_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.0022,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "event_text__tedio+bachvid+memalign vs interaction_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.0013,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "event_text__tedio+bachvid+memalign vs sg_chunked__tbm+intent_align": {
+      "base_delta": 0.0009,
+      "ordering_stability": 0.895,
+      "n_valid_perturbations": 200
+    },
+    "event_text__tedio+bachvid+memalign vs sg_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.002,
+      "ordering_stability": 1.0,
+      "n_valid_perturbations": 200
+    },
+    "interaction_chunked__tedio+bachvid+memalign vs sg_chunked__tbm+intent_align": {
+      "base_delta": -0.0004,
+      "ordering_stability": 0.805,
+      "n_valid_perturbations": 200
+    },
+    "interaction_chunked__tedio+bachvid+memalign vs sg_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.0007,
+      "ordering_stability": 0.835,
+      "n_valid_perturbations": 200
+    },
+    "sg_chunked__tbm+intent_align vs sg_chunked__tedio+bachvid+memalign": {
+      "base_delta": 0.0011,
+      "ordering_stability": 0.98,
+      "n_valid_perturbations": 200
+    }
+  }
+}

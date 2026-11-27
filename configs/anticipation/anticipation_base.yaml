@@ -1,0 +1,280 @@
+# =============================================================================
+# Anticipation Pipeline — system-neutral BASE config
+# =============================================================================
+# Holds everything common to all machines: models, modes, frame sampling,
+# staged-pipeline controls, and the stage-0 detector params.
+#
+# Do NOT run this file directly. Run a system config that inherits it and
+# supplies machine-specific paths + model_dir + output:
+#   * configs/anticipation/config_pragya.yaml
+#   * configs/anticipation/config_utd.yaml
+#
+# Run:
+#   python scripts/run_anticipation.py --config configs/anticipation/config_pragya.yaml
+# =============================================================================
+
+scripts:
+  anticipation:
+    # ── What to run ──────────────────────────────────────────────────
+    # Two pipelines (see setup/EARLY_DETECTION.md, setup/ANTICIPATION.md):
+    #   run_early_detection.py  modes: zero_shot | agent                          → mishap
+    #   run_anticipation.py     modes: zero_shot | cascaded | agent | re_agent
+    #                                  | re_zero_shot | re_cascaded               → textual tasks
+    # The re_* modes are the post-validation-overhaul reruns: identical
+    # runners, but writing to NEW output trees (anticipation/ReZeroShot |
+    # ReCascaded | ReAgent) with fresh anticipation-side thinking caches, so
+    # fixed-pipeline results sit beside the legacy columns. re_agent
+    # additionally forces refine.enabled (plan/observe/REFLECT). Detection is
+    # NOT re-run: all modes read the existing detection caches read-only.
+    # Anticipation settings, by inference-time scaffolding:
+    #   zero_shot — Zero-Shot (single-pass): one prompt, one generation;
+    #               no detection input, no stage chaining.
+    #   cascaded  — Cascaded: detection-conditioned three-phase prompt chain
+    #               (the historical "zero_shot").
+    #   agent     — Agentic: plan→observe per level + tool evidence; the
+    #               reflect loop runs ONLY when `refine.enabled` is true.
+    #   re_agent  — Reflective Agentic: same as agent with the reflect loop
+    #               forced on regardless of `refine.enabled`.  Separate output
+    #               tree + thinking cache; reads the same detection/agent cache.
+    # `modes` is the default set each driver intersects with its own modes.
+    # NOTE: re_agent is deliberately NOT in this default list — it costs
+    # ~1.3-4x agent (the refine loop sits inside the per-step rollout loop),
+    # so run it explicitly with `--mode re_agent`.
+    modes: ["zero_shot", "cascaded", "agent"]
+    datasets: ["oops", "captaincook"]
+    tasks: ["mishap", "event", "interaction", "scene_graph"]
+    horizons: ["early"]
+
+    # ── Models (all VLMs wired in the codebase) ──────────────────────
+    # NOTE: `keyevl` was DROPPED from the benchmark (2026-07-26). Under the
+    # schema-validation gate ~45% of its segments were refused (unusable
+    # JSON after retries) and it ran ~8x slower than the next-slowest model,
+    # so it contributed neither coverage nor a defensible capability number.
+    # Its pre-existing outputs remain on disk but should be excluded when
+    # scoring / building tables.
+    vlm_models:
+      - "qwen25_vl_7b"
+      - "qwen3vl_30b_a3b"
+      - "internvl35"
+      - "internvl"
+      - "llava_ov"
+      - "ovis"
+      - "kimikvl_a3b"
+    vlm_device: "cuda:0"
+    max_new_tokens: 2048
+
+    # ── Run controls ─────────────────────────────────────────────────
+    skip_existing: true
+    # exists      → skip any existing output file (legacy opt-out).
+    # fingerprint → also require the file's stored provenance fingerprint to
+    #               match the current prompts+config; mismatching or
+    #               pre-fingerprint files are REGENERATED (same as passing
+    #               --regenerate-stale on the command line).
+    skip_existing_policy: fingerprint
+    max_segments: null
+    shard: null
+    dry_run: false
+
+    # ── Parallel segment processing (vLLM continuous batching) ───────
+    # num_workers > 1 runs that many segments concurrently on ONE shared
+    # engine; their queries coalesce into batched vLLM calls via the
+    # micro-batching gateway (window/max_batch). vLLM backend only —
+    # transformers models automatically fall back to sequential.
+    # MACHINE-TUNED: the base stays sequential (safe anywhere); each system
+    # config (config_utd / config_pragya) sets its own GPU-appropriate values.
+    parallel:
+      num_workers: 1
+      batch_window_ms: 30      # wait for concurrent requests to join a batch
+      max_batch: 16            # max coalesced requests per engine call
+
+    # ── Machine-specific VLM engine overrides ────────────────────────
+    # Deep-merged over each model's perception.yaml entry at load time.
+    # Keys: model key (or "_all" for every model); values have the shape of
+    # a perception.yaml entry ({engine, vllm_kwargs, sampling}).  Put ALL
+    # per-GPU tuning (gpu_memory_utilization, max_model_len,
+    # limit_mm_per_prompt, …) in the system configs — never edit the shared
+    # perception.yaml per machine, and never hardcode it.
+    # NOTE: if you raise frames.max_frames_per_query, raise
+    # vllm_kwargs.limit_mm_per_prompt.image with it — they must match.
+    vlm_overrides: {}
+
+    # ── Frame sampling (VideoContext clips: pre-PNR trimmed) ─────────
+    # Adaptive sampling: uniform spread + dense tail near the decision point.
+    # Input videos end at PNR, so the full duration IS the context.
+    frames:
+      uniform_fraction: 0.3         # 30% of max_images in the uniform region
+      dense_tail_fraction: 0.3      # last 30% of video gets dense sampling
+      # Frame count adapts to video duration with NO upper cap:
+      #   n_dense = round(duration × dense_tail_fraction × pre_pnr_fps)
+      #   n_total = n_uniform + n_dense, floored at pre_pnr_min_frames.
+      # Last frame is always at the video end (decision point).
+      # All frames are used — the pipeline processes them in batches.
+      pre_pnr_min_frames: 4         # floor on frame count
+      pre_pnr_fps: 10.0             # fps for the dense region → drives frame count
+      sampling_fps: 5.0             # optional FPS override for uniform sampling (null means use adaptive)
+      max_edge: 384                 # max pixel dimension for extracted frames
+      # When total frames > max_frames_per_query, earlier batches are
+      # summarized via VLM and the summaries are injected as text context
+      # alongside the final batch (containing the decision-point frames).
+      max_frames_per_query: 16      # vLLM image limit per prompt
+
+    # ── Zero-Shot single-pass controls (run_anticipation.py --mode zero_shot) ──
+    # One prompt asks for the COMPLETE prediction (mishap + event + K-frame
+    # interaction and scene-graph rollouts) in a single JSON generation.  Long
+    # rollouts (captaincook K can reach ~570) exceed any generation budget, so
+    # the rollout is emitted in windows of `window` timestamps: call 1 =
+    # mishap + event + window 1, each continuation extends the SAME prediction
+    # with the next window (same frames, same prompt — no intermediate
+    # reasoning products, so the setting stays single-pass in spirit).
+    single_pass:
+      window: 24               # rollout timestamps per generation
+      max_new_tokens: 8192     # generation budget for this mode (overrides
+                               # the global max_new_tokens while it runs)
+      max_windows: 32          # hard cap on continuation calls per segment
+
+    # ── Early Detection (Part 1) staged-pipeline controls ────────────
+    # Stages: s1 planning · s2 P2C-CoT (mishap) · s3 reflection.
+    detection:
+      stages: ["s1", "s2", "s3"]
+      reflection_confidence_threshold: 0.5
+      reflection_trigger_statuses: ["Normal", "Insufficient"]
+      tool_target_frames_back: 6
+      tool_assumed_fps: 30.0
+      # "all"      → s3 reflection gets EVERY precomputed tool summary and the
+      #              tool-selection VLM call is skipped (one query saved).
+      # "selected" → legacy: the model picks 1-2 tools first.
+      tool_scope: "all"
+      tool_data_max_chars: 6000        # size cap on reflection tool_data
+
+    # ── Anticipation (Part 2) hierarchical forecast controls ─────────
+    # Levels run coarse→fine; each conditions on the ones above. Anticipation
+    # reads the detection ThinkingCache for the failure essence.
+    forecast:
+      levels: ["event", "interaction", "scene_graph"]
+      require_detection: true          # need the detection cache
+      run_detection_if_missing: false  # else run detection inline first
+      # Feed ALL precomputed perception-tool summaries (PNR-truncated context
+      # cache) + the tool-usage guide (configs/prompts/anticipation/
+      # tool_guide.yaml) into every level's context header.
+      use_tool_context: true
+      tool_frames_back: 6              # frames back from the decision point
+      # Serialized-size cap for the injected evidence. Unbounded evidence
+      # rides along with EVERY plan/observe/rollout/verify query and degrades
+      # small VLMs' JSON-format compliance (→ parse failures).
+      tool_evidence_max_chars: 4000
+      # Agentic drill-down: after the distilled overview, the model may
+      # request the COMPLETE summaries of the tools it deems decision-
+      # critical (configs/prompts/anticipation/tool_detail.yaml; one extra
+      # VLM call per segment). Loaded on demand, injected into every level
+      # query as "DETAILED TOOL EVIDENCE".
+      tool_detail_enabled: true
+      tool_detail_max_tools: 3         # 0 disables the drill-down
+      tool_detail_max_chars: 8000      # size cap on the loaded detail
+      # L3 scene graph is temporal: an autoregressive rollout of K graphs at 3 fps
+      # from PNR to event end. K is an INPUT (the future extent × fps), not a
+      # prediction — derived per segment from the annotation end (k_source).
+      scene_graph:
+        enabled: true
+        fps: 3.0
+        k_source: video_duration       # video_duration | fixed ('gt_graph_count' was never implemented — rejected with a warning)
+        # Safety cap on K — applies only when NO frozen timestamp spec exists
+        # for the segment; a spec is the alignment authority shared with the
+        # ground truth and supersedes this cap (a warning is logged). To
+        # actually bound K, rebuild the spec with timestamps.max_frames.
+        max_graphs: 30
+        default_horizon_sec: 1.0       # fallback extent when segment end is unknown (-1)
+        fixed_k: 3                     # used only when k_source: fixed
+        rollout: autoregressive        # only autoregressive exists ('joint' is rejected with a warning)
+        temporal_consistency_check: true   # consistency + transition terms in the sequence confidence
+
+    # ── Timestamp spec (shared post-PNR evaluation timestamps) ───────
+    # A frozen, persisted list of the post-PNR timestamps every segment is
+    # evaluated at — one JSON per dataset at {spec_dir}/{dataset}_timestamps.json.
+    # Built once by scripts/build_timestamp_spec.py; consumed by BOTH the
+    # forecast predictors (rollout timestamps) and the ground-truth generator,
+    # so predictions and GT line up field-for-field for scoring.
+    #   event        → whole post-PNR window [0, extent_sec] (single label)
+    #   interaction  → one prediction per timestamp (every 1/3 s at fps=3)
+    #   scene_graph  → one prediction per timestamp (same timestamps)
+    timestamps:
+      spec_dir: null                 # null → <output_dir>/timestamp_specs
+      fps: 3.0                        # 3 fps → one every 1/3 s (interaction + scene_graph)
+      extent_source: "auto"          # auto | annotation_end | video_end | fixed
+      #   auto          → annotation_end when the segment has end>0 (captaincook),
+      #                   else video_end when full segment videos are available
+      #                   (oops), else the default horizon.
+      #   annotation_end→ extent = end - pnr_ts.
+      #   video_end     → extent = full_segment_duration - pnr_offset_in_file.
+      #   fixed         → extent = fixed_horizon_sec.
+      default_horizon_sec: 1.0       # fallback extent when nothing else is known
+      fixed_horizon_sec: 3.0         # used when extent_source == fixed
+      # FULL WINDOW: both caps null → cover the entire post-PNR segment at fps.
+      # Set a number to bound cost (extent seconds / K frames) if needed. Note:
+      # long CaptainCook segments reach ~190s post-PNR → K≈570 at 3 fps, i.e.
+      # ~570 autoregressive VLM calls/segment for prediction and ~570 images
+      # per ground-truth API call — see setup notes before running at scale.
+      max_horizon_sec: null          # null → no clamp on the post-PNR window
+      max_frames: null               # null → no cap on K (full window)
+      use: true                      # predictors/GT prefer the spec file when present
+
+    # ── ThinkingCache (per-video reasoning blackboard) ───────────────
+    cache:
+      enabled: true
+      root: null                       # null → defaults to output_dir (same as predictions root)
+      persist: true
+
+    # ── Grounded confidence (which signals to compute) ───────────────
+    # zero_shot/cascaded read `logit` (per-token logprob over each field's
+    # content) and `sampling` (self-consistency). The hierarchical agent modes
+    # read ONLY `sampling` here — their logit signal is the P(True) verify
+    # probe, controlled by `refine.verify`, NOT by `logit`. Sampled
+    # generations pass the same schema validation as the primary estimate.
+    confidence:
+      logit: true          # zero_shot/cascaded: token-logprob confidence (agent modes ignore this)
+      sampling: false      # both modes: k extra generations (k× cost)
+      k: 5
+      temperature: 0.7
+      top_p: 0.95
+      w_logit: 0.5
+      w_sampling: 0.5
+      override_field_confidence: true
+
+    # ── Plan → Observe → Reflect loop (anticipation levels) ──────────
+    # enabled=false → single plan+observe per level (no reflect loop).
+    # enabled=true  → reflect + re-estimate while confidence < threshold,
+    #                 up to max_iters. Selection is VALIDITY-FIRST: every
+    #                 estimate is schema-validated before any confidence is
+    #                 measured; invalid estimates score 0, get a deterministic
+    #                 schema critique (no VLM call), and can never displace a
+    #                 valid one — an all-invalid level stores {} at conf 0.
+    # `--mode re_agent` forces enabled=true for that run only, leaving the
+    # `agent` mode's behaviour (and its existing results) unchanged.
+    # COST: for the temporal levels this loop is INSIDE the per-step rollout
+    # loop, so calls/step go 2 → 2|5|8 depending on how fast the verify probe
+    # clears `threshold` (+1 replan call per critique iteration when `replan`
+    # fires; at most one replan per rollout).  Measured on the 2026-07 runs
+    # (pre-replan): 1.3x (internvl35, 18% of steps below threshold) up to
+    # 4.0x (ovis, 100% below).
+    refine:
+      enabled: false
+      max_iters: 3
+      threshold: 0.6
+      verify: true         # P(True) self-verification probe (the hierarchical logit signal)
+      critique: true       # REFLECT step before re-estimating
+      replan: true         # REPLAN: revise the plan after a critique (run_level: every iteration; rollout: at most once)
+      tasks: ["event", "interaction", "scene_graph"]
+      # NOTE: enabled=true with verify=false AND confidence.sampling=false is
+      # BLIND refinement (no ranking signal, threshold unreachable) — the loop
+      # detects this and clamps to a single observation with a warning.
+
+
+    # ── Paths: machine-specific — OVERRIDDEN by config_pragya/config_utd ──
+    # context_root: VideoContext clips (pre-PNR trimmed); used by anticipation.
+    # PNR annotations are repo-relative (same on every machine).
+    paths:
+      context_root: null           # set per-dataset in the system config
+      tool_cache_root: null        # set in the system config
+      pnr_annotations:
+        oops: "dataloader/annotations/oops_pnr.json"
+        captaincook: "dataloader/annotations/captaincook_pnr.json"
+      output_dir: null             # set in the system config

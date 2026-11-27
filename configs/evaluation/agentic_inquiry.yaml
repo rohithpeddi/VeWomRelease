@@ -1,0 +1,35 @@
+# =============================================================================
+# Agentic evaluation — inquiry loop, the `++` variant (setup/AGENTIC_EVALUATION.md §5.8)
+# =============================================================================
+# Execution-time configuration of the bounded second look. NOT part of
+# `evaluator_version` (the base report is unchanged with or without the loop);
+# hashed with the two inquiry prompts into `report.inquiry.version` instead.
+# =============================================================================
+version: 1
+
+max_rounds: 2              # Verifier turns; each is one model call (+1 per look)
+max_looks: 2               # looks per candidate, INCLUDING the automatic confirmation look
+look_frames: 8             # frame pairs in a look grid
+min_confidence: 0.7        # looks / stop below this never count
+require_second_look: true  # a reading counts only when two independently sampled looks agree (5.8.4)
+stage1_rule: weighted_majority   # weighted_majority | unanimous | ignore — how blind stage-1 readings may block a tie-break
+allow_demotion: true       # a confirmed reading contradicting a DECIDED verdict demotes it to undecidable (never flips)
+# r4.0 (§5a.6): a primary is replaced because its MEASUREMENT is demonstrably broken — the wrong
+# identity, too few samples, a vocabulary that never sought the actors, no reference evidence —
+# not because it disagrees. On 6369 the dissenting checks were the ones reading the actor, and
+# their scene-wide fallbacks answered a question about the room instead.
+dissent_promotions: false
+measurement_problem_promotions: true
+min_label_overlap: 0.2     # a check whose two sides share less vocabulary than this is not measuring the pair
+crop_actor: true           # look grids carry a crop of the frozen focal actor (§5a.2) beside each frame
+
+triggers:
+  undecidable: true               # the code verdict is undecidable
+  outcome_conflict: true          # a blind stage-1 outcome reading contradicts the code verdict
+  unresolved_with_fallback: true  # a primary semantic check is unresolved for a named reason and a fallback observed
+
+# reasons that make a primary eligible for promotion of its fallback
+unresolved_reasons:
+  - label_vocabulary_mismatch
+  - no_usable_evidence_in_window
+  - missing_cache

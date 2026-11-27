@@ -1,0 +1,76 @@
+# Agentic PRO — causal mechanisms (§5.3).
+#
+# A causal link is a HYPOTHESIS that one interaction brought another about through a named
+# mechanism. This file gives each mechanism
+#   signature        the observation that would make `mechanism_support: observed` rather than
+#                    `assumed` — the thing the code looks for in the link's evidence
+#   latency_ceiling_s the default ceiling the §6.2 `latency` pre-check uses when the calibration
+#                    bank has no links of this family for the segment
+#   family           groups mechanisms for the bank's per-family latency percentile
+#   default_assumptions what an `assumed` link took for granted, recorded in `assumptions[]`
+#
+# A mechanism the MLLM proposes outside this list is kept verbatim and appended to
+# proposals.jsonl (§12); adopting it is an edit here, hence a new evaluator version.
+version: agentic_pro_mechanisms_v1
+
+mechanisms:
+  tilt_releases_liquid:
+    family: transfer
+    signature: {source_orientation_change: true, material_below_opening: true}
+    latency_ceiling_s: 0.5
+    default_assumptions: [the source contained the material before the tilt]
+  contact_transfers_momentum:
+    family: contact
+    signature: {contact_onset: true, patient_speed_change: true}
+    latency_ceiling_s: 0.3
+    default_assumptions: [the cause carried momentum into the contact]
+  release_causes_fall:
+    family: motion
+    signature: {grasp_offset: true, downward_acceleration: true}
+    latency_ceiling_s: 0.4
+    default_assumptions: [nothing supported the object after release]
+  support_removed_causes_fall:
+    family: motion
+    signature: {support_relation_lost: true, downward_acceleration: true}
+    latency_ceiling_s: 0.5
+    default_assumptions: [no other support was present]
+  grasp_enables_transport:
+    family: transfer
+    signature: {grasp_onset: true, joint_motion: true}
+    latency_ceiling_s: 0.6
+    default_assumptions: [the grasp held through the transport]
+  push_causes_slide:
+    family: motion
+    signature: {contact_onset: true, patient_translation: true}
+    latency_ceiling_s: 0.4
+    default_assumptions: [friction permitted sliding]
+  cut_separates_object:
+    family: structural
+    signature: {tool_contact: true, track_split: true}
+    latency_ceiling_s: 1.0
+    default_assumptions: [the tool was sharp enough to separate the object]
+  pressure_causes_deformation:
+    family: deform
+    signature: {contact_onset: true, shape_change: true}
+    latency_ceiling_s: 0.5
+    default_assumptions: [the object was deformable]
+  open_exposes_contents:
+    family: structural
+    signature: {relation_lost: true, new_interior_detection: true}
+    latency_ceiling_s: 0.8
+    default_assumptions: [the container held the contents before it was opened]
+  collision_causes_deflection:
+    family: contact
+    signature: {contact_onset: true, trajectory_change: true}
+    latency_ceiling_s: 0.25
+    default_assumptions: [both bodies were free to move]
+
+# `family` -> the ceiling used when neither the bank nor the mechanism supplies one. A family
+# without a finite ceiling makes the `latency` pre-check `not_applicable` (its `applies_when`).
+family_defaults:
+  transfer: 0.6
+  contact: 0.3
+  motion: 0.5
+  structural: 1.0
+  deform: 0.6
+  unknown: null            # null == no finite ceiling == the latency pre-check does not apply

@@ -1,0 +1,51 @@
+# O5 (2026-10-06): the balanced 8B recipe (physics_grpo_qwen3vl8b_bal.yaml: 300 steps, half the
+# verdict prompts clean) + the opt-in verdict DECISION term, run over the 3-epoch 8B SFT-full model
+# (sft_v4_full_e3: detect 0.618 / pair 0.651 on the full test set before any RL).
+# =============================================================================
+# GRPO over a merged SFT Qwen3-VL-8B (setup/MLLM_FT_PHYSICS.md §5), run by
+# training/physics/grpo_qwen3vl.py.  The reward is training/physics/rewards.py with the weights
+# in configs/training/physics_grpo.yaml (§5.2), unchanged.
+# =============================================================================
+version: physics_grpo_qwen3vl8b_dec_v1
+contract: configs/training/physics_contract.yaml
+
+lora:                     # a FRESH decoder adapter on the merged SFT weights (§5.7)
+  r: 64
+  alpha: 128
+  dropout: 0.0
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+
+video:
+  max_pixels: 114688
+  fps_cap: 8
+  frame_budget: 64
+
+grpo:
+  reward_overrides:               # O1's verdict decision term (training/physics/rewards.py:_decision)
+    weights: {decision: 1.0}
+    verdict_gate_sev: true
+  steps: 300
+  prompts_per_rank: 2     # 16 videos per step on 8 GPUs
+  G: 8                    # samples per video (§5.1)
+  temperature: 1.0
+  top_p: 0.95
+  max_new_tokens: 512
+  lr: 1.0e-5              # §5.7 says 1e-6 for 600 steps; see the trainer docstring
+  kl_beta: 0.02
+  max_grad_norm: 1.0
+  eval_at_start: true     # step 0 = the SFT model itself
+  eval_every: 25
+  save_every: 25
+  seed: 20260927
+  # The RL prompt pool: every task with a verifiable §5.2 reward term.  Captioning has none.
+  schemas:
+    verdict: 0.30         # detection -- the task SFT failed on
+    salient_one: 0.20
+    region_one: 0.15
+    contrast: 0.15
+    verify_window: 0.10
+    pairwise: 0.10
+  # Half the verdict prompts come from CLEAN clips.  The unbalanced 100-step run (rl_lora) drifted
+  # to "always anomalous": clean-clip accuracy on test_mini fell from 0.20 to 0.06.
+  balance_clean:
+    verdict: 0.5

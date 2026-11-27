@@ -1,0 +1,1288 @@
+{
+ "labels": [
+  "anticipation_text__all",
+  "anticipation_text__bachvid",
+  "anticipation_text__baseline",
+  "anticipation_text__memalign_diagnose",
+  "anticipation_text__tedio"
+ ],
+ "scores": [
+  "/path/to/VideoWorldModelsOOD/results/v4_cosmos3/strict_postchunk/scores_captaincook_plugin__all.json",
+  "/path/to/VideoWorldModelsOOD/results/v4_cosmos3/strict_postchunk/scores_captaincook_plugin__bachvid.json",
+  "/path/to/VideoWorldModelsOOD/results/v4_cosmos3/strict_postchunk/scores_captaincook_plugin__baseline.json",
+  "/path/to/VideoWorldModelsOOD/results/v4_cosmos3/strict_postchunk/scores_captaincook_plugin__memalign_diagnose.json",
+  "/path/to/VideoWorldModelsOOD/results/v4_cosmos3/strict_postchunk/scores_captaincook_plugin__tedio.json"
+ ],
+ "num_common_stems": 66,
+ "num_common_clusters": 52,
+ "anchored": true,
+ "jnd_floor": 0.01,
+ "jnd_cap": 0.05,
+ "bootstrap_iters": 300,
+ "series": {
+  "axis/A": {
+   "strength": {
+    "anticipation_text__all": -0.4364,
+    "anticipation_text__bachvid": 0.0435,
+    "anticipation_text__baseline": 0.359,
+    "anticipation_text__memalign_diagnose": 0.359,
+    "anticipation_text__tedio": -0.3251
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.7005,
+     -0.1686
+    ],
+    "anticipation_text__bachvid": [
+     -0.2124,
+     0.3254
+    ],
+    "anticipation_text__baseline": [
+     0.1658,
+     0.5584
+    ],
+    "anticipation_text__memalign_diagnose": [
+     0.1658,
+     0.5584
+    ],
+    "anticipation_text__tedio": [
+     -0.5918,
+     -0.0748
+    ]
+   },
+   "ranking": [
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__bachvid",
+    "anticipation_text__tedio",
+    "anticipation_text__all"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.3823,
+     "anticipation_text__baseline": 0.311,
+     "anticipation_text__memalign_diagnose": 0.311,
+     "anticipation_text__tedio": 0.4722
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.6177,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.4218,
+     "anticipation_text__memalign_diagnose": 0.4218,
+     "anticipation_text__tedio": 0.5911
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.689,
+     "anticipation_text__bachvid": 0.5782,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.6647
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.689,
+     "anticipation_text__bachvid": 0.5782,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.6647
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.5278,
+     "anticipation_text__bachvid": 0.4089,
+     "anticipation_text__baseline": 0.3353,
+     "anticipation_text__memalign_diagnose": 0.3353,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 38,
+   "num_judgments": 380,
+   "tie_fraction": 0.6316,
+   "jnd_used_median": 0.05
+  },
+  "axis/B": {
+   "strength": {
+    "anticipation_text__all": -0.0881,
+    "anticipation_text__bachvid": 0.0565,
+    "anticipation_text__baseline": 0.1611,
+    "anticipation_text__memalign_diagnose": 0.1611,
+    "anticipation_text__tedio": -0.2907
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.3605,
+     0.2178
+    ],
+    "anticipation_text__bachvid": [
+     -0.1548,
+     0.2882
+    ],
+    "anticipation_text__baseline": [
+     -0.0647,
+     0.3604
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.0647,
+     0.3604
+    ],
+    "anticipation_text__tedio": [
+     -0.5423,
+     -0.0413
+    ]
+   },
+   "ranking": [
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__bachvid",
+    "anticipation_text__all",
+    "anticipation_text__tedio"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.4639,
+     "anticipation_text__baseline": 0.438,
+     "anticipation_text__memalign_diagnose": 0.438,
+     "anticipation_text__tedio": 0.5505
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.5361,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.4739,
+     "anticipation_text__memalign_diagnose": 0.4739,
+     "anticipation_text__tedio": 0.5859
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.562,
+     "anticipation_text__bachvid": 0.5261,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.6111
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.562,
+     "anticipation_text__bachvid": 0.5261,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.6111
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.4495,
+     "anticipation_text__bachvid": 0.4141,
+     "anticipation_text__baseline": 0.3889,
+     "anticipation_text__memalign_diagnose": 0.3889,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 50,
+   "num_judgments": 500,
+   "tie_fraction": 0.524,
+   "jnd_used_median": 0.05
+  },
+  "axis/C": {
+   "strength": {
+    "anticipation_text__all": -0.0637,
+    "anticipation_text__bachvid": 0.2166,
+    "anticipation_text__baseline": -0.0827,
+    "anticipation_text__memalign_diagnose": -0.0827,
+    "anticipation_text__tedio": 0.0126
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.2631,
+     0.168
+    ],
+    "anticipation_text__bachvid": [
+     0.0534,
+     0.4076
+    ],
+    "anticipation_text__baseline": [
+     -0.2035,
+     0.067
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.2035,
+     0.067
+    ],
+    "anticipation_text__tedio": [
+     -0.1609,
+     0.1862
+    ]
+   },
+   "ranking": [
+    "anticipation_text__bachvid",
+    "anticipation_text__tedio",
+    "anticipation_text__all",
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.4304,
+     "anticipation_text__baseline": 0.5048,
+     "anticipation_text__memalign_diagnose": 0.5048,
+     "anticipation_text__tedio": 0.481
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.5696,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.5743,
+     "anticipation_text__memalign_diagnose": 0.5743,
+     "anticipation_text__tedio": 0.5508
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.4952,
+     "anticipation_text__bachvid": 0.4257,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.4762
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.4952,
+     "anticipation_text__bachvid": 0.4257,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.4762
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.519,
+     "anticipation_text__bachvid": 0.4492,
+     "anticipation_text__baseline": 0.5238,
+     "anticipation_text__memalign_diagnose": 0.5238,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 63,
+   "num_judgments": 630,
+   "tie_fraction": 0.654,
+   "jnd_used_median": 0.05
+  },
+  "axis/D": {
+   "strength": {
+    "anticipation_text__all": -0.023,
+    "anticipation_text__bachvid": 0.0921,
+    "anticipation_text__baseline": 0.0153,
+    "anticipation_text__memalign_diagnose": 0.0153,
+    "anticipation_text__tedio": -0.0998
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.2062,
+     0.1576
+    ],
+    "anticipation_text__bachvid": [
+     -0.0748,
+     0.2755
+    ],
+    "anticipation_text__baseline": [
+     -0.0976,
+     0.1371
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.0976,
+     0.1371
+    ],
+    "anticipation_text__tedio": [
+     -0.3252,
+     0.101
+    ]
+   },
+   "ranking": [
+    "anticipation_text__bachvid",
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__all",
+    "anticipation_text__tedio"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.4713,
+     "anticipation_text__baseline": 0.4904,
+     "anticipation_text__memalign_diagnose": 0.4904,
+     "anticipation_text__tedio": 0.5192
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.5287,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.5192,
+     "anticipation_text__memalign_diagnose": 0.5192,
+     "anticipation_text__tedio": 0.5478
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.5096,
+     "anticipation_text__bachvid": 0.4808,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.5288
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.5096,
+     "anticipation_text__bachvid": 0.4808,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.5288
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.4808,
+     "anticipation_text__bachvid": 0.4522,
+     "anticipation_text__baseline": 0.4712,
+     "anticipation_text__memalign_diagnose": 0.4712,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 52,
+   "num_judgments": 520,
+   "tie_fraction": 0.7212,
+   "jnd_used_median": 0.05
+  },
+  "axis/E": {
+   "strength": {
+    "anticipation_text__all": 0.0509,
+    "anticipation_text__bachvid": -0.27,
+    "anticipation_text__baseline": -0.0641,
+    "anticipation_text__memalign_diagnose": -0.0385,
+    "anticipation_text__tedio": 0.3218
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.2083,
+     0.3013
+    ],
+    "anticipation_text__bachvid": [
+     -0.5389,
+     -0.0
+    ],
+    "anticipation_text__baseline": [
+     -0.2362,
+     0.1009
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.1966,
+     0.1315
+    ],
+    "anticipation_text__tedio": [
+     0.0539,
+     0.6131
+    ]
+   },
+   "ranking": [
+    "anticipation_text__tedio",
+    "anticipation_text__all",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__baseline",
+    "anticipation_text__bachvid"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.5796,
+     "anticipation_text__baseline": 0.5287,
+     "anticipation_text__memalign_diagnose": 0.5223,
+     "anticipation_text__tedio": 0.4327
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.4204,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.4487,
+     "anticipation_text__memalign_diagnose": 0.4424,
+     "anticipation_text__tedio": 0.3562
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.4713,
+     "anticipation_text__bachvid": 0.5513,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.4936,
+     "anticipation_text__tedio": 0.4047
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.4777,
+     "anticipation_text__bachvid": 0.5576,
+     "anticipation_text__baseline": 0.5064,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.4109
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.5673,
+     "anticipation_text__bachvid": 0.6438,
+     "anticipation_text__baseline": 0.5953,
+     "anticipation_text__memalign_diagnose": 0.5891,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 63,
+   "num_judgments": 630,
+   "tie_fraction": 0.4175,
+   "jnd_used_median": 0.05
+  },
+  "axis/G": {
+   "strength": {
+    "anticipation_text__all": -0.0928,
+    "anticipation_text__bachvid": 0.0186,
+    "anticipation_text__baseline": 0.0835,
+    "anticipation_text__memalign_diagnose": 0.0835,
+    "anticipation_text__tedio": -0.0928
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.3485,
+     0.1484
+    ],
+    "anticipation_text__bachvid": [
+     -0.259,
+     0.3331
+    ],
+    "anticipation_text__baseline": [
+     -0.079,
+     0.2442
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.079,
+     0.2442
+    ],
+    "anticipation_text__tedio": [
+     -0.3171,
+     0.1199
+    ]
+   },
+   "ranking": [
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__bachvid",
+    "anticipation_text__all",
+    "anticipation_text__tedio"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.4722,
+     "anticipation_text__baseline": 0.456,
+     "anticipation_text__memalign_diagnose": 0.456,
+     "anticipation_text__tedio": 0.5
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.5278,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.4838,
+     "anticipation_text__memalign_diagnose": 0.4838,
+     "anticipation_text__tedio": 0.5278
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.544,
+     "anticipation_text__bachvid": 0.5162,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.544
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.544,
+     "anticipation_text__bachvid": 0.5162,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.544
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.5,
+     "anticipation_text__bachvid": 0.4722,
+     "anticipation_text__baseline": 0.456,
+     "anticipation_text__memalign_diagnose": 0.456,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 43,
+   "num_judgments": 430,
+   "tie_fraction": 0.6372,
+   "jnd_used_median": 0.05
+  },
+  "axis/H_internal": {
+   "strength": {
+    "anticipation_text__all": 0.374,
+    "anticipation_text__bachvid": -0.2034,
+    "anticipation_text__baseline": -0.1864,
+    "anticipation_text__memalign_diagnose": -0.1864,
+    "anticipation_text__tedio": 0.2021
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     0.1017,
+     0.6244
+    ],
+    "anticipation_text__bachvid": [
+     -0.483,
+     0.0425
+    ],
+    "anticipation_text__baseline": [
+     -0.3676,
+     0.0003
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.3676,
+     0.0003
+    ],
+    "anticipation_text__tedio": [
+     -0.0337,
+     0.4882
+    ]
+   },
+   "ranking": [
+    "anticipation_text__all",
+    "anticipation_text__tedio",
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__bachvid"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.6405,
+     "anticipation_text__baseline": 0.6365,
+     "anticipation_text__memalign_diagnose": 0.6365,
+     "anticipation_text__tedio": 0.5429
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.3595,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.4958,
+     "anticipation_text__memalign_diagnose": 0.4958,
+     "anticipation_text__tedio": 0.4
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.3635,
+     "anticipation_text__bachvid": 0.5042,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.4041
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.3635,
+     "anticipation_text__bachvid": 0.5042,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.4041
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.4571,
+     "anticipation_text__bachvid": 0.6,
+     "anticipation_text__baseline": 0.5959,
+     "anticipation_text__memalign_diagnose": 0.5959,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 48,
+   "num_judgments": 480,
+   "tie_fraction": 0.4875,
+   "jnd_used_median": 0.05
+  },
+  "axis/H_paired": {
+   "strength": {
+    "anticipation_text__all": 0.0614,
+    "anticipation_text__bachvid": -0.0923,
+    "anticipation_text__baseline": -0.0692,
+    "anticipation_text__memalign_diagnose": -0.0692,
+    "anticipation_text__tedio": 0.1693
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.2597,
+     0.3817
+    ],
+    "anticipation_text__bachvid": [
+     -0.414,
+     0.2542
+    ],
+    "anticipation_text__baseline": [
+     -0.313,
+     0.1564
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.313,
+     0.1564
+    ],
+    "anticipation_text__tedio": [
+     -0.081,
+     0.4104
+    ]
+   },
+   "ranking": [
+    "anticipation_text__tedio",
+    "anticipation_text__all",
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__bachvid"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.5384,
+     "anticipation_text__baseline": 0.5326,
+     "anticipation_text__memalign_diagnose": 0.5326,
+     "anticipation_text__tedio": 0.473
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.4616,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.4942,
+     "anticipation_text__memalign_diagnose": 0.4942,
+     "anticipation_text__tedio": 0.435
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.4674,
+     "anticipation_text__bachvid": 0.5058,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.4406
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.4674,
+     "anticipation_text__bachvid": 0.5058,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.4406
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.527,
+     "anticipation_text__bachvid": 0.565,
+     "anticipation_text__baseline": 0.5594,
+     "anticipation_text__memalign_diagnose": 0.5594,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 52,
+   "num_judgments": 520,
+   "tie_fraction": 0.3519,
+   "jnd_used_median": 0.05
+  },
+  "axis/I": {
+   "strength": {
+    "anticipation_text__all": 0.3609,
+    "anticipation_text__bachvid": -0.3458,
+    "anticipation_text__baseline": -0.0001,
+    "anticipation_text__memalign_diagnose": -0.0001,
+    "anticipation_text__tedio": -0.015
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     0.0314,
+     0.76
+    ],
+    "anticipation_text__bachvid": [
+     -0.6657,
+     -0.0228
+    ],
+    "anticipation_text__baseline": [
+     -0.3438,
+     0.2636
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.3438,
+     0.2636
+    ],
+    "anticipation_text__tedio": [
+     -0.325,
+     0.3373
+    ]
+   },
+   "ranking": [
+    "anticipation_text__all",
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__tedio",
+    "anticipation_text__bachvid"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.6697,
+     "anticipation_text__baseline": 0.5893,
+     "anticipation_text__memalign_diagnose": 0.5893,
+     "anticipation_text__tedio": 0.5929
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.3303,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.4144,
+     "anticipation_text__memalign_diagnose": 0.4144,
+     "anticipation_text__tedio": 0.418
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.4107,
+     "anticipation_text__bachvid": 0.5856,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.5037
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.4107,
+     "anticipation_text__bachvid": 0.5856,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.5037
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.4071,
+     "anticipation_text__bachvid": 0.582,
+     "anticipation_text__baseline": 0.4963,
+     "anticipation_text__memalign_diagnose": 0.4963,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 27,
+   "num_judgments": 270,
+   "tie_fraction": 0.5185,
+   "jnd_used_median": 0.05
+  },
+  "axis/J": {
+   "strength": {
+    "anticipation_text__all": -0.0123,
+    "anticipation_text__bachvid": 0.0,
+    "anticipation_text__baseline": 0.0061,
+    "anticipation_text__memalign_diagnose": 0.0061,
+    "anticipation_text__tedio": 0.0
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.0383,
+     0.0
+    ],
+    "anticipation_text__bachvid": [
+     0.0,
+     0.0
+    ],
+    "anticipation_text__baseline": [
+     0.0,
+     0.0192
+    ],
+    "anticipation_text__memalign_diagnose": [
+     0.0,
+     0.0192
+    ],
+    "anticipation_text__tedio": [
+     0.0,
+     0.0
+    ]
+   },
+   "ranking": [
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__bachvid",
+    "anticipation_text__tedio",
+    "anticipation_text__all"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.4969,
+     "anticipation_text__baseline": 0.4954,
+     "anticipation_text__memalign_diagnose": 0.4954,
+     "anticipation_text__tedio": 0.4969
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.5031,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.4985,
+     "anticipation_text__memalign_diagnose": 0.4985,
+     "anticipation_text__tedio": 0.5
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.5046,
+     "anticipation_text__bachvid": 0.5015,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.5015
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.5046,
+     "anticipation_text__bachvid": 0.5015,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.5015
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.5031,
+     "anticipation_text__bachvid": 0.5,
+     "anticipation_text__baseline": 0.4985,
+     "anticipation_text__memalign_diagnose": 0.4985,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 65,
+   "num_judgments": 650,
+   "tie_fraction": 0.9969,
+   "jnd_used_median": 0.05
+  },
+  "axis/K": {
+   "strength": {
+    "anticipation_text__all": -0.0302,
+    "anticipation_text__bachvid": 0.006,
+    "anticipation_text__baseline": 0.0,
+    "anticipation_text__memalign_diagnose": 0.0,
+    "anticipation_text__tedio": 0.0242
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.1124,
+     0.0476
+    ],
+    "anticipation_text__bachvid": [
+     -0.0592,
+     0.0671
+    ],
+    "anticipation_text__baseline": [
+     -0.0727,
+     0.0661
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.0727,
+     0.0661
+    ],
+    "anticipation_text__tedio": [
+     -0.0596,
+     0.1095
+    ]
+   },
+   "ranking": [
+    "anticipation_text__tedio",
+    "anticipation_text__bachvid",
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__all"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.4909,
+     "anticipation_text__baseline": 0.4924,
+     "anticipation_text__memalign_diagnose": 0.4924,
+     "anticipation_text__tedio": 0.4864
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.5091,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.5015,
+     "anticipation_text__memalign_diagnose": 0.5015,
+     "anticipation_text__tedio": 0.4955
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.5076,
+     "anticipation_text__bachvid": 0.4985,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.494
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.5076,
+     "anticipation_text__bachvid": 0.4985,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.494
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.5136,
+     "anticipation_text__bachvid": 0.5045,
+     "anticipation_text__baseline": 0.506,
+     "anticipation_text__memalign_diagnose": 0.506,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 66,
+   "num_judgments": 660,
+   "tie_fraction": 0.9364,
+   "jnd_used_median": 0.05
+  },
+  "axis/L": {
+   "strength": {
+    "anticipation_text__all": -0.0285,
+    "anticipation_text__bachvid": 0.019,
+    "anticipation_text__baseline": -0.0379,
+    "anticipation_text__memalign_diagnose": -0.0379,
+    "anticipation_text__tedio": 0.0854
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.3151,
+     0.2774
+    ],
+    "anticipation_text__bachvid": [
+     -0.1948,
+     0.231
+    ],
+    "anticipation_text__baseline": [
+     -0.2095,
+     0.1538
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.2095,
+     0.1538
+    ],
+    "anticipation_text__tedio": [
+     -0.1418,
+     0.3764
+    ]
+   },
+   "ranking": [
+    "anticipation_text__tedio",
+    "anticipation_text__bachvid",
+    "anticipation_text__all",
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.4881,
+     "anticipation_text__baseline": 0.5024,
+     "anticipation_text__memalign_diagnose": 0.5024,
+     "anticipation_text__tedio": 0.4716
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.5119,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.5142,
+     "anticipation_text__memalign_diagnose": 0.5142,
+     "anticipation_text__tedio": 0.4834
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.4976,
+     "anticipation_text__bachvid": 0.4858,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.4692
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.4976,
+     "anticipation_text__bachvid": 0.4858,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.4692
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.5284,
+     "anticipation_text__bachvid": 0.5166,
+     "anticipation_text__baseline": 0.5308,
+     "anticipation_text__memalign_diagnose": 0.5308,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 42,
+   "num_judgments": 420,
+   "tie_fraction": 0.531,
+   "jnd_used_median": 0.05
+  },
+  "headline/composite": {
+   "strength": {
+    "anticipation_text__all": -0.1301,
+    "anticipation_text__bachvid": -0.04,
+    "anticipation_text__baseline": 0.1501,
+    "anticipation_text__memalign_diagnose": 0.1501,
+    "anticipation_text__tedio": -0.1301
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.4013,
+     0.1738
+    ],
+    "anticipation_text__bachvid": [
+     -0.27,
+     0.1899
+    ],
+    "anticipation_text__baseline": [
+     -0.0382,
+     0.3244
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.0382,
+     0.3244
+    ],
+    "anticipation_text__tedio": [
+     -0.3769,
+     0.0917
+    ]
+   },
+   "ranking": [
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__bachvid",
+    "anticipation_text__all",
+    "anticipation_text__tedio"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.4775,
+     "anticipation_text__baseline": 0.4304,
+     "anticipation_text__memalign_diagnose": 0.4304,
+     "anticipation_text__tedio": 0.5
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.5225,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.4526,
+     "anticipation_text__memalign_diagnose": 0.4526,
+     "anticipation_text__tedio": 0.5225
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.5696,
+     "anticipation_text__bachvid": 0.5474,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.5696
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.5696,
+     "anticipation_text__bachvid": 0.5474,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.5696
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.5,
+     "anticipation_text__bachvid": 0.4775,
+     "anticipation_text__baseline": 0.4304,
+     "anticipation_text__memalign_diagnose": 0.4304,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 40,
+   "num_judgments": 400,
+   "tie_fraction": 0.6575,
+   "jnd_used_median": 0.05
+  },
+  "headline/divergence_horizon_s": {
+   "strength": {
+    "anticipation_text__all": 0.0291,
+    "anticipation_text__bachvid": -0.1454,
+    "anticipation_text__baseline": 0.0872,
+    "anticipation_text__memalign_diagnose": 0.0872,
+    "anticipation_text__tedio": -0.0581
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.2034,
+     0.264
+    ],
+    "anticipation_text__bachvid": [
+     -0.3641,
+     0.075
+    ],
+    "anticipation_text__baseline": [
+     -0.0783,
+     0.2651
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.0783,
+     0.2651
+    ],
+    "anticipation_text__tedio": [
+     -0.3358,
+     0.2046
+    ]
+   },
+   "ranking": [
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__all",
+    "anticipation_text__tedio",
+    "anticipation_text__bachvid"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.5435,
+     "anticipation_text__baseline": 0.4855,
+     "anticipation_text__memalign_diagnose": 0.4855,
+     "anticipation_text__tedio": 0.5218
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.4565,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.4421,
+     "anticipation_text__memalign_diagnose": 0.4421,
+     "anticipation_text__tedio": 0.4782
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.5145,
+     "anticipation_text__bachvid": 0.5579,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.5363
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.5145,
+     "anticipation_text__bachvid": 0.5579,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.5363
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.4782,
+     "anticipation_text__bachvid": 0.5218,
+     "anticipation_text__baseline": 0.4637,
+     "anticipation_text__memalign_diagnose": 0.4637,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 55,
+   "num_judgments": 550,
+   "tie_fraction": 0.5436,
+   "jnd_used_median": 0.01
+  },
+  "headline/fidelity": {
+   "strength": {
+    "anticipation_text__all": -0.0677,
+    "anticipation_text__bachvid": -0.0226,
+    "anticipation_text__baseline": 0.0226,
+    "anticipation_text__memalign_diagnose": 0.0226,
+    "anticipation_text__tedio": 0.0451
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.2687,
+     0.1507
+    ],
+    "anticipation_text__bachvid": [
+     -0.1969,
+     0.1339
+    ],
+    "anticipation_text__baseline": [
+     -0.0985,
+     0.1548
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.0985,
+     0.1548
+    ],
+    "anticipation_text__tedio": [
+     -0.1859,
+     0.2595
+    ]
+   },
+   "ranking": [
+    "anticipation_text__tedio",
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__bachvid",
+    "anticipation_text__all"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.4887,
+     "anticipation_text__baseline": 0.4774,
+     "anticipation_text__memalign_diagnose": 0.4774,
+     "anticipation_text__tedio": 0.4718
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.5113,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.4887,
+     "anticipation_text__memalign_diagnose": 0.4887,
+     "anticipation_text__tedio": 0.4831
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.5226,
+     "anticipation_text__bachvid": 0.5113,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.4944
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.5226,
+     "anticipation_text__bachvid": 0.5113,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.4944
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.5282,
+     "anticipation_text__bachvid": 0.5169,
+     "anticipation_text__baseline": 0.5056,
+     "anticipation_text__memalign_diagnose": 0.5056,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 53,
+   "num_judgments": 530,
+   "tie_fraction": 0.6962,
+   "jnd_used_median": 0.05
+  },
+  "headline/plausibility": {
+   "strength": {
+    "anticipation_text__all": -0.1091,
+    "anticipation_text__bachvid": 0.0273,
+    "anticipation_text__baseline": 0.1274,
+    "anticipation_text__memalign_diagnose": 0.1274,
+    "anticipation_text__tedio": -0.173
+   },
+   "strength_ci95": {
+    "anticipation_text__all": [
+     -0.3525,
+     0.2129
+    ],
+    "anticipation_text__bachvid": [
+     -0.2679,
+     0.3005
+    ],
+    "anticipation_text__baseline": [
+     -0.0807,
+     0.3372
+    ],
+    "anticipation_text__memalign_diagnose": [
+     -0.0807,
+     0.3372
+    ],
+    "anticipation_text__tedio": [
+     -0.4273,
+     0.0794
+    ]
+   },
+   "ranking": [
+    "anticipation_text__baseline",
+    "anticipation_text__memalign_diagnose",
+    "anticipation_text__bachvid",
+    "anticipation_text__all",
+    "anticipation_text__tedio"
+   ],
+   "win_prob": {
+    "anticipation_text__all": {
+     "anticipation_text__all": null,
+     "anticipation_text__bachvid": 0.466,
+     "anticipation_text__baseline": 0.4412,
+     "anticipation_text__memalign_diagnose": 0.4412,
+     "anticipation_text__tedio": 0.516
+    },
+    "anticipation_text__bachvid": {
+     "anticipation_text__all": 0.534,
+     "anticipation_text__bachvid": null,
+     "anticipation_text__baseline": 0.475,
+     "anticipation_text__memalign_diagnose": 0.475,
+     "anticipation_text__tedio": 0.5499
+    },
+    "anticipation_text__baseline": {
+     "anticipation_text__all": 0.5588,
+     "anticipation_text__bachvid": 0.525,
+     "anticipation_text__baseline": null,
+     "anticipation_text__memalign_diagnose": 0.5,
+     "anticipation_text__tedio": 0.5745
+    },
+    "anticipation_text__memalign_diagnose": {
+     "anticipation_text__all": 0.5588,
+     "anticipation_text__bachvid": 0.525,
+     "anticipation_text__baseline": 0.5,
+     "anticipation_text__memalign_diagnose": null,
+     "anticipation_text__tedio": 0.5745
+    },
+    "anticipation_text__tedio": {
+     "anticipation_text__all": 0.484,
+     "anticipation_text__bachvid": 0.4501,
+     "anticipation_text__baseline": 0.4255,
+     "anticipation_text__memalign_diagnose": 0.4255,
+     "anticipation_text__tedio": null
+    }
+   },
+   "num_segments": 44,
+   "num_judgments": 440,
+   "tie_fraction": 0.4727,
+   "jnd_used_median": 0.05
+  }
+ }
+}

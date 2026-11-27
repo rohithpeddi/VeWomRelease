@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physion/anomaly_list.json",
+  "title": "anomaly_list — exhaustive list, no explanations (§1.2)",
+  "x-supervised": [
+    "anomalies",
+    "severity",
+    "dominant_category"
+  ],
+  "x-reward": [
+    "loc",
+    "span",
+    "prec",
+    "cat",
+    "sev",
+    "count"
+  ],
+  "x-exhaustive": true,
+  "type": "object",
+  "properties": {
+    "anomalies": {
+      "type": "array",
+      "items": {
+        "$ref": "common.json#/$defs/event_no_explanation"
+      }
+    },
+    "severity": {
+      "$ref": "common.json#/$defs/clip_severity"
+    },
+    "dominant_category": {
+      "$ref": "common.json#/$defs/dominant_category"
+    }
+  },
+  "required": [
+    "anomalies",
+    "severity",
+    "dominant_category"
+  ],
+  "additionalProperties": false
+}

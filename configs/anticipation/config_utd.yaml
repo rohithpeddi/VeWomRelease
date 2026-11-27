@@ -1,0 +1,83 @@
+# =============================================================================
+# Anticipation Pipeline — UTD system config
+# =============================================================================
+# Inherits all common settings from anticipation_base.yaml and supplies the
+# UTD-specific model_dir, output, and video/cache paths.
+#
+# Run:
+#   python scripts/run_anticipation.py --config configs/anticipation/config_utd.yaml
+# =============================================================================
+_parent: "anticipation_base.yaml"
+
+# Model weights + output roots (UTD).
+model_dir: "/path/to/weights"
+output_dir: "/path/to/VideoWorldOODAnticipation"
+
+# ── Box sync (scripts/sync_video_context_to_box.py) ──────────────────
+# Push the VideoContext clips (context_root .mp4s) to Box from here, then
+# pull them on other machines (e.g. Cluster). The folder id must be the SAME
+# on every machine — set it once you create the Box folder.
+box_credentials_path: "/path/to/box_cred.json"
+video_context_box_folder_id: "<YOUR_BOX_FOLDER_ID>"   # Box folder id for VideoContext clips
+
+# Named Box-sync targets, one per purpose: {folder_id, local_root}. Every sync
+# script reads its own entry here (folder id + local root) rather than
+# hardcoding paths. Folder ids are the SAME on every machine; only the local
+# roots are machine-specific.
+box_sync:
+  textual_anticipation:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+    local_root: "/path/to/VideoWorldOOD/TextualAnticipation"
+  video_context:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+  textual_predictions:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+  textual_groundtruth:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+  # Closed-model evaluation score JSONs (scripts/sync_closed_scores_to_box.py).
+  # Flat scores_{dataset}_{setting}_{model}.json under local_root → Box folder.
+  closed_scores:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+    local_root: "/path/to/ClosedVideoWorldOODScores"
+
+scripts:
+  anticipation:
+    vlm_device: "cuda:0"
+
+    # ── A100 tuning (UTD) ─────────────────────────────────────────────
+    # Conservative concurrency: A100 has less KV-cache headroom than the
+    # H100 once weights are resident, so fewer workers + smaller batches.
+    parallel:
+      num_workers: 3
+      batch_window_ms: 30
+      max_batch: 8
+
+    # Per-GPU engine overrides (deep-merged over perception.yaml entries).
+    vlm_overrides:
+      _all:
+        vllm_kwargs:
+          gpu_memory_utilization: 0.85
+      # 30B MoE: ~60 GB bf16 weights leave little KV cache at 0.85 on an
+      # 80 GB A100 — give the engine more headroom. (Will NOT fit a 40 GB
+      # A100; drop it from vlm_models there instead.)
+      qwen3vl_30b_a3b:
+        vllm_kwargs:
+          gpu_memory_utilization: 0.92
+    paths:
+      # Source segment videos (input for generate_video_context.py).
+      segments_root:
+        captaincook: "/path/to/VideoWorldOOD/segments/captaincook"
+        oops:        "/path/to/VideoWorldOOD/segments/oops"
+      # Per-dataset VideoContext clip directories (pre-PNR trimmed output).
+      context_root:
+        captaincook: "/path/to/VideoWorldOOD/video_context/captaincook"
+        oops:        "/path/to/VideoWorldOOD/video_context/oops"
+      # Per-video precomputed perception-tool cache (full segment videos).
+      tool_cache_root: "/path/to/VideoWorldOODCache"
+      # PNR-truncated mirror of tool_cache_root (built by
+      # scripts/create_context_tool_cache.py). Agent-mode s3 reflection reads
+      # THIS so it never sees post-PNR frames. Falls back to tool_cache_root
+      # when unset.
+      context_tool_cache_root: "/path/to/VideoWorldOODContextCache"
+      # Predictions root.
+      output_dir: "/path/to/VideoWorldOODAnticipation"

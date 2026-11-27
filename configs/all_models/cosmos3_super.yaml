@@ -1,0 +1,63 @@
+model_id: "nvidia/Cosmos3-Super"
+local_dir: "cosmos3_super"          # folder name = model key (repo convention)
+model_type: "omnimodal-world-model"
+pipeline: "diffusers"
+
+loading:
+  pipeline_class: "Cosmos3OmniPipeline"
+  torch_dtype: "bfloat16"           # BF16-only model (no FP16/FP8/FP4)
+  device_map: "balanced"            # 133 GB weights — shard across GPUs
+  scheduler: "UniPCMultistepScheduler"   # official baseline
+  flow_shift: 10.0
+  # cosmos_guardrail safety checker: mandatory under the NVIDIA license,
+  # runs by default; may pixelate detected faces (affects evaluation).
+  enable_safety_checker: true
+
+architecture:
+  total_params: "64B"
+  design: "Mixture-of-Transformers (AR transformer + diffusion transformer)"
+  supported_resolutions:
+    - "256p-720p"
+
+inference:
+  default_params:
+    num_frames: 241                 # driver budget/call: 41 rolling ctx + 200 gen
+                                    # (model outputs up to 400 TOTAL frames;
+                                    # num_frames INCLUDES the conditioning echo)
+    # Conditioning: leading latent indexes [0, 1] anchored to the clip
+    # tail = 5 PIXEL frames (1 + 4*(k-1) with the 4x Wan VAE). The
+    # wrapper strips exactly these from the output head.
+    condition_latent_indexes: [0, 1]
+    height: 480                     # generation resolution, matched to
+    width: 832                      # wan22_vace; outputs are restored to
+                                    # the input video's resolution
+    restore_input_resolution: true
+    # Official structured JSON prompt (recommended quality baseline).
+    # A fixed transform applied identically to every conditioning arm:
+    # the conditioning text passes verbatim in context/temporal_caption,
+    # intent events map to timestamped actions, and the official
+    # assets/negative_prompt JSON is the default negative.
+    # "plain" remains available as an ablation knob.
+    prompt_format: "json"
+    # Verified against the real Cosmos3OmniPipeline.__call__ defaults
+    # (introspection 2026-08-12): steps=35, guidance=6.0, fps=24.
+    # EXPERIMENTS RUN AT 24 FPS — the model's native rate, per the
+    # repo policy of running each model at its own training fps
+    # (MODEL_NATIVE_FPS; ltx23 also runs 24, wan runs 16). fps is
+    # passed INTO the pipeline (fps modulation/mRoPE/prompt metadata)
+    # and to the encoder, so modeled == encoded.
+    num_inference_steps: 35
+    guidance_scale: 6.0
+    fps: 24
+
+# Only the modes this repo actually implements for the key (the model
+# itself also supports T2V/I2V/T2I — not wired into NativeBackend).
+capabilities:
+  - "video-future-prediction"
+  - "video-continuation"
+
+requirements:
+  torch_version: ">=2.8.0"
+  min_gpu_vram_gb: 160              # 2x A100-80 tight; 4x A100-80 recommended
+  recommended_gpus: "4x A100 80GB per process"
+  conda_env: "vewom_cosmos"

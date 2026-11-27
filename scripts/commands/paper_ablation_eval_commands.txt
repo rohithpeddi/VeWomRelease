@@ -1,0 +1,146 @@
+# =============================================================================
+# PAPER-ABLATION perception caching — open-source plugin generations
+# 19-step run_tools over every completed paper_ablation cell, frame-skip 3.
+# One cell = one command = one GPU. 24 cells → 3 nodes x 8 GPUs.
+# =============================================================================
+# Each cell is cached into a tree that MIRRORS the generation layout:
+#   generation:  OUTPUTS/VideoGeneration/paper_ablation/{cond}/{var}/{iter}/{ds}/
+#   cache:       OUTPUTS/VideoWorldOODCache/paper_ablation/{cond}/{var}/{iter}/{ds}/
+# --dataset {ds} appends "/{ds}" to --cache-dir automatically, so --cache-dir
+# is passed WITHOUT the trailing dataset. --suffix defaults to none, so each
+# generated cache dir is "{stem}_{hash}" (no _original) — which is exactly what
+# run_scoring's separate-root pairing treats as the generated side.
+#
+# FRAME SKIP: --frame-skip 3 = process 1 frame then skip 3 (every 4th frame).
+#   Steps 8 (CoTracker), 9 (MEMFOF), 13 (scene flow) always run full-rate.
+#   ⚠  The ORIGINALS caches MUST be built with the SAME --frame-skip 3, or the
+#      paired metrics are meaningless. See the PREREQUISITE block below.
+#
+# ⚠  PREREQUISITE — originals must be cached first (frame-skip 3, shared root,
+#    reused by every cell). These are large (oops ~1548, captaincook ~148);
+#    shard across GPUs with --shard N/M if you want them to finish faster:
+#
+#    python -m evaluation.run_tools \
+#      --video-dir /path/to/DATASETS/VideoWorldOOD/segments/oops \
+#      --dataset oops --suffix original --frame-skip 3 \
+#      --config configs/evaluation/evaluation_pragya.yaml
+#    python -m evaluation.run_tools \
+#      --video-dir /path/to/DATASETS/VideoWorldOOD/segments/captaincook \
+#      --dataset captaincook --suffix original --frame-skip 3 \
+#      --config configs/evaluation/evaluation_pragya.yaml
+#
+# -----------------------------------------------------------------------------
+# BEFORE LAUNCHING (run once per node/shell):
+#   conda activate vewom_eval
+#   cd /path/to/VideoWorldModelsOOD
+# CUDA_HOME=/usr/local/cuda-13.0 is now INLINED into every command below (vLLM
+# phase-1 JIT needs nvcc; without it every job dies at "Could not find nvcc").
+# So conda activate + cd are the only preamble steps. The resnet34 / MUSIQ /
+# ViCLIP-vocab runtime downloads are already prefetched into ~/.cache.
+#
+# The per-GPU thread caps (OMP/MKL/OPENBLAS/NUMEXPR=8, OMP_WAIT_POLICY=passive)
+# prevent the 8 processes on a node from oversubscribing its cores.
+#
+# Trailing comment on each line = video count in that cell. Cells are spread so
+# each node carries a similar mix of large-oops and small-captaincook work.
+# =============================================================================
+
+
+# #############################################################################
+# NODE 1
+# #############################################################################
+
+# GPU 0 — anticipation_text / baseline / oops                              (636)
+CUDA_VISIBLE_DEVICES=0 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/anticipation_text/baseline/1/oops --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/baseline/1 --dataset oops --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_anticipation_text_baseline_oops_gpu0_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 1 — anticipation_text / tedio+bachvid+memalign / oops                (632)
+CUDA_VISIBLE_DEVICES=1 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/anticipation_text/tedio+bachvid+memalign/1/oops --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+bachvid+memalign/1 --dataset oops --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_anticipation_text_tbm_oops_gpu1_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 2 — baseline / tedio+bachvid+memalign / oops                        (606)
+CUDA_VISIBLE_DEVICES=2 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/baseline/tedio+bachvid+memalign/1/oops --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/baseline/tedio+bachvid+memalign/1 --dataset oops --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_baseline_tbm_oops_gpu2_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 3 — anticipation_text / tedio+bachvid+memalign+ug_future / oops      (229)
+CUDA_VISIBLE_DEVICES=3 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/anticipation_text/tedio+bachvid+memalign+ug_future/1/oops --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+bachvid+memalign+ug_future/1 --dataset oops --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_anticipation_text_tbmu_oops_gpu3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 4 — anticipation_text / tedio+bachvid / oops                         (234)
+CUDA_VISIBLE_DEVICES=4 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/anticipation_text/tedio+bachvid/1/oops --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+bachvid/1 --dataset oops --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_anticipation_text_tb_oops_gpu4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 5 — anticipation_text / baseline / captaincook                        (47)
+CUDA_VISIBLE_DEVICES=5 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/anticipation_text/baseline/1/captaincook --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/baseline/1 --dataset captaincook --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_anticipation_text_baseline_cc_gpu5_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 6 — anticipation_text / tedio+bachvid+memalign / captaincook          (47)
+CUDA_VISIBLE_DEVICES=6 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/anticipation_text/tedio+bachvid+memalign/1/captaincook --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+bachvid+memalign/1 --dataset captaincook --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_anticipation_text_tbm_cc_gpu6_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 7 — anticipation_text / tedio+bachvid+memalign+ug_future / captaincook (18)
+CUDA_VISIBLE_DEVICES=7 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/anticipation_text/tedio+bachvid+memalign+ug_future/1/captaincook --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+bachvid+memalign+ug_future/1 --dataset captaincook --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_anticipation_text_tbmu_cc_gpu7_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+
+# #############################################################################
+# NODE 2
+# #############################################################################
+
+# GPU 0 — detection_text / tedio+bachvid+memalign / oops                   (604)
+CUDA_VISIBLE_DEVICES=0 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/detection_text/tedio+bachvid+memalign/1/oops --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/detection_text/tedio+bachvid+memalign/1 --dataset oops --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_detection_text_tbm_oops_gpu0_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 1 — event_text / tedio+bachvid+memalign / oops                       (599)
+CUDA_VISIBLE_DEVICES=1 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/event_text/tedio+bachvid+memalign/1/oops --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/event_text/tedio+bachvid+memalign/1 --dataset oops --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_event_text_tbm_oops_gpu1_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 2 — anticipation_text / tedio+ug_future / oops                       (236)
+CUDA_VISIBLE_DEVICES=2 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/anticipation_text/tedio+ug_future/1/oops --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+ug_future/1 --dataset oops --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_anticipation_text_tu_oops_gpu2_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 3 — anticipation_text / tedio / oops                                 (231)
+CUDA_VISIBLE_DEVICES=3 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/anticipation_text/tedio/1/oops --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio/1 --dataset oops --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_anticipation_text_tedio_oops_gpu3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 4 — baseline / tedio+bachvid+memalign / captaincook                  (29)
+CUDA_VISIBLE_DEVICES=4 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/baseline/tedio+bachvid+memalign/1/captaincook --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/baseline/tedio+bachvid+memalign/1 --dataset captaincook --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_baseline_tbm_cc_gpu4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 5 — detection_text / tedio+bachvid+memalign / captaincook             (29)
+CUDA_VISIBLE_DEVICES=5 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/detection_text/tedio+bachvid+memalign/1/captaincook --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/detection_text/tedio+bachvid+memalign/1 --dataset captaincook --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_detection_text_tbm_cc_gpu5_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 6 — event_text / tedio+bachvid+memalign / captaincook                 (29)
+CUDA_VISIBLE_DEVICES=6 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/event_text/tedio+bachvid+memalign/1/captaincook --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/event_text/tedio+bachvid+memalign/1 --dataset captaincook --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_event_text_tbm_cc_gpu6_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 7 — anticipation_text / tedio+bachvid / captaincook                   (18)
+CUDA_VISIBLE_DEVICES=7 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/anticipation_text/tedio+bachvid/1/captaincook --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+bachvid/1 --dataset captaincook --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_anticipation_text_tb_cc_gpu7_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+
+# #############################################################################
+# NODE 3
+# #############################################################################
+
+# GPU 0 — interaction_chunked / tedio+bachvid+memalign / oops              (607)
+CUDA_VISIBLE_DEVICES=0 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/interaction_chunked/tedio+bachvid+memalign/1/oops --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/interaction_chunked/tedio+bachvid+memalign/1 --dataset oops --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_interaction_chunked_tbm_oops_gpu0_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 1 — sg_chunked / tedio+bachvid+memalign / oops                       (633)
+CUDA_VISIBLE_DEVICES=1 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/sg_chunked/tedio+bachvid+memalign/1/oops --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/sg_chunked/tedio+bachvid+memalign/1 --dataset oops --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_sg_chunked_tbm_oops_gpu1_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 2 — sg_chunked / tedio+bachvid+memalign+intent_align / oops          (233)
+CUDA_VISIBLE_DEVICES=2 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/sg_chunked/tedio+bachvid+memalign+intent_align/1/oops --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/sg_chunked/tedio+bachvid+memalign+intent_align/1 --dataset oops --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_sg_chunked_tbmi_oops_gpu2_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 3 — interaction_chunked / tedio+bachvid+memalign / captaincook        (29)
+CUDA_VISIBLE_DEVICES=3 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/interaction_chunked/tedio+bachvid+memalign/1/captaincook --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/interaction_chunked/tedio+bachvid+memalign/1 --dataset captaincook --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_interaction_chunked_tbm_cc_gpu3_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 4 — sg_chunked / tedio+bachvid+memalign / captaincook                 (29)
+CUDA_VISIBLE_DEVICES=4 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/sg_chunked/tedio+bachvid+memalign/1/captaincook --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/sg_chunked/tedio+bachvid+memalign/1 --dataset captaincook --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_sg_chunked_tbm_cc_gpu4_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 5 — sg_chunked / tedio+bachvid+memalign+intent_align / captaincook    (18)
+CUDA_VISIBLE_DEVICES=5 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/sg_chunked/tedio+bachvid+memalign+intent_align/1/captaincook --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/sg_chunked/tedio+bachvid+memalign+intent_align/1 --dataset captaincook --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_sg_chunked_tbmi_cc_gpu5_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 6 — anticipation_text / tedio+ug_future / captaincook                 (18)
+CUDA_VISIBLE_DEVICES=6 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/anticipation_text/tedio+ug_future/1/captaincook --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio+ug_future/1 --dataset captaincook --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_anticipation_text_tu_cc_gpu6_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+# GPU 7 — anticipation_text / tedio / captaincook                           (18)
+CUDA_VISIBLE_DEVICES=7 CUDA_HOME=/usr/local/cuda-13.0 PATH=/usr/local/cuda-13.0/bin:$PATH OMP_NUM_THREADS=8 MKL_NUM_THREADS=8 OPENBLAS_NUM_THREADS=8 NUMEXPR_NUM_THREADS=8 OMP_WAIT_POLICY=passive PYTHONUNBUFFERED=1 nohup $(which python) -m evaluation.run_tools --video-dir /path/to/OUTPUTS/VideoGeneration/paper_ablation/anticipation_text/tedio/1/captaincook --cache-dir /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation/anticipation_text/tedio/1 --dataset captaincook --frame-skip 3 --config configs/evaluation/evaluation_pragya.yaml > eval_pap_anticipation_text_tedio_cc_gpu7_$(date +%Y%m%d_%H%M%S).log 2>&1 &
+
+
+# =============================================================================
+# Monitor / verify
+# =============================================================================
+#   nvidia-smi ; tail -f eval_pap_*.log
+#   # per-cell cached-video count (dirs that reached the last VBench step):
+#   find /path/to/OUTPUTS/VideoWorldOODCache/paper_ablation \
+#     -name vbench_motion.json | sed 's#/[^/]*_[0-9a-f]\{8\}/vbench_motion.json##; \
+#     s#.*/paper_ablation/##' | sort | uniq -c
+#   # coverage vs config:
+#   python -m evaluation.run_coverage --config configs/evaluation/evaluation_pragya.yaml
+# =============================================================================

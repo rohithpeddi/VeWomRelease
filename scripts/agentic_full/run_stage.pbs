@@ -1,0 +1,66 @@
+#!/bin/bash
+#PBS -N agfull
+#PBS -P <project_id>
+#PBS -q standard
+#PBS -l select=1:ncpus=32:ngpus=2:mem=240gb
+#PBS -l walltime=24:00:00
+#PBS -r n
+#PBS -j oe
+#PBS -o /path/to/OUTPUTS/agentic_full/logs/
+# One job = one vLLM server per allocated GPU + WORKERS_PER_GPU runner processes per server, all
+# pulling from $RUN/tasks/$STAGE.tsv. Submit several of these (any GPU count) to go faster; they
+# share the task file through atomic claims. Resubmitting after a timeout resumes (done tasks are
+# skipped; interrupted claims are cleared by reset_failed.sh --stale).
+#
+#   qsub -v STAGE=agenda scripts/agentic_full/run_stage.pbs     # Phase A first, to completion
+#   qsub -v STAGE=score  scripts/agentic_full/run_stage.pbs     # then Phase B
+# Size: ncpus >= 1 + WORKERS_PER_GPU x ngpus x OMP_PER_WORKER; ~8 GB RAM per worker.
+set -uo pipefail
+STAGE=${STAGE:?qsub -v STAGE=agenda|score}
+source "$HOME/CODE/agentic_snapshot9/VideoWorldModelsOOD/scripts/agentic_full/config.sh"
+activate_eval || exit 1
+cd "$CODE" || exit 1
+JOB=${PBS_JOBID%%.*}
+mkdir -p "$RUN/logs/servers" "$RUN/logs/workers"
+echo "== $STAGE job $JOB on $(hostname) $(date -Is) CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-}"
+
+# PBS gives partial-node jobs GPU UUIDs (GPU-...), never take device numbers from nvidia-smi
+IFS=',' read -ra GPUS <<< "${CUDA_VISIBLE_DEVICES:-}"
+[ "${#GPUS[@]}" -gt 0 ] && [ -n "${GPUS[0]}" ] || { echo "FATAL: no GPU in CUDA_VISIBLE_DEVICES"; exit 1; }
+# ports derived from the job id, so two jobs sharing a node never collide
+BASE=$(( 20000 + (JOB % 1000) * 16 ))
+
+pids=()
+for i in "${!GPUS[@]}"; do
+    port=$((BASE + i))
+    CUDA_VISIBLE_DEVICES=${GPUS[$i]} vllm serve "$MODEL_DIR" --served-model-name "$SERVED" \
+        --host 127.0.0.1 --port "$port" --dtype bfloat16 --trust-remote-code \
+        --max-model-len "$MAX_MODEL_LEN" --max-num-seqs "$MAX_NUM_SEQS" \
+        --gpu-memory-utilization "$GPU_MEM_UTIL" --limit-mm-per-prompt '{"image": 1}' \
+        > "$RUN/logs/servers/${JOB}_gpu$i.log" 2>&1 &
+    pids+=($!)
+done
+ready=0
+for i in "${!GPUS[@]}"; do
+    python -m models.vlms.qwen36_server --wait "http://127.0.0.1:$((BASE + i))" --timeout 2400 --smoke \
+        && ready=$((ready + 1)) || echo "server gpu$i did not come up: $RUN/logs/servers/${JOB}_gpu$i.log"
+done
+[ "$ready" -gt 0 ] || { echo "FATAL: no server ready"; kill "${pids[@]}" 2>/dev/null; echo "AGFULL_${STAGE}_FAILED"; exit 1; }
+
+wpids=()
+for i in "${!GPUS[@]}"; do
+    url="http://127.0.0.1:$((BASE + i))"
+    python -m models.vlms.qwen36_server --wait "$url" --timeout 5 >/dev/null 2>&1 || continue
+    for k in $(seq 1 "$WORKERS_PER_GPU"); do
+        wid="${JOB}g${i}w${k}"
+        bash scripts/agentic_full/worker.sh "$STAGE" "$wid" "$url" > "$RUN/logs/workers/$wid.log" 2>&1 &
+        wpids+=($!)
+        sleep 2                                  # stagger startup (imports, cache listings)
+    done
+done
+echo "== $(( ${#wpids[@]} )) workers on $ready server(s) $(date -Is)"
+wait "${wpids[@]}"
+kill "${pids[@]}" 2>/dev/null
+left=$(grep -v '^#' "$RUN/tasks/$STAGE.tsv" | cut -f1 | while read -r t; do [ -e "$RUN/done/$STAGE/$t" ] || echo "$t"; done | wc -l)
+echo "== $STAGE job $JOB finished $(date -Is); tasks not done: $left"
+[ "$left" = 0 ] && echo "AGFULL_${STAGE}_DONE" || echo "AGFULL_${STAGE}_PARTIAL"

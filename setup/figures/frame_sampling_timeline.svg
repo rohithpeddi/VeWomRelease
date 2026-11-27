@@ -1,0 +1,92 @@
+<svg viewBox="0 0 980 520" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arr" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L9,4 L0,8 z" fill="#475569"/>
+    </marker>
+    <marker id="arrA" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L9,4 L0,8 z" fill="#d97706"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="980" height="520" fill="#ffffff"/>
+  <text x="490" y="26" text-anchor="middle" font-size="16" font-weight="600" fill="#0f172a">Frame sampling — what the VLM actually sees (worked example: a 6.0 s context clip)</text>
+  <text x="490" y="46" text-anchor="middle" font-size="11.5" fill="#475569">the clip is already trimmed to pre-PNR, so its duration IS the context window and its last frame IS the decision point</text>
+
+  <!-- ============ the clip track ============ -->
+  <text x="70" y="76" font-size="12.5" font-weight="600" fill="#0f172a">① sample_timestamps — with the default frames.sampling_fps: 5.0, this is plain uniform linspace(0, D, n)</text>
+
+  <!-- context region -->
+  <rect x="70" y="88" width="588" height="30" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="364" y="107" text-anchor="middle" font-size="11.5" fill="#475569">role = "context"    (t &lt; D · (1 − dense_tail_fraction) = 4.2 s)</text>
+  <!-- late region -->
+  <rect x="658" y="88" width="252" height="30" fill="#fde68a" stroke="#d97706"/>
+  <text x="784" y="107" text-anchor="middle" font-size="11.5" fill="#78350f">role = "late"</text>
+
+  <!-- ticks: 30 frames, spacing 840/29 = 28.966 -->
+  <g stroke="#94a3b8" stroke-width="1">
+    <line x1="70" y1="120" x2="70" y2="130"/><line x1="98.97" y1="120" x2="98.97" y2="130"/>
+    <line x1="127.93" y1="120" x2="127.93" y2="130"/><line x1="156.9" y1="120" x2="156.9" y2="130"/>
+    <line x1="185.86" y1="120" x2="185.86" y2="130"/><line x1="214.83" y1="120" x2="214.83" y2="130"/>
+    <line x1="243.79" y1="120" x2="243.79" y2="130"/><line x1="272.76" y1="120" x2="272.76" y2="130"/>
+    <line x1="301.72" y1="120" x2="301.72" y2="130"/><line x1="330.69" y1="120" x2="330.69" y2="130"/>
+    <line x1="359.66" y1="120" x2="359.66" y2="130"/><line x1="388.62" y1="120" x2="388.62" y2="130"/>
+    <line x1="417.59" y1="120" x2="417.59" y2="130"/><line x1="446.55" y1="120" x2="446.55" y2="130"/>
+    <line x1="475.52" y1="120" x2="475.52" y2="130"/><line x1="504.48" y1="120" x2="504.48" y2="130"/>
+    <line x1="533.45" y1="120" x2="533.45" y2="130"/><line x1="562.41" y1="120" x2="562.41" y2="130"/>
+    <line x1="591.38" y1="120" x2="591.38" y2="130"/><line x1="620.34" y1="120" x2="620.34" y2="130"/>
+    <line x1="649.31" y1="120" x2="649.31" y2="130"/><line x1="678.28" y1="120" x2="678.28" y2="130"/>
+    <line x1="707.24" y1="120" x2="707.24" y2="130"/><line x1="736.21" y1="120" x2="736.21" y2="130"/>
+    <line x1="765.17" y1="120" x2="765.17" y2="130"/><line x1="794.14" y1="120" x2="794.14" y2="130"/>
+    <line x1="823.1" y1="120" x2="823.1" y2="130"/><line x1="852.07" y1="120" x2="852.07" y2="130"/>
+    <line x1="881.03" y1="120" x2="881.03" y2="130"/>
+  </g>
+  <!-- decision point tick, emphasised -->
+  <line x1="910" y1="118" x2="910" y2="134" stroke="#dc2626" stroke-width="2.5"/>
+  <circle cx="910" cy="103" r="5" fill="#dc2626"/>
+
+  <text x="70" y="147" text-anchor="middle" font-size="11" fill="#475569">0 s</text>
+  <text x="658" y="147" text-anchor="middle" font-size="11" fill="#475569">4.2 s</text>
+  <text x="910" y="150" text-anchor="middle" font-size="11" font-weight="600" fill="#dc2626">6.0 s</text>
+  <text x="910" y="163" text-anchor="middle" font-size="10.5" font-weight="600" fill="#dc2626">roles[−1] =</text>
+  <text x="910" y="175" text-anchor="middle" font-size="10.5" font-weight="600" fill="#dc2626">decision_point</text>
+  <text x="440" y="166" text-anchor="middle" font-size="11" fill="#64748b">30 frames · one every 0.207 s · n = max(pre_pnr_min_frames, round(D × 5))</text>
+
+  <!-- ============ batching ============ -->
+  <text x="70" y="208" font-size="12.5" font-weight="600" fill="#0f172a">② prepare_batched_frames — n = 30 &gt; max_frames_per_query = 16, so the clip does NOT fit in one prompt</text>
+
+  <!-- earlier group -->
+  <rect x="70" y="222" width="377" height="34" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <text x="258" y="243" text-anchor="middle" font-size="11.5" fill="#475569">frames 0–13  (the 14 earliest)</text>
+  <!-- active group -->
+  <rect x="475" y="222" width="435" height="34" rx="4" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="692" y="243" text-anchor="middle" font-size="11.5" font-weight="600" fill="#1e3a8a">frames 14–29  (the LAST 16)</text>
+
+  <line x1="258" y1="256" x2="258" y2="286" stroke="#475569" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="692" y1="256" x2="692" y2="286" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr)"/>
+
+  <!-- summarised -->
+  <rect x="70" y="288" width="377" height="76" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="258" y="308" text-anchor="middle" font-size="12" font-weight="600" fill="#5b21b6">ceil(14 / 16) = 1 batch-summary VLM call</text>
+  <text x="258" y="325" text-anchor="middle" font-size="11" fill="#6d28d9">free-text summary: scene, objects, activity, state changes</text>
+  <text x="258" y="341" text-anchor="middle" font-size="11" fill="#6d28d9">→ prior_context (TEXT, not images)</text>
+  <text x="258" y="357" text-anchor="middle" font-size="10.5" fill="#6d28d9">a failed chunk becomes a placeholder — never raises</text>
+
+  <!-- active images -->
+  <rect x="475" y="288" width="435" height="76" rx="6" fill="#dbeafe" stroke="#2563eb"/>
+  <text x="692" y="308" text-anchor="middle" font-size="12" font-weight="600" fill="#1e3a8a">THE ACTIVE IMAGES — sent to every stage</text>
+  <text x="692" y="325" text-anchor="middle" font-size="11" fill="#1e40af">the last batch is kept because it holds the dense tail</text>
+  <text x="692" y="341" text-anchor="middle" font-size="11" fill="#1e40af">and the decision point — the frames that decide the answer</text>
+  <text x="692" y="357" text-anchor="middle" font-size="10.5" fill="#1e40af">16 = the vLLM image limit per prompt</text>
+
+  <!-- prompt assembly -->
+  <line x1="258" y1="364" x2="258" y2="392" stroke="#7c3aed" stroke-width="1.5" marker-end="url(#arr)"/>
+  <line x1="692" y1="364" x2="692" y2="392" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr)"/>
+  <rect x="70" y="394" width="840" height="44" rx="6" fill="#f8fafc" stroke="#64748b"/>
+  <text x="490" y="414" text-anchor="middle" font-size="12" font-weight="600" fill="#1e293b">every stage prompt = prior_context (prepended)  +  the stage's own text  +  the 16 active images</text>
+  <text x="490" y="430" text-anchor="middle" font-size="10.5" fill="#475569">prior_context is cached as slot prior_video_context (stage "frames") so Anticipation reuses it without re-summarizing</text>
+
+  <!-- ============ the gotcha ============ -->
+  <rect x="70" y="450" width="840" height="58" rx="6" fill="#fef3c7" stroke="#d97706"/>
+  <text x="86" y="470" font-size="11.5" font-weight="600" fill="#92400e">The adaptive dense-tail sampler described in the prose does not run under the default config.</text>
+  <text x="86" y="487" font-size="11" fill="#92400e">sampling_fps: 5.0 takes the uniform branch — dense_tail_fraction survives only as the role LABEL boundary above,</text>
+  <text x="86" y="502" font-size="11" fill="#92400e">not as extra frames near the PNR. Set frames.sampling_fps: null to get the adaptive curve.</text>
+</svg>

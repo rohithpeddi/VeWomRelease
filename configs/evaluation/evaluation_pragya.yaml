@@ -1,0 +1,113 @@
+# =============================================================================
+# Evaluation Configuration — VideoWorldModelsOOD
+# =============================================================================
+# Settings for the `vewom_eval` conda environment.
+# Used by evaluation/run_tools.py, evaluation/run_evaluation.py,
+# and all perception tool backends.
+#
+# Loaded via configs/__init__.py when VEWOM_ENV=evaluation (or auto-detected).
+# =============================================================================
+
+# --- Paths ----------------------------------------------------------------
+# Root directory where all downloaded model weights are stored.
+# Shared with generation — perception models live in subdirectories here.
+model_dir: "/path/to/weights"
+
+# Cache directory for evaluation tool results.
+# Each video gets a subdirectory with per-step JSON outputs.
+cache_dir: "/path/to/OUTPUTS/VideoWorldOODCache"
+
+# --- Pipeline settings ----------------------------------------------------
+# Controls video processing order. By default videos are shuffled randomly
+# so that multiple workers on different machines cover different videos first.
+# Set a fixed seed to make the order deterministic and reproducible.
+pipeline:
+  # seed: 42             # Uncomment for deterministic video ordering
+  vlm_discovery_num_frames: 8 # Chunk size: frames sent to VLM at once for per-frame object discovery
+  video_caption_num_frames: 8  # Number of subsampled frames for video-level captioning (Step 12)
+  # Temporal subsampling: process one frame, then skip N (0 = every frame,
+  # 1 = every 2nd, 2 = every 3rd, ...). Applies to all tools EXCEPT steps
+  # 8 (CoTracker), 9 (MEMFOF flow) and 13 (scene flow), which always run
+  # at full frame rate. Overridable per run with --frame-skip.
+  frame_skip: 2
+
+# --- Device defaults ------------------------------------------------------
+device: "cuda"
+torch_dtype: "bfloat16"
+
+# --- Visualisation settings -----------------------------------------------
+# Debug visualisations for each pipeline step (annotated frames).
+visualisation:
+  enabled: true          # Set to false to disable all debug visualisations
+  fps: 1                 # Save one annotated frame per second of video
+  output_subdir: "viz"   # Subfolder name within each video's cache dir
+
+# --- Orchestrator (evaluation LLM) ----------------------------------------
+# Controls which LLM powers the skill orchestrator in run_evaluation.py.
+# The orchestrator parses questions → plans → routes to skills.
+orchestrator:
+  model: "qwen36"          # "qwen36" | "qwen25_vl"
+  enable_thinking: true    # Enable chain-of-thought reasoning
+  max_new_tokens: 2048     # Max tokens for plan generation
+  preset: "thinking"       # Sampling preset name (model-specific)
+
+
+# ============================================================
+# Dataset & Video Source Configuration
+# ============================================================
+
+# Default root directory for storing extracted frames.
+# Can be overridden per-dataset below.
+frames_root: "/path/to/DATASETS/VideoWorldOOD/frames"
+
+# Path to JSON file containing Box API credentials
+# (user_id, root_folder_id, client_id, client_secret)
+box_credentials_path: "/path/to/box_cred.json"
+orig_videos:
+  box_root_id: "<YOUR_BOX_FOLDER_ID>"
+  assembly_root_id: "<YOUR_BOX_FOLDER_ID>"
+  holoassist_root_id: "<YOUR_BOX_FOLDER_ID>"
+  oops_root_id: "<YOUR_BOX_FOLDER_ID>"
+  captaincook_root_id: "<YOUR_BOX_FOLDER_ID>"
+
+processed_videos:
+  box_root_id: "<YOUR_BOX_FOLDER_ID>"
+  assembly_root_id: "<YOUR_BOX_FOLDER_ID>"
+  holoassist_root_id: "<YOUR_BOX_FOLDER_ID>"
+  captaincook_root_id: "<YOUR_BOX_FOLDER_ID>"
+  oops_root_id: "<YOUR_BOX_FOLDER_ID>"
+
+# ------------------------------------------------------------
+# Dataset source directories (raw video locations)
+# ------------------------------------------------------------
+datasets:
+  assembly:
+    video_dir: "/path/to/DATASETS/VideoWorldOOD/videos/assembly101"
+    annotations: "annotations/assembly/assembly101_mistakes.json"
+    pnr_annotations: "annotations/assembly/assembly101_pnr.json"
+    frames_root: "/path/to/DATASETS/VideoWorldOOD/frames/assembly"
+    pnr_frames_root: "/path/to/DATASETS/VideoWorldOOD/pnr_frames/assembly"
+    segments_root: "/path/to/DATASETS/VideoWorldOOD/segments/assembly101"
+  holoassist:
+    video_dir: "/path/to/DATASETS/VideoWorldOOD/videos/holoassist"
+    annotations: "annotations/holoassist/holoassist_mistakes.json"
+    pnr_annotations: "annotations/holoassist/holoassist_pnr.json"
+    frames_root: "/path/to/DATASETS/VideoWorldOOD/frames/holoassist"
+    pnr_frames_root: "/path/to/DATASETS/VideoWorldOOD/pnr_frames/holoassist"
+    segments_root: "/path/to/DATASETS/VideoWorldOOD/segments/holoassist"
+  oops:
+    video_dir: "/path/to/DATASETS/VideoWorldOOD/videos/oops"
+    annotations: "annotations/oops/oops_videos.json"
+    pnr_annotations: "annotations/oops/oops_pnr.json"
+    event_labels: "dataloader/annotations/anticipation/oops_event_labels.json"
+    frames_root: "/path/to/DATASETS/VideoWorldOOD/frames/oops"
+    pnr_frames_root: "/path/to/DATASETS/VideoWorldOOD/pnr_frames/oops"
+    segments_root: "/path/to/DATASETS/VideoWorldOOD/segments/oops"
+  captaincook:
+    video_dir: "/path/to/DATASETS/VideoWorldOOD/videos/captaincook"
+    annotations: "annotations/captaincook/error_annotations.json"
+    pnr_annotations: "annotations/captaincook/captaincook_pnr.json"
+    event_labels: "dataloader/annotations/anticipation/captaincook_event_labels.json"
+    frames_root: "/path/to/DATASETS/VideoWorldOOD/frames/captaincook"
+    pnr_frames_root: "/path/to/DATASETS/VideoWorldOOD/pnr_frames/captaincook"
+    segments_root: "/path/to/DATASETS/VideoWorldOOD/segments/captaincook"

@@ -1,0 +1,68 @@
+# =============================================================================
+# Closed-Prompt Compilation — shared defaults (machine-agnostic)
+# =============================================================================
+# Consumed by scripts/compile_closed_prompts.py, which compiles the
+# anticipation benchmark's GlobalPrediction JSONs into per-segment textual
+# prompts for the closed-source extend runners (runninghub/).
+#
+# Resolution order for every knob:  CLI flag  >  this block  >  built-in.
+# Machine configs (_parent: this file) supply predictions_root / out_dir.
+#
+# Run (on the machine that holds the prediction trees):
+#   python scripts/compile_closed_prompts.py \
+#       --config configs/closed_prompts/closed_prompts_utd.yaml --dry-run
+# =============================================================================
+
+scripts:
+  closed_prompts:
+    # ── Prediction sources ────────────────────────────────────────────
+    # predictions_root defaults to the machine config's output_dir; trees
+    # are <predictions_root>/<tree>/<vlm_model>/<dataset>/<stem>.json.
+    # Local-VLM trees: detection/{agent|zero_shot}, anticipation/{...};
+    # API trees:       api_detection/{...}, api_anticipation/{...}.
+    datasets: ["captaincook", "oops"]
+    settings: ["detection", "anticipation"]
+    detection_tree: "detection/agent"
+    anticipation_tree: "anticipation/agent"
+    # Which VLM's predictions to consume ('*' = first model dir found).
+    vlm_model: "*"
+
+    # ── LLM sanity/correction pass (step 2) ───────────────────────────
+    # Default backend is a LOCAL model served via VLMRunner (text-only
+    # query): refine_model is a key into configs/all_models/perception.yaml
+    # (qwen25_vl_7b, qwen36, internvl35, ...; a Gemma can be wired there
+    # too) and weights must exist at <model_dir>/<key> — so run inside the
+    # GPU conda env. The engine lazy-loads on the first refine call;
+    # template-only runs (refine: false / --dry-run) never touch the GPU.
+    # Falls back to the template text on any per-segment failure.
+    refine: true
+    refine_backend: "local"          # local | openrouter
+    refine_model: "qwen25_vl_7b"
+    refine_device: "cuda:0"
+    refine_max_new_tokens: 512
+    # Optional engine overrides for the local backend (deep-merged over the
+    # model's perception.yaml entry), e.g.:
+    # vlm_overrides:
+    #   vllm_kwargs:
+    #     gpu_memory_utilization: 0.9
+
+    # Hosted fallback (refine_backend: openrouter): refine_model becomes an
+    # OpenRouter model id (e.g. qwen/qwen2.5-vl-72b-instruct) and the
+    # provider block below applies; needs OPENROUTER_API_KEY.
+    provider:
+      api_key_env: "OPENROUTER_API_KEY"
+      timeout_sec: 120.0
+      max_retries: 3
+
+    # ── Character budgets (step 4) ────────────────────────────────────
+    # detection rides on top of the static per-dataset RunningHub prompt
+    # (~650 chars); anticipation replaces most of its subject/action text.
+    # Wan-2.7 caps negativePrompt at 500 chars; positives stay well under
+    # typical closed-API limits with these budgets.
+    max_chars:
+      detection: 400
+      anticipation: 800
+
+    # Minimum mishap confidence for the mishap description to enter the
+    # detection text (below it the "completes smoothly" clause is used).
+    min_confidence: 0.0

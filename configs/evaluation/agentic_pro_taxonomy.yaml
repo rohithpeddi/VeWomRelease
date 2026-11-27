@@ -1,0 +1,144 @@
+# Agentic PRO — the anomaly taxonomy (setup/AGENTIC_EVALUATION_PRO.md §2).
+#
+# This file is the annotation VOCABULARY. It is frozen per evaluator version: it enters
+# `evaluator_version` through the manifest digest, so editing anything here is a new
+# evaluator and a re-run, never a re-score of existing records.
+#
+# Each category carries
+#   definition   what an annotator writes it for
+#   exclusion    what it is NOT (the precedence rules of §2.2 implement this)
+#   mechanisms   the CLOSED list an annotation may be filed under
+#   proposers    which evidence channels may raise it (`tool`, `mllm`)
+version: agentic_pro_taxonomy_v1
+
+categories:
+  C1:
+    name: object_permanence_violation
+    definition: >-
+      an entity unexpectedly appears, disappears, duplicates, or changes identity without a
+      physically plausible cause
+    exclusion: >-
+      not C2: C2 is a persistent entity rendered inconsistently, C1 is the entity's existence
+      or identity changing
+    mechanisms: [appear, vanish, duplicate, identity_swap, merge]
+    proposers: [tool, mllm]
+  C2:
+    name: temporal_coherence_breakdown
+    definition: >-
+      a persistent entity is rendered inconsistently across adjacent frames: texture, geometry
+      detail or fine structure changes abruptly without physical cause
+    exclusion: >-
+      excludes appearance, disappearance or identity change (C1); excludes whole-object shape
+      change of a rigid body (C7 structure_inconsistency)
+    mechanisms: [texture_flicker, detail_morph, part_drift, colour_shift, outline_jitter]
+    proposers: [tool, mllm]
+  C3:
+    name: material_state_inconsistency
+    definition: >-
+      implausible material properties or state transitions: liquids behaving like solids,
+      unnatural deformation, a state change with no agent
+    exclusion: "not C7: a rigid object changing geometry is structure_inconsistency"
+    mechanisms:
+      [wrong_phase, implausible_deformation, spontaneous_state_change, reversed_state_change,
+       material_swap]
+    proposers: [tool, mllm]
+  C4:
+    name: contact_interaction_failure
+    definition: >-
+      missing, incorrect or physically implausible interaction between objects: no contact
+      response, hovering, passing through a hand, a grasp without closure
+    exclusion: >-
+      not C7: an impossible interaction (interpenetration) is geometric; C4 is a missing or
+      wrong one
+    mechanisms: [hover, no_response, phantom_grasp, contact_without_effect, missing_support]
+    proposers: [tool, mllm]
+  C5:
+    name: causal_sequence_violation
+    definition: >-
+      cause-effect order or timing is violated: an effect precedes its cause, a response is
+      delayed or inconsistent with its trigger
+    exclusion: >-
+      the response must be PRESENT; an absent response is C4 no_response, a dynamically wrong
+      one is C6
+    mechanisms: [effect_before_cause, delayed_response, effect_without_cause, inconsistent_response]
+    proposers: [tool]          # raised through L3 links and the L4 pre-checks, never by the scan
+  C6:
+    name: force_motion_inconsistency
+    definition: "basic dynamics are violated: gravity, inertia, acceleration, momentum"
+    exclusion: >-
+      a stationary unsupported object is C4 hover; C6 is an object whose ACCELERATION is wrong
+    mechanisms:
+      [antigravity, sudden_stop, sudden_start, speed_inconsistency, momentum_violation,
+       trajectory_kink]
+    proposers: [tool, mllm]
+  C7:
+    name: geometric_collision_violation
+    definition: >-
+      physically impossible geometry or collision: interpenetration, inconsistent structure,
+      impossible size change
+    exclusion: "not C2: C2 is fine detail only, C7 is whole-object geometry"
+    mechanisms:
+      [interpenetration, structure_inconsistency, size_violation, impossible_pose, topological_jump]
+    proposers: [tool, mllm]
+  C8:
+    name: other_failures
+    definition: a perceptual violation of physical realism that fits none of C1-C7
+    exclusion: "-"
+    mechanisms: [other]
+    proposers: [mllm]          # §2.1: C8 is ALWAYS mllm_proposed and routed to the proposals queue
+    free_text_mechanism: true
+    free_text_max_words: 12
+
+# §2.2 precedence: the FIRST rule that matches decides the category of one defect. Each rule is
+# `(test, category, mechanism?)`; `test` names a predicate implemented in taxonomy.py.
+precedence:
+  - {test: existence_or_identity_change, category: C1}
+  - {test: depth_order_forbidden_overlap, category: C7, mechanism: interpenetration}
+  - {test: unsupported_and_stationary, category: C4, mechanism: hover}
+  - {test: unsupported_and_accelerating, category: C6, mechanism: antigravity}
+  - {test: response_present_wrong_time, category: C5}
+  - {test: response_present_wrong_dynamics, category: C6}
+  - {test: response_absent, category: C4, mechanism: no_response}
+  - {test: material_shape_change, category: C3}
+  - {test: rigid_geometry_change, category: C7, mechanism: structure_inconsistency}
+  - {test: fine_detail_change, category: C2}
+  - {test: fallback, category: C8, mechanism: other}
+
+# §2.2 defect identity: two records are ONE defect iff all three hold.
+defect_identity:
+  same_mechanism: true          # after precedence
+  shared_participant: true      # same track, or reconciled provisional entity
+  evidence_overlap:
+    span_iou_min: 0.3
+    require: any_of              # one common eid OR one common proposer_check
+    of: [common_eid, common_proposer_check]
+
+# §2.3 severity. `extent` is perceptual, `impact` is functional; they are NEVER collapsed
+# before scoring and every multiplier is <= 1 so the per-cell contribution of §8.1 is bounded.
+extent:
+  small:  {max_span_s: 0.3, max_weight: 0.15}      # both must hold for extent 1
+  large:  {min_span_s: 1.0, min_weight: 0.5}       # either suffices for extent 3
+w_extent: {1: 0.3333333333333333, 2: 0.6666666666666666, 3: 1.0}
+w_impact: {none: 0.4, interaction: 0.6, event: 1.0}
+
+# §6.4: an `implausible` rubric finding that matches no existing annotation creates one; this
+# maps the finding's mechanism onto the taxonomy so the MLLM can never file outside it.
+rubric_mechanism_to_category:
+  leaves_only_when_tilted: {category: C3, mechanism: wrong_phase}
+  destination_fill_monotone: {category: C3, mechanism: spontaneous_state_change}
+  material_on_path: {category: C3, mechanism: wrong_phase}
+  parts_stay_attached: {category: C7, mechanism: structure_inconsistency}
+  join_persists: {category: C7, mechanism: structure_inconsistency}
+  deformation_follows_force: {category: C3, mechanism: implausible_deformation}
+  shape_change_persists: {category: C3, mechanism: reversed_state_change}
+  contact_transfers_motion: {category: C4, mechanism: contact_without_effect}
+  contact_precedes_effect: {category: C5, mechanism: effect_before_cause}
+  motion_conserves_momentum: {category: C6, mechanism: momentum_violation}
+  motion_is_smooth: {category: C6, mechanism: trajectory_kink}
+
+# §6.2 pre-check -> anomaly mapping (the pre-check CREATES the annotation, §3.5 confirms it).
+precheck_to_anomaly:
+  order:       {category: C5, mechanism: effect_before_cause}
+  latency:     {category: C5, mechanism: delayed_response}
+  no_response: {category: C4, mechanism: no_response}
+  support:     {category: C4, mechanism: missing_support}

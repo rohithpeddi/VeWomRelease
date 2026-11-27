@@ -1,0 +1,94 @@
+# =========================================================================
+# Anchored scoring (v4) — command ladder. See setup/METRICS.md §8.
+#
+# Variables (Cluster cosmos3 deployment; adjust for wan22):
+#   H=$HOME
+#   DATA=$H/DATASETS/VideoWorldOOD
+#   CACHE=$H/OUTPUTS/VideoWorldOOD/VideoWorldOODCache      # originals: $CACHE/<ds>
+#   ANCH=$H/OUTPUTS/VideoWorldOOD/anchors                   # anchor videos
+#   RES=results/v4_cosmos3
+#   W=configs/evaluation/scoring_weights_v4_anchored.yaml
+#   GEN_FPS=24  (cosmos)   |  16 (wan22)
+#   RES_WH="--width 1280 --height 704"  # generation resolution of the cells
+# =========================================================================
+
+# ---- 1. anchor videos (CPU, on the host that has the segment mp4s) -------
+for ds in oops captaincook; do
+python scripts/build_anchor_videos.py \
+    --segments-root $DATA/segments/$ds \
+    --frames-root   $DATA/frames/$ds \
+    --output-root   $ANCH --dataset $ds --gen-fps $GEN_FPS $RES_WH \
+    --manifest $ANCH/manifest_$ds.json
+done
+
+# ---- 2. perception caches for the two anchor roles (GPU) -----------------
+# Same flags as the cells (frame-skip 3 for cosmos; DROP --dataset — see
+# memory cosmos3-phase456-campaign). Both roles, both datasets.
+for role in ceiling floor_frozen; do for ds in oops captaincook; do
+python -m evaluation.run_tools --phase 2 \
+    --video-dir $ANCH/$role/$ds \
+    --cache-dir $CACHE/anchors_$role/$ds \
+    --original-videos-root $DATA/segments/$ds --segments-root $DATA/frames/$ds
+# then steps 15,16,18,20,21 for axes A/J/K exactly as for the cells
+done; done
+
+# ---- 3. score the anchor cells RAW (CPU) ---------------------------------
+for ds in oops captaincook; do
+python -m evaluation.run_scoring --anchor-role ceiling \
+    --original-cache $CACHE/$ds --generated-cache $CACHE/anchors_ceiling/$ds \
+    --segments-root $DATA/frames/$ds --gen-fps $GEN_FPS --weights $W \
+    --require-exact --setting anchor__ceiling \
+    --output $RES/anchors/scores_${ds}_anchor_ceiling.json
+python -m evaluation.run_scoring --anchor-role floor_frozen \
+    --original-cache $CACHE/$ds --generated-cache $CACHE/anchors_floor_frozen/$ds \
+    --segments-root $DATA/frames/$ds --gen-fps $GEN_FPS --weights $W \
+    --require-exact --setting anchor__floor_frozen \
+    --output $RES/anchors/scores_${ds}_anchor_frozen.json
+# floor_mismatch re-pairs an EXISTING cell's caches (use the baseline cell):
+python -m evaluation.run_scoring --anchor-role floor_mismatch --mismatch-shift 1 \
+    --original-cache $CACHE/$ds \
+    --generated-cache $CACHE/anticipation_guided_cosmos3/anticipation_text/baseline/1/$ds \
+    --segments-root $DATA/frames/$ds --gen-fps $GEN_FPS --weights $W \
+    --setting anchor__floor_mismatch \
+    --output $RES/anchors/scores_${ds}_anchor_mismatch.json
+
+# ---- 4. compile anchors --------------------------------------------------
+python scripts/build_anchors.py --dataset $ds \
+    --ceiling        $RES/anchors/scores_${ds}_anchor_ceiling.json \
+    --floor-frozen   $RES/anchors/scores_${ds}_anchor_frozen.json \
+    --floor-mismatch $RES/anchors/scores_${ds}_anchor_mismatch.json \
+    --output $RES/anchors/anchors_${ds}.json
+done
+
+# ---- 5. re-score every cell ANCHORED (CPU) -------------------------------
+# conditioning axis (whole future window)
+for ds in oops captaincook; do for cond in anticipation_text baseline detection_text event_text interaction_chunked sg_chunked; do
+python -m evaluation.run_scoring \
+    --original-cache $CACHE/$ds \
+    --generated-cache $CACHE/anticipation_guided_cosmos3/$cond/baseline/1/$ds \
+    --segments-root $DATA/frames/$ds --gen-fps $GEN_FPS --weights $W \
+    --anchors $RES/anchors/anchors_${ds}.json --require-exact \
+    --setting ${cond}__baseline \
+    --output $RES/strict/scores_${ds}_guided_${cond}__baseline.json
+done; done
+# plugin axis: SAME anchors, but scored past the first chunk only.
+# Cosmos first chunk = 121 frames at 24 fps minus prepended context; wan22
+# = 81 − context. Use the per-segment eligibility record if available;
+# otherwise a fixed skip in seconds is acceptable as long as EVERY plugin
+# row uses the same value (it is part of the compat key).
+for ds in captaincook; do for var in baseline tedio bachvid memalign_diagnose all; do
+python -m evaluation.run_scoring \
+    --original-cache $CACHE/$ds \
+    --generated-cache $CACHE/plugin_ablation_cosmos3/$var/$ds \
+    --segments-root $DATA/frames/$ds --gen-fps $GEN_FPS --weights $W \
+    --anchors $RES/anchors/anchors_${ds}.json --require-exact \
+    --future-window-skip-s 4.0 \
+    --setting plugin__${var} \
+    --output $RES/strict_postchunk/scores_${ds}_plugin__${var}.json
+done; done
+
+# ---- 6. aspect table: per-axis pairwise Bradley–Terry --------------------
+python scripts/run_pairwise_bt.py --scores $RES/strict/scores_oops_guided_*.json \
+    --output $RES/pairwise_bt_oops_conditioning.json
+python scripts/run_pairwise_bt.py --scores $RES/strict_postchunk/scores_captaincook_plugin__*.json \
+    --output $RES/pairwise_bt_captaincook_plugins.json

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "physion/pairwise.json",
+  "title": "pairwise — which clip is more physically plausible (§1.2)",
+  "x-supervised": [
+    "prefer",
+    "reason"
+  ],
+  "x-reward": [
+    "rank"
+  ],
+  "x-exhaustive": false,
+  "x-n-clips": 2,
+  "type": "object",
+  "properties": {
+    "prefer": {
+      "enum": [
+        "A",
+        "B",
+        "tie"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "prefer"
+  ],
+  "additionalProperties": false
+}

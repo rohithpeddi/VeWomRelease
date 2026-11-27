@@ -1,0 +1,46 @@
+# =============================================================================
+# Generation Configuration — Cluster (Wan2.2 only)
+# =============================================================================
+# Inherits all settings from generation_pragya.yaml, overriding only the
+# model selections to use Wan2.2 models exclusively.
+#
+# Usage:
+#   python scripts/run_generation.py configs/generation_pragya_wan.yaml
+#   python scripts/run_generation_v2v.py configs/generation_pragya_wan.yaml
+# =============================================================================
+_parent: "generation_pragya.yaml"
+
+# Override only the model lists — everything else comes from parent
+scripts:
+  generation:
+    models:
+      - "wan22"
+
+  generation_v2v:
+    models:
+      - "wan22_vace"
+
+  # Box upload (sync_generation_to_box.py). The wan22 paper_ablation tree
+  # does NOT live under output_dir: it is at
+  # OUTPUTS/VideoWorldOOD/VideoGeneration/paper_ablation (12,168 mp4 across
+  # 6 conditionings x plugin variants; .chunks_* intermediates excluded),
+  # so local_dir overrides output_dir for the sync only. It lands in the
+  # Box folder "paper_ablation" (<YOUR_BOX_FOLDER_ID>) under the generation root.
+  #
+  # The videos on Box (uploaded 2026-07-23..25) are the model-native 832x480
+  # renders; on 2026-07-27 conform_generated_videos.py re-encoded every
+  # local mp4 in place to its segment's native shape (originals kept as
+  # <stem>.mp4.old832, never synced). A plain upload only pushes paths
+  # absent from Box, so run with --replace-changed (or set
+  # replace_changed: true) to push the conformed versions as new Box
+  # versions; the old 832x480 files stay in each file's version history.
+  sync_to_box:
+    local_dir: "/path/to/OUTPUTS/VideoWorldOOD/VideoGeneration"
+    subdirs:
+      - local: "paper_ablation"
+        box: "paper_ablation"
+    # Conform-pass leftovers sit beside every video and are NOT on Box:
+    # <stem>.mp4.old832 (the 832x480 original) and <stem>.mp4.staging (a
+    # half-done pass). Without this they would upload as 12k "new" files.
+    exclude_ext: "old832,staging"
+    replace_changed: false

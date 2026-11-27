@@ -1,0 +1,98 @@
+# =============================================================================
+# Anticipation Pipeline — Cluster system config
+# =============================================================================
+# Inherits all common settings from anticipation_base.yaml and supplies the
+# Cluster-specific model_dir, output, and video/cache paths.
+#
+# Run:
+#   python scripts/run_anticipation.py --config configs/anticipation/config_pragya.yaml
+# =============================================================================
+_parent: "anticipation_base.yaml"
+
+# Model weights + output roots (Cluster).
+model_dir: "/path/to/weights"
+output_dir: "/path/to/OUTPUTS/VideoWorldOODAnticipation"
+
+# ── Box sync (scripts/sync_video_context_to_box.py) ──────────────────
+# Pull the VideoContext clips (context_root .mp4s) from Box here after they
+# are uploaded from a machine that generated them (e.g. UTD). The folder id
+# must match the one used on the uploading machine.
+box_credentials_path: "/path/to/box_cred.json"
+video_context_box_folder_id: "<YOUR_BOX_FOLDER_ID>"   # Box folder id for VideoContext clips (same as UTD)
+
+# Cluster reaches api.box.com only through the cluster HTTP proxy, and only from a
+# LOGIN NODE (compute nodes can't reach the proxy). The sync scripts export
+# this automatically; a hand-exported https_proxy still wins if present.
+# box_proxy: "http://<proxy_host>:<port>"
+
+# Named Box-sync targets, one per purpose: {folder_id, local_root}. Every sync
+# script reads its own entry here (folder id + local root) rather than
+# hardcoding paths. Folder ids are the SAME on every machine; only the local
+# roots are machine-specific (all under /path/to/).
+box_sync:
+  textual_anticipation:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+    local_root: "/path/to/DATASETS/VideoWorldOOD/TextualAnticipation"
+  video_context:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+  textual_predictions:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+  textual_groundtruth:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+  # Closed-model evaluation score JSONs (scripts/sync_closed_scores_to_box.py).
+  # Flat scores_{dataset}_{setting}_{model}.json under local_root → Box folder.
+  closed_scores:
+    folder_id: "<YOUR_BOX_FOLDER_ID>"
+    local_root: "/path/to/OUTPUTS/ClosedVideoWorldOODScores"
+
+scripts:
+  anticipation:
+    vlm_device: "cuda:0"
+
+    # ── H100 tuning (Cluster) ──────────────────────────────────────────
+    # H100 80GB + HBM3 bandwidth: more concurrent segments and larger
+    # coalesced batches pay off.
+    parallel:
+      num_workers: 6
+      batch_window_ms: 30
+      max_batch: 16
+
+    # Per-GPU engine overrides (deep-merged over perception.yaml entries).
+    vlm_overrides:
+      _all:
+        vllm_kwargs:
+          gpu_memory_utilization: 0.90
+      # 30B MoE: ~60 GB bf16 weights — extra headroom for KV cache.
+      qwen3vl_30b_a3b:
+        vllm_kwargs:
+          gpu_memory_utilization: 0.92
+      # InternVL dynamic image tiling expands each of the 16 frames into up to
+      # 12 tiles (~256 tokens each), so multi-image prompts blow past
+      # max_model_len=32768 ("decoder prompt … longer than the maximum model
+      # length") and the segment fails. Cap tiles per image so 16 frames fit.
+      internvl:
+        vllm_kwargs:
+          mm_processor_kwargs:
+            max_dynamic_patch: 4
+      internvl35:
+        vllm_kwargs:
+          mm_processor_kwargs:
+            max_dynamic_patch: 4
+    paths:
+      # Source segment videos (input for generate_video_context.py).
+      segments_root:
+        captaincook: "/path/to/DATASETS/VideoWorldOOD/segments/captaincook"
+        oops:        "/path/to/DATASETS/VideoWorldOOD/segments/oops"
+      # Per-dataset VideoContext clip directories (pre-PNR trimmed output).
+      context_root:
+        captaincook: "/path/to/DATASETS/VideoWorldOOD/video_context/captaincook"
+        oops:        "/path/to/DATASETS/VideoWorldOOD/video_context/oops"
+      # Per-video precomputed perception-tool cache (full segment videos).
+      tool_cache_root: "/path/to/OUTPUTS/VideoWorldOODCache"
+      # PNR-truncated mirror of tool_cache_root (built by
+      # scripts/create_context_tool_cache.py). Agent-mode s3 reflection reads
+      # THIS so it never sees post-PNR frames. Falls back to tool_cache_root
+      # when unset.
+      context_tool_cache_root: "/path/to/OUTPUTS/VideoWorldOODContextCache"
+      # Predictions root.
+      output_dir: "/path/to/OUTPUTS/VideoWorldOODAnticipation"
