@@ -2,9 +2,15 @@
   🎬 Dreaming in Distribution: Understanding the Out-of-Distribution<br>Capabilities of Video Diffusion Models
 </h1>
 
-<!-- TODO (arXiv): Replace with the final author list and affiliations once live -->
 <p align="center">
-  <strong>Rohith Peddi</strong>, <em>et al.</em>
+  <strong>Rohith Peddi</strong><sup>1</sup>,
+  <strong>Shravan Shanmugam</strong><sup>1</sup>,
+  <strong>Likhitha Pallapothula</strong><sup>2</sup>,
+  <strong>Ayush Shrivastava</strong><sup>3</sup>,
+  <strong>Parag Singla</strong><sup>4</sup>,
+  <strong>Vibhav Gogate</strong><sup>1</sup>
+  <br>
+  <sup>1</sup>UT Dallas &nbsp;·&nbsp; <sup>2</sup>Rzr Global &nbsp;·&nbsp; <sup>3</sup>UCLA &nbsp;·&nbsp; <sup>4</sup>IIT Delhi
 </p>
 
 <p align="center">
@@ -350,16 +356,19 @@ This project builds upon several outstanding open-source datasets, foundation mo
 
 ## <a name="citation"></a>📄 Citation
 
+Coming Soon
+
+<!-- TODO (arXiv): Uncomment and add eprint ID once the arXiv paper is live
 If you find **VeWomOOD**, **VeWomEval**, or our inference-time steering and anticipation pipelines useful in your research, please consider citing:
 
-<!-- TODO (arXiv): Update author list and eprint ID once the arXiv paper is live -->
 ```bibtex
 @misc{peddi2026dreamingindistribution,
       title={Dreaming in Distribution: Understanding the Out-of-Distribution Capabilities of Video Diffusion Models},
-      author={Rohith Peddi and Collaborators},
+      author={Rohith Peddi and Shravan Shanmugam and Likhitha Pallapothula and Ayush Shrivastava and Parag Singla and Vibhav Gogate},
       year={2026},
       archivePrefix={arXiv},
       primaryClass={cs.CV},
       url={https://video-world-ood.github.io/}
 }
 ```
+-->
