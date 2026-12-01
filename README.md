@@ -14,9 +14,8 @@
 </p>
 
 <p align="center">
-  <!-- TODO (arXiv): Replace href and badge label once the arXiv eprint ID is assigned -->
-  <a href="#citation">
-    <img src="https://img.shields.io/badge/arXiv-Coming_Soon-b31b1b?style=for-the-badge&logo=arxiv&logoColor=white" alt="arXiv Paper (Coming Soon)">
+  <a href="https://arxiv.org/abs/2611.38491">
+    <img src="https://img.shields.io/badge/arXiv-2611.38491-b31b1b?style=for-the-badge&logo=arxiv&logoColor=white" alt="arXiv Paper">
   </a>
   &nbsp;
   <a href="https://video-world-ood.github.io/?seg=ood_oops_14171_seg0&tab=overall">
@@ -67,7 +66,7 @@
 - [x] Two-stage pre-PNR **Agentic Early Detection & Hierarchical Forecasting** pipeline + 6-arm deterministic prompt compiler
 - [x] **VeWomEval** 22-step perception pipeline, 17 physics skills, Planner–Controller–Verifier agentic evaluator, and v4 anchored 12-axis scorer
 - [x] Multi-backbone physics MLLM **SFT + GRPO** fine-tuning suite (`Qwen3-VL-8B`, `Qwen3.8-27B`, `Muse-Glimmer-30B`)
-- [ ] Release arXiv preprint & full supplementary material (link update coming soon)
+- [x] Release arXiv preprint ([arXiv:2611.38491](https://arxiv.org/abs/2611.38491)) & full supplementary material
 - [ ] Release one-command download scripts for pre-extracted **VeWomOOD** video segments and PNR-truncated perception caches
 - [ ] Release the **VeWomEval Dataset** (4,096 human-annotated continuations across $\text{VeWomOOD}_{\mathbf{A}}$)
 - [ ] Release fine-tuned physics MLLM checkpoints on Hugging Face
@@ -356,9 +355,6 @@ This project builds upon several outstanding open-source datasets, foundation mo
 
 ## <a name="citation"></a>📄 Citation
 
-Coming Soon
-
-<!-- TODO (arXiv): Uncomment and add eprint ID once the arXiv paper is live
 If you find **VeWomOOD**, **VeWomEval**, or our inference-time steering and anticipation pipelines useful in your research, please consider citing:
 
 ```bibtex
@@ -366,9 +362,9 @@ If you find **VeWomOOD**, **VeWomEval**, or our inference-time steering and anti
       title={Dreaming in Distribution: Understanding the Out-of-Distribution Capabilities of Video Diffusion Models},
       author={Rohith Peddi and Shravan Shanmugam and Likhitha Pallapothula and Ayush Shrivastava and Parag Singla and Vibhav Gogate},
       year={2026},
+      eprint={2611.38491},
       archivePrefix={arXiv},
       primaryClass={cs.CV},
-      url={https://video-world-ood.github.io/}
+      url={https://arxiv.org/abs/2611.38491}
 }
 ```
--->
